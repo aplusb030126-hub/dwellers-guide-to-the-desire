@@ -1,0 +1,1473 @@
+(function () {
+  /* ───────── real-time search trends ───────── */
+  var sec = document.getElementById('essay');
+  if (sec) initTrend(sec);
+  initAbout();
+
+  function initTrend(sec) {
+    var stage = sec.querySelector('.statement-sticky');
+    var field = sec.querySelector('.tr-field');
+    var leftEl = sec.querySelector('[data-left]');
+    var clockEl = sec.querySelector('[data-clock]');
+    var head = sec.querySelector('.tr-head'), foot = sec.querySelector('.tr-foot');
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var Q = [
+      '혼자 사는 법', 'how to be alone', '층간소음 해결', '노이즈캔슬링', '방해금지 모드', '창문 없는 방', 'soundproof room', '배달 비대면 요청', '원룸 방음', 'do not disturb',
+      '인스타 감성 인테리어', 'how to go viral', '랜선 집들이', '팔로워 늘리는 법', '한강뷰 아파트', '통창 거실', '브이로그 조명', 'followers', '오늘의 집 랭킹', '유리집',
+      '셀프스토리지', '드레스룸 만들기', '새벽배송', '한정판 리셀', '팬트리 수납', 'just in case', '창고형 마트', 'one-click purchase', '수납 정리', '맥시멀리스트',
+      '어른 친구 사귀는 법', 'how to make friends as an adult', '코리빙 하우스', '셰어하우스 후기', '외로움', '반려식물', '동네 친구', 'co-living', '같이 밥 먹을 사람', 'loneliness',
+      '우리 동네 치안', 'is my neighbourhood safe', '스마트 도어벨', '홈캠 추천', '전세사기', '현관 이중잠금', '안심귀가', 'CCTV 사각지대', 'a camera for every room', '방범창',
+      '잠적하는 법', 'how to disappear', '디지털 디톡스', '잊혀질 권리', '한 달 살기', '오프그리드 주택', '무인도 매매', '퇴사 후 시골', 'the right to be forgotten', '연락 끊고 살기'
+    ];
+
+    // live mode: the queries are the search keywords of the plans synced from Drive (04_plan), newest first
+    var DP = (window.__extraPlans || []).filter(function (p) { return p.query; });
+    // only this year's searches; dates read month-day only (1125)
+    var YR = String(new Date().getFullYear()), DPy = DP.filter(function (p) { return String(p.at || '').slice(0, 4) === YR; });
+    if (DPy.length) DP = DPy;
+    function md(s) { var m = String(s || '').match(/\d{4}\.(\d{2})\.(\d{2})/); return m ? m[1] + m[2] : s; }
+    var drive = DP.length > 0, planIdx = [], planNo = [], planDate = [], planBand = [], planRank = [];
+    var FULL = 40, FADE = 30; // newest FULL stay solid, the next FADE grow fainter, older ones are not shown
+    if (drive) {
+      var srt = DP.map(function (p) { return { p: p, i: window.__extraPlans.indexOf(p) }; })
+        .sort(function (a, b) { return (a.p.band - b.p.band) || (a.p.no < b.p.no ? 1 : -1); });
+      Q = srt.map(function (x) { return x.p.query; });
+      planIdx = srt.map(function (x) { return x.i; });
+      planNo = srt.map(function (x) { return x.p.no; });
+      planDate = srt.map(function (x) { return md(String(x.p.at || '').slice(0, 10)); });
+      planBand = srt.map(function (x) { return x.p.band || 0; });
+      // today's chart: the newest snapshot's ten searches, ranked 1–10; every other search goes unnumbered
+      var bOf = function (p) { return ((p.meta || []).filter(function (m) { return m.label === 'Batch'; })[0] || {}).value || ''; };
+      var lastB = srt.length ? bOf(srt[0].p) : '', today = srt.filter(function (x) { return bOf(x.p) === lastB; }).map(function (x) { return x.p; })
+        .sort(function (a, b) { return a.no < b.no ? -1 : 1; });
+      planRank = srt.map(function (x) { var r = today.indexOf(x.p); return r >= 0 && r < 10 ? r + 1 : 0; });
+    }
+    function fadeOf(r) { return r < FULL ? 1 : Math.max(0, 1 - (r - FULL + 1) / (FADE + 1)); }
+
+    var seed = 11;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    function rr(a, b) { return a + (b - a) * rnd(); }
+    function p2(n) { return String(n).padStart(2, '0'); }
+    function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function hms(t) { return p2(Math.floor(t / 3600)) + ':' + p2(Math.floor(t / 60) % 60) + ':' + p2(t % 60); }
+
+    // fixed ranking — each query keeps its number wherever it repeats, like a track list
+    var rankOf = {}, order = Q.map(function (_, i) { return i; });
+    if (!drive) for (var i = order.length - 1; i > 0; i--) { var k = Math.floor(rnd() * (i + 1)); var t = order[i]; order[i] = order[k]; order[k] = t; }
+    order.forEach(function (qi, r) { rankOf[qi] = r + 1; });
+    var age = Q.map(function () { return Math.floor(rr(40, 290)); }); // seconds since it started trending
+    exposeDesire(Q, rankOf, age);
+
+    // older searches — the faded layer underneath the live chart
+    var P = ['미니멀 라이프', '자취 꿀팁', '고시원', '반지하', '옥탑방', '원룸 곰팡이', '월세 인상', '청약 당첨', '영끌', '재택근무 책상', '홈오피스', '캠핑카 생활', '타이니하우스', '컨테이너 하우스', '공유주방', '혼밥', '혼술', '무인 편의점', '비대면 계약', '집콕', '홈트', '베란다 텃밭', '캣타워', '호캉스', '루프탑', '다락방', '방공호', '비상식량', '생존 배낭', '정전 대비', '사생활 보호 필름', '암막 커튼', '수면 캡슐', '캡슐 호텔', '투룸 전세', '신축 빌라', '깡통전세', '집주인 연락두절', '이웃 인사', '반상회', '입주민 단톡방', '층간흡연', '택배 도난', '도어락 비밀번호', 'how to live small', 'tiny house', 'van life', 'bunker for sale', 'hikikomori', 'panic room', 'minimalism', 'cozy room ideas', 'room tour', 'aesthetic room', 'work from home', 'quiet quitting', 'social battery', 'third place', 'storage unit near me', 'off the grid'];
+    var doy = Math.max(1, Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 1)) / 864e5));
+    var pastDate = P.map(function () { var d = new Date(Date.now() - rr(1, doy) * 864e5); return p2(d.getMonth() + 1) + p2(d.getDate()); }); // this year only
+    var pastNo = P.map(function () { return Math.floor(rr(61, 999)); });
+
+    // live queries show the day they started rising (a few days back at most); newly risen ones show today
+    function ymd(d) { return p2(d.getMonth() + 1) + p2(d.getDate()); }
+    var liveDate = Q.map(function () { return ymd(new Date(Date.now() - Math.floor(rr(0, 7)) * 864e5)); });
+    var entries = [], total = 0, lastV = -1;
+
+    function make(qi, past) {
+      var el = document.createElement('div'); el.className = 'tr-e' + (past ? ' is-past' : '');
+      var rk = drive && !past ? planRank[qi] : 0;
+      el.innerHTML = (rk ? '<span class="no rk">' + rk + '위</span>' : '') + '<span class="kw"></span><span class="sub"></span>';
+      if (rk) el.classList.add('is-top');
+      el.querySelector('.kw').textContent = past ? P[qi] : Q[qi];
+      el.querySelector('.sub').textContent = past ? pastDate[qi] : drive ? planDate[qi] : liveDate[qi];
+      if (drive && !past) {
+        var f = fadeOf(qi);
+        el.style.setProperty('--fade', f.toFixed(3));
+        el.style.setProperty('--fade', (0.35 + 0.65 * f).toFixed(3)); el.style.setProperty('--fblur', ((1 - f) * 0.5).toFixed(2) + 'px');
+        el.dataset.plan = planIdx[qi];
+        el.setAttribute('data-cursor', 'READ ↗');
+      }
+      field.appendChild(el);
+      return el;
+    }
+
+    function layout() {
+      field.innerHTML = ''; entries = []; news = [];
+      field.appendChild(glow);
+      seed = 29;
+      var W = stage.clientWidth, H = stage.clientHeight;
+      var fs = Math.max(11, Math.min(14.5, W * 0.0101));
+      var lh = fs * 1.02;                                     // one text line
+      var cols = W >= 1100 ? 14 : W >= 700 ? 10 : 6;
+      var gx = parseFloat(getComputedStyle(head).left) || 20;
+      var cw = (W - gx * 2) / cols;
+      field.style.setProperty('--fs', fs + 'px');
+      field.style.setProperty('--mw', Math.max(cw * 2.2, fs * 9) + 'px');
+      var y0 = head.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + lh * 2.5;
+      var y1 = foot.getBoundingClientRect().top - stage.getBoundingClientRect().top - lh * 1.5;
+      if (W < 860) y1 -= 44; // room for the About button
+      var placed = [], qn = 0, pn = 0;
+      // number stacks claim their space first
+      // (vertical number stacks removed)
+      // live queries stay clear of the HUD frame; faded past searches may drift behind the glass
+      var hud = sec.querySelector('.tr-hud');
+      if (hud) { var hr = hud.getBoundingClientRect(), sr0 = stage.getBoundingClientRect(), hp = fs * 0.6; placed.push({ x: hr.left - sr0.left - hp - 40, y: hr.top - sr0.top - hp, w: hr.width + hp * 2 + 80, h: hr.height + hp * 2 + 46 /* + room for the invitation under the bar */, liveOnly: true }); }
+      function tryPlace(c, y, past) {
+        if (drive && !past && (qn >= Q.length || fadeOf(qn) <= 0)) return 0;
+        var qi = past ? pn % P.length : order[qn % order.length];
+        var el = make(qi, past);
+        var x = gx + c * cw, w = el.offsetWidth, h = el.offsetHeight;
+        if (x + w > W - gx || y + h > y1 + lh) { el.remove(); return 0; }
+        var r = { x: x, y: y, w: w, h: h }, m = fs * 1.4;
+        for (var p = 0; p < placed.length; p++) { var o = placed[p]; if (past && o.liveOnly) continue; if (r.x < o.x + o.w + m && r.x + r.w + m > o.x && r.y < o.y + o.h + 1 && r.y + r.h + 1 > o.y) { el.remove(); return 0; } }
+        if (past) pn++; else qn++;
+        el.style.left = x + 'px'; el.style.top = y + 'px';
+        el.style.setProperty('--d', Math.round(rr(0, 1300)) + 'ms');
+        placed.push(r);
+        // past searches leave first, the live chart holds on longer
+        var at = past ? rr(0, 0.55) : rr(0.25, 0.97); el.dataset.at = at.toFixed(4);
+        entries.push({ el: el, qi: qi, past: past, at: at, gone: false, sub: el.querySelector('.sub') });
+        return h;
+      }
+      // live chart: a few lanes, each its own nested list hanging down the sheet
+      var laneW = cols >= 14 ? 5 : cols >= 10 ? 5 : 6;
+      var lanes = [];
+      for (var c0 = 0; c0 < cols; c0 += laneW) lanes.push([c0, Math.min(cols, c0 + laneW)]);
+      lanes.forEach(function (ln) {
+        var y = y0 + lh * Math.round(rr(0, 3)), ind = 0;
+        while (y < y1) {
+          if (rnd() < 0.2) ind = 0; else ind = Math.max(0, Math.min(laneW - 2, ind + Math.round(rr(-1.3, 1.3))));
+          var h1 = tryPlace(ln[0] + ind, y, false), h2 = 0;
+          if (rnd() < 0.42) h2 = tryPlace(ln[0] + ind + Math.round(rr(2, laneW)), y, false);
+          var rowH = Math.max(h1, h2) || lh * 2;
+          y += rowH + (rnd() < 0.2 ? lh * rr(1.6, 3) : lh * rr(0.6, 1.2));
+        }
+      });
+      // past searches fill whatever space is left, snapped to the same grid
+      var rows = Math.floor((y1 - y0) / lh);
+      for (var n = 0, pk = 0; !drive && n < 2600 && pk < 16; n++) if (tryPlace(Math.floor(rnd() * (cols - 1)), y0 + Math.floor(rnd() * rows) * lh, true)) pk++; if (0) tryPlace(Math.floor(rnd() * (cols - 1)), y0 + Math.floor(rnd() * rows) * lh, true);
+      total = entries.length;
+      live = entries.filter(function (e) { return !e.past; });
+      // a handful start as "just in"
+      if (drive) markNew(); else for (var k = 0; k < 6; k++) flash();
+      lastV = -1; update();
+      drawGrid(W, H, gx, cols, cw, laneW, y0, y1, lh);
+      if (numTotal) numTotal.textContent = String(total).padStart(3, '0');
+      ghost();
+    }
+
+    // vertical stacked numbers, poster-style: live count, total, and two of the top ranks
+    var numLeft = null, numTotal = null;
+    function nums(W, gx, y0, y1) {
+      var box = sec.querySelector('.tr-nums'), rects = []; if (!box) return rects;
+      box.innerHTML = '';
+      var top3 = order.slice(0, 3).map(function (qi) { return String(rankOf[qi]).padStart(3, '0'); });
+      var spec = [
+        { x: gx, b: 0, v: '000', tot: true },
+        { x: W * 0.355, b: 0.22, v: top3[1] },
+        { x: W * 0.64, b: 0.12, v: '000', live: true },
+        { x: W - gx, b: 0.34, v: top3[2], r: true }
+      ];
+      spec.forEach(function (sp) {
+        var el = document.createElement('div'); el.className = 'tr-num'; el.textContent = sp.v;
+        box.appendChild(el);
+        var h = el.offsetHeight, w = el.offsetWidth;
+        el.style.left = (sp.r ? sp.x - w : sp.x) + 'px';
+        el.style.top = (y1 - h - (y1 - y0) * sp.b) + 'px';
+        if (sp.live) numLeft = el;
+        if (sp.tot) numTotal = el;
+        rects.push({ x: parseFloat(el.style.left), y: parseFloat(el.style.top), w: w, h: h });
+      });
+      return rects;
+    }
+
+    /* ── layering: ghost copies of the chart, a drifting terminal dump, panel rules with nodes ── */
+    var ghosts = [];
+    function ghost() {
+      if (!ghosts.length) ['g1', 'g2'].forEach(function (c) { var g = document.createElement('div'); g.className = 'tr-ghost ' + c; stage.insertBefore(g, field); ghosts.push(g); });
+      var html = field.innerHTML;
+      ghosts.forEach(function (g) { g.innerHTML = html; });
+    }
+    setInterval(function () { if (sec.classList.contains('is-in') && !document.hidden) ghost(); }, 2500);
+
+    (function term() {
+      var box = sec.querySelector('.tt-in'); if (!box) return;
+      var lines = [], d = new Date();
+      for (var i = 0; i < 28; i++) {
+        var qi = order[i % order.length];
+        var t = new Date(d - age[qi] * 1000);
+        var row = i % 4 === 0 ? 'QRY.' + String(rankOf[qi]).padStart(3, '0') + ' >> ' + Q[qi].toUpperCase()
+          : i % 4 === 1 ? 'ROSE ' + p2(t.getHours()) + ':' + p2(t.getMinutes()) + ':' + p2(t.getSeconds()) + '  [LIVE]  ' + Q[(qi + 7) % Q.length]
+          : i % 4 === 2 ? 'C:\\DESIRE\\INDEX> ' + Q[(qi + 13) % Q.length] + ' _'
+          : '0x' + Math.floor(rnd() * 0xffffff).toString(16).toUpperCase().padStart(6, '0') + '  ' + Q[(qi + 29) % Q.length] + '  ......  OK';
+        lines.push('<p></p>');
+        lines[i] = row;
+      }
+      var all = lines.concat(lines);
+      box.innerHTML = '';
+      all.forEach(function (s) { var p = document.createElement('p'); p.textContent = s; box.appendChild(p); });
+    })();
+
+    function drawGrid(W, H, gx, cols, cw, laneW, y0, y1, lh) {
+      var svg = sec.querySelector('.tr-grid'); if (!svg) return;
+      var NS = 'http://www.w3.org/2000/svg', o = 10;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = '';
+      var top = y0 - lh * 1.1, bot = y1 + lh * 0.9, L = gx * 0.55, R = W - gx * 0.55;
+      var xs = [L, R];
+      for (var c = laneW; c < cols; c += laneW) xs.push(gx + c * cw - cw * 0.35);
+      var ys = [top, bot];
+      function ln(x1, y1_, x2, y2) { var e = document.createElementNS(NS, 'line'); e.setAttribute('x1', x1); e.setAttribute('y1', y1_); e.setAttribute('x2', x2); e.setAttribute('y2', y2); svg.appendChild(e); }
+      function dot(x, y) { var e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', x); e.setAttribute('cy', y); e.setAttribute('r', 2.6); svg.appendChild(e); }
+      function tx(x, y, s) { var e = document.createElementNS(NS, 'text'); e.setAttribute('x', x); e.setAttribute('y', y); e.textContent = s; svg.appendChild(e); }
+      ys.forEach(function (y) { ln(L - o, y, R + o, y); });
+      xs.forEach(function (x) { ln(x, top - o, x, bot + o); });
+      xs.forEach(function (x) { ys.forEach(function (y) { dot(x, y); }); });
+      var names = ['PANEL A-01 / PRIVACY · RECOGNITION', 'PANEL A-02 / ACCUMULATION · BELONGING', 'PANEL A-03 / SECURITY · ESCAPE'];
+      var sx = xs.slice().sort(function (a, b) { return a - b; });
+      for (var k = 0; k < sx.length - 1 && k < names.length; k++) tx(sx[k] + 8, top + 14, names[k]);
+    }
+
+    // newly risen queries: black, blinking dot, green glow drifting toward the latest one
+    var glow = document.createElement('div'); glow.className = 'tr-glow';
+    var news = [], live = [];
+    function flash() {
+      var pool = live.filter(function (e) { return !e.gone && !e.el.classList.contains('is-new'); });
+      if (!pool.length) return;
+      var e = pool[Math.floor(Math.random() * pool.length)];
+      e.el.classList.add('is-new');
+      age[e.qi] = 0; liveDate[e.qi] = ymd(new Date()); e.sub.textContent = liveDate[e.qi];
+      news.push(e);
+      if (news.length > 7) news.shift().el.classList.remove('is-new');
+      glow.style.left = (parseFloat(e.el.style.left) + e.el.offsetWidth / 2) + 'px';
+      glow.style.top = (parseFloat(e.el.style.top) + e.el.offsetHeight / 2) + 'px';
+    }
+    setInterval(function () { if (!drive && lastV < 0.97 && sec.classList.contains('is-in')) flash(); }, 1700);
+
+    // newest batch = "just in": red, and typed out once when the sheet first comes into view
+    var typed = false;
+    function markNew() {
+      news = live.filter(function (e) { return planBand[e.qi] === 0; });
+      news.forEach(function (e) { e.el.classList.add('is-new'); });
+      var first = news[0];
+      if (first) {
+        glow.style.left = (parseFloat(first.el.style.left) + first.el.offsetWidth / 2) + 'px';
+        glow.style.top = (parseFloat(first.el.style.top) + first.el.offsetHeight / 2) + 'px';
+      }
+      if (!typed) {
+        news.forEach(function (e) { var k = e.el.querySelector('.kw'); k.dataset.full = k.textContent; k.textContent = ''; e.el.classList.add('is-typing'); });
+        if (sec.classList.contains('is-in')) typeNew();
+      }
+    }
+    function typeNew() {
+      if (typed) return; typed = true;
+      var byRank = news.slice().sort(function (a, b) { return (planRank[a.qi] || 99) - (planRank[b.qi] || 99); }); // 1위 first
+      byRank.forEach(function (e, j) {
+        var k = e.el.querySelector('.kw'), full = k.dataset.full || k.textContent, n = 0;
+        setTimeout(function step() {
+          if (!k.isConnected) return;
+          k.textContent = full.slice(0, ++n);
+          if (n < full.length) setTimeout(step, reduce ? 10 : 45 + Math.random() * 50);
+          else e.el.classList.remove('is-typing');
+        }, reduce ? 0 : 300 + j * 220);
+      });
+    }
+    // ── news context: hover a keyword → why it trended + the articles; click → the main article ──
+    var card = document.createElement('div'); card.className = 'tr-card'; card.setAttribute('role', 'dialog');
+    sec.querySelector('.statement-sticky').appendChild(card);
+    var cardFor = null, hideT = 0;
+    function planOf(t) { var a = window.__extraPlans || []; return a[+t.dataset.plan]; }
+    function openDetail(i) {
+      if (typeof window.__openPlan !== 'function') return;
+      document.documentElement.dataset.from = 'trend'; hideCard(true); window.__openPlan(i);
+    }
+    function showCard(t) {
+      clearTimeout(hideT);
+      var p = planOf(t); if (!p) return;
+      var n = p.news || {}, src = n.sources || [];
+      cardFor = t;
+      card.innerHTML = '<div class="tc-h"><span class="tc-l">왜 검색됐나 · WHY IT TRENDED</span><span class="tc-d"></span></div>' +
+        '<p class="tc-q"></p><p class="tc-r"></p><p class="tc-n"></p>' +
+        '<div class="tc-l tc-al">관련 기사 · ARTICLES</div><ul class="tc-a"></ul>' +
+        '<button type="button" class="tc-go" data-cursor="OPEN">도면 보기 — <b></b> →</button>';
+      card.querySelector('.tc-d').textContent = p.at || '';
+      card.querySelector('.tc-q').textContent = p.query || p.title;
+      card.querySelector('.tc-r').textContent = n.reason || '';
+      card.querySelector('.tc-n').textContent = n.note || '';
+      card.querySelector('.tc-go b').textContent = p.title;
+      var ul = card.querySelector('.tc-a');
+      if (!src.length) ul.innerHTML = '<li class="tc-none">연결된 기사가 없습니다</li>';
+      src.forEach(function (s, k) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('data-cursor', 'READ');
+        a.innerHTML = '<span class="tc-p"></span><span class="tc-t"></span><i>↗</i>';
+        a.children[0].textContent = s.press || '기사';
+        a.children[1].textContent = s.title || '기사 원문 읽기';
+        li.appendChild(a); ul.appendChild(li);
+      });
+      card.querySelector('.tc-go').onclick = function () { openDetail(+t.dataset.plan); };
+      // position beside the keyword, kept inside the sheet
+      var box = card.parentNode.getBoundingClientRect(), r = t.getBoundingClientRect();
+      card.classList.add('is-on');
+      var cw = card.offsetWidth, ch = card.offsetHeight, m = 14;
+      var x = r.right + m - box.left; if (x + cw > box.width - m) x = r.left - box.left - cw - m; if (x < m) x = Math.max(m, Math.min(box.width - cw - m, r.left - box.left));
+      var y = r.top - box.top - 6; if (y + ch > box.height - m) y = box.height - ch - m; if (y < m) y = m;
+      card.style.left = x + 'px'; card.style.top = y + 'px';
+      field.querySelectorAll('.tr-e.is-hover').forEach(function (e) { e.classList.remove('is-hover'); });
+      t.classList.add('is-hover');
+    }
+    function hideCard(now) {
+      clearTimeout(hideT);
+      hideT = setTimeout(function () { card.classList.remove('is-on'); if (cardFor) cardFor.classList.remove('is-hover'); cardFor = null; }, now ? 0 : 260);
+    }
+    var touch = window.matchMedia && matchMedia('(hover: none)').matches;
+    /* hover card removed — keywords now turn into desires under the cursor */
+    field.addEventListener('mouseout', function (ev) { var t = ev.target.closest && ev.target.closest('.tr-e[data-plan]'); if (t && !t.contains(ev.relatedTarget)) hideCard(); });
+    card.addEventListener('mouseenter', function () { clearTimeout(hideT); });
+    card.addEventListener('mouseleave', function () { hideCard(); });
+    field.addEventListener('click', function (ev) {
+      var t = ev.target.closest && ev.target.closest('.tr-e[data-plan]');
+      if (!t) return;
+      
+      var p = planOf(t), s = p && p.news && p.news.sources && p.news.sources[0];
+      if (!s) { openDetail(+t.dataset.plan); return; }
+      var w = window.open(s.url, '_blank', 'noopener');
+      
+    });
+    document.addEventListener('click', function (ev) { if (cardFor && !card.contains(ev.target) && !(ev.target.closest && ev.target.closest('.tr-e[data-plan]'))) hideCard(true); });
+
+    function progress() {
+      var r = sec.getBoundingClientRect(), vh = window.innerHeight;
+      return clamp((-r.top - vh * 1.0) / (vh * 3.0));
+    }
+    // crossfade: intro sheet fades out while this one fades in, both pinned in place
+    var introStage = document.querySelector('.tdgtd-stage');
+    function fade() {
+      var r = sec.getBoundingClientRect(), vh = window.innerHeight;
+      var f = clamp(-r.top / (vh * 0.8));
+      f = f * f * (3 - 2 * f);
+      stage.style.opacity = f.toFixed(3);
+      if (introStage) introStage.style.opacity = (1 - f).toFixed(3);
+      if (f > 0.35) { sec.classList.add('is-in'); if (drive && news.length) typeNew(); }
+    }
+    fade();
+    function update() {
+      var v = reduce ? clamp(progress() * 1.2) : progress();
+      if (Math.abs(v - lastV) < 0.0008) return;
+      lastV = v;
+      var left = 0;
+      entries.forEach(function (e) {
+        var g = v > e.at;
+        if (g !== e.gone) { e.gone = g; e.el.classList.toggle('is-gone', g); }
+        if (!g) left++;
+      });
+      glow.style.opacity = String(0.9 * (1 - clamp((v - 0.7) / 0.28)));
+      leftEl.textContent = String(left).padStart(3, '0') + ' / ' + String(total).padStart(3, '0') + ' QUERIES';
+      if (numLeft) numLeft.textContent = String(left).padStart(3, '0');
+    }
+
+    // live: clock + every query's "time trending" counter
+    function tick() {
+      var d = new Date();
+      clockEl.textContent = d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + ' KST';
+      for (var i = 0; i < age.length; i++) age[i]++;
+    }
+    tick(); setInterval(tick, 1000);
+
+    // centre search bar: queries typed out one after another (Hangul composes jamo by jamo like a real IME)
+    (function typer() {
+      var bar = sec.querySelector('.tr-search'); if (!bar) return;
+      var out = bar.querySelector('.ts-q');
+      var hudN = sec.querySelector('[data-hud-n]'), hudXY = sec.querySelector('[data-hud]');
+      if (hudXY) setInterval(function () { hudXY.textContent = 'X ' + (Math.random() * 999).toFixed(2).padStart(6, '0') + ' · Y ' + (Math.random() * 999).toFixed(2).padStart(6, '0'); }, 260);
+      // glitch streaks: thin horizontal bars that reshuffle at irregular beats
+      var noise = sec.querySelector('.tr-noise');
+      if (noise && !reduce) {
+        var bars = [];
+        for (var b = 0; b < 26; b++) { var el = document.createElement('i'); noise.appendChild(el); bars.push(el); }
+        (function shuffle() {
+          bars.forEach(function (el, n) {
+            var red = n < 3;
+            el.className = red ? 'r' : '';
+            el.style.setProperty('--y', (Math.random() * 100).toFixed(2) + '%');
+            el.style.setProperty('--x', (Math.random() * (red ? 90 : 70)).toFixed(1) + '%');
+            el.style.setProperty('--w', (red ? 1 + Math.random() * 3 : 8 + Math.random() * 45).toFixed(1) + '%');
+            el.style.setProperty('--h', (1 + Math.random() * (Math.random() < .2 ? 22 : 6)).toFixed(0) + 'px');
+            el.style.setProperty('--c', Math.random() < .5 ? '120,170,170' : '200,215,215');
+            el.style.setProperty('--a', (0.03 + Math.random() * 0.12).toFixed(3));
+            el.style.opacity = Math.random() < .25 ? '0' : '1';
+          });
+          setTimeout(shuffle, Math.random() < .15 ? 60 : 300 + Math.random() * 900);
+        })();
+      }
+      var L = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+      function steps(word) { // every intermediate string a keyboard would show
+        var s = [], done = '';
+        for (var i = 0; i < word.length; i++) {
+          var c = word.charCodeAt(i) - 0xAC00;
+          if (c >= 0 && c < 11172) {
+            var l = Math.floor(c / 588), v = Math.floor((c % 588) / 28), t = c % 28;
+            s.push(done + L[l]);
+            s.push(done + String.fromCharCode(0xAC00 + l * 588 + v * 28));
+            if (t) s.push(done + word[i]);
+          } else s.push(done + word[i]);
+          done += word[i];
+        }
+        return s;
+      }
+      var pool = Q.slice(), last = '';
+      function next() {
+        if (!pool.length) pool = Q.slice();
+        var q; do { q = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; } while (q === last && pool.length);
+        last = q; return q;
+      }
+      function held() { return bar.classList.contains('is-held'); }
+      function run() {
+        if (held()) return setTimeout(run, 500);
+        var q = next(), st = steps(q), i = 0;
+        bar.classList.add('is-typing');
+        (function type() {
+          if (held()) { bar.classList.remove('is-typing'); return setTimeout(run, 500); }
+          out.textContent = st[i++];
+          if (i < st.length) return setTimeout(type, reduce ? 40 : 55 + Math.random() * 110 + (st[i - 1].slice(-1) === ' ' ? 120 : 0));
+          bar.classList.remove('is-typing');
+          if (!reduce) { bar.classList.add('is-glitch'); setTimeout(function () { bar.classList.remove('is-glitch'); }, 340); }
+          if (hudN) hudN.textContent = String(Math.floor(Math.random() * 9999)).padStart(4, '0');
+          setTimeout(erase, 1900);
+        })();
+        function erase() {
+          var n = q.length;
+          bar.classList.add('is-typing');
+          (function del() {
+            if (held()) { bar.classList.remove('is-typing'); return setTimeout(run, 500); }
+            out.textContent = q.slice(0, --n);
+            if (n > 0) return setTimeout(del, 32);
+            bar.classList.remove('is-typing');
+            setTimeout(run, 550);
+          })();
+        }
+      }
+      window.__tsSteps = steps;
+      setTimeout(run, 600);
+    })();
+
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () { ticking = false; fade(); update(); });
+    }, { passive: true });
+    var rt, lw = window.innerWidth;
+    window.addEventListener('resize', function () { if (window.innerWidth === lw) return; lw = window.innerWidth; clearTimeout(rt); rt = setTimeout(layout, 150); });
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(layout); });
+  }
+
+  /* ───────── shared with the plan cloud: top-10 panel + which search each plan came from ───────── */
+  function exposeDesire(Q, rankOf, age) {
+    function p2(n) { return String(n).padStart(2, '0'); }
+    function hms(t) { return p2(Math.floor(t / 3600)) + ':' + p2(Math.floor(t / 60) % 60) + ':' + p2(t % 60); }
+    function stamp(d) { return d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
+    var born = Date.now(), map = null, rows = [], clock = null;
+    var top = [];
+    for (var r = 1; r <= 10; r++) for (var i = 0; i < Q.length; i++) if (rankOf[i] === r) top.push(i);
+    var moves = ['▲3', '–', '▲1', 'NEW', '▼2', '▲5', '–', '▼1', 'NEW', '▲2'];
+    function tickRank() {
+      if (clock) { var d = new Date(); clock.textContent = 'UPDATED ' + d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+    }
+    setInterval(tickRank, 1000);
+    window.__desire = {
+      forEntry: function (m, list) { build(list); return map[m] || null; },
+      band: function (m, list) { build(list); return map[m] ? map[m].band : 0; },
+      rank: function (qi) { return typeof qi === 'number' && qi >= 0 ? rankOf[qi] : 0; },
+      stamp: stamp,
+      mark: function (qi) { rows.forEach(function (row) { row.el.classList.toggle('is-hot', row.qi === qi); }); },
+      mountRank: function (el) {
+        if (el.__rk) return; el.__rk = true;
+        el.innerHTML = '<ol></ol><p class="cr-h"><span>■ REAL TIME SEARCH</span><span class="cr-c"></span></p>';
+        clock = el.querySelector('.cr-c');
+        var ol = el.querySelector('ol'); rows = [];
+        // with Drive plans loaded, the list is the newest plans' search keywords (newest batch first)
+        var dp = (window.__extraPlans || []).filter(function (p) { return p.query; });
+        var list = top;
+        if (dp.length) {
+          var seen = {}; list = [];
+          dp.slice().sort(function (a, b) { return (a.band - b.band) || (a.no < b.no ? -1 : 1); })
+            .forEach(function (p) { if (!seen[p.query] && list.length < 10) { seen[p.query] = 1; list.push(p.query); } });
+        }
+        list.forEach(function (qi, n) {
+          var li = document.createElement('li');
+          li.innerHTML = '<span class="cr-n">' + p2(n + 1) + '</span><span class="cr-k"></span>';
+          li.children[1].textContent = typeof qi === 'string' ? qi : Q[qi];
+          li.setAttribute('data-cursor', 'FIND');
+          li.addEventListener('pointerenter', function () { findPlans(qi, li); });
+          li.addEventListener('pointerleave', function () { findPlans(-1, null); });
+          ol.appendChild(li);
+          rows.push({ el: li, qi: qi });
+        });
+        tickRank();
+      }
+    };
+
+    // every plan answers exactly one search; the first ten of each group are the live chart's queries
+    var KEYS = ['privacy', 'recognition', 'accumulation', 'belonging', 'security', 'escape'];
+    var MORE = [
+      ['암막 커튼', '사생활 보호 필름', '수면 캡슐', '혼밥 맛집', '혼술 안주', '현관 가림막', '인터폰 끄는 법', '이웃과 마주치지 않는 법', '1인 가구 원룸', '귀마개 추천', '방음 부스', 'hikikomori', 'introvert house', 'quiet room ideas', 'social battery', '은둔형 생활', '재택근무만 하는 회사'],
+      ['룸투어', 'room tour', 'aesthetic room', '링라이트 추천', '셀카 잘 나오는 조명', '집들이 선물', '포토존 만들기', '펜트하우스 매매', '라이브 방송 세팅', '인플루언서 되는 법', '조회수 올리는 법', '쇼룸 같은 집', '숏폼 편집', '좋아요 늘리기', 'open plan living', 'glass house for sale', '전신거울 인테리어'],
+      ['storage unit near me', '붙박이장 시공', '리빙박스 대량', '비상식량', '생존 배낭', '컬렉션 진열장', '신발장 확장', '다락방 수납', '정리수납 전문가', '블랙프라이데이', '해외직구', '굿즈 보관법', '창고 임대', '로켓배송', '공간 늘리는 법', '압축팩', 'hoarding'],
+      ['공유주방', '입주민 단톡방', '반상회', '이웃 인사', '소셜다이닝', '동호회 모임', '독서모임', '셰어하우스 규칙', 'third place', '반려동물 입양', '같이 사는 법', '공동체 주택', '마을 공동체', '식구', '함께 사는 집', '대화 상대', '혼자 아닌 법'],
+      ['도어락 비밀번호', '택배 도난', '깡통전세', '집주인 연락두절', '방공호', 'panic room', '무인 경비', '호신용품', '창문 잠금장치', '보안 필름', '경비원 있는 아파트', '동작감지 센서', '정전 대비', '비상 탈출', '안전한 원룸', '여성 안심 주택', '현관 보조키'],
+      ['off the grid', 'van life', '캠핑카 생활', '타이니하우스', '컨테이너 하우스', '산속 오두막', '계정 삭제하는 법', '번호 바꾸는 법', '해외 이민', '섬 생활', '빈집 매매', 'tiny house', '자연인', '휴대폰 없이 살기', '익명으로 사는 법', 'bunker for sale', '흔적 없이 이사']
+    ];
+    // when it rose → which cloud it sits in (0 = the first one the camera reaches)
+    var BANDS = [[60, 3600], [3600, 12 * 3600], [24 * 3600, 48 * 3600], [2.2 * 86400, 7 * 86400], [8 * 86400, 30 * 86400], [32 * 86400, 90 * 86400]];
+    function hsh(n) { return ((n + 1) * 2654435761 % 4294967296) / 4294967296; }
+    function build(list) {
+      if (map || !list) return;
+      var cnt = {};
+      map = list.map(function (e) {
+        if (e.query) return { qi: e.query, q: e.query, at: e.at, drive: true, band: e.band || 0 }; // synced from Drive: name carries search + time
+        var gi = Math.max(0, KEYS.indexOf(e.group));
+        var k = cnt[gi] = (cnt[gi] || 0); cnt[gi]++;
+        var qi = k < 10 ? gi * 10 + k : -1;
+        return { qi: qi, q: qi >= 0 ? Q[qi] : (MORE[gi][k - 10] || Q[gi * 10 + k % 10]), live: qi >= 0 && rankOf[qi] <= 10 };
+      });
+      // live top-10 all sit in the "just now" cloud; the rest are dealt out evenly
+      var per = Math.ceil(map.length / BANDS.length), fill = BANDS.map(function () { return 0; });
+      var rest = [];
+      map.forEach(function (m, i) { if (m.drive) { fill[m.band]++; } else if (m.live) { m.band = 0; fill[0]++; } else rest.push(i); });
+      rest.sort(function (a, b) { return hsh(a * 7) - hsh(b * 7); });
+      var b = 0;
+      rest.forEach(function (i) { while (b < BANDS.length - 1 && fill[b] >= per) b++; map[i].band = b; fill[b]++; });
+      map.forEach(function (m, i) {
+        if (m.drive) return;
+        var B = BANDS[m.band];
+        var ago = m.live ? age[m.qi] : B[0] + hsh(i * 13 + 5) * (B[1] - B[0]);
+        m.at = stamp(new Date(born - ago * 1000));
+      });
+    }
+
+    // hovering a ranked search frames the plan in the cloud that came from it in the cloud that came from it
+    var finding = -1, findRaf = 0, marks = [], layer = null;
+    function findPlans(qi, li) {
+      finding = qi;
+      rows.forEach(function (row) { row.el.classList.toggle('is-hot', row.el === li); });
+      var S = window.__cloud, stage = document.querySelector('.cloud-stage');
+      if (!layer && stage) { layer = document.createElement('div'); layer.className = 'cloud-find'; stage.appendChild(layer); }
+      if (!layer) return;
+      layer.innerHTML = ''; marks = [];
+      cancelAnimationFrame(findRaf);
+      if (qi === -1 || qi === null || !S) { layer.classList.remove('is-on'); return; }
+      build(S.entries);
+      map.forEach(function (m, i) {
+        if (m.qi !== qi) return;
+        var e = S.entries[i], box = document.createElement('div');
+        box.className = 'cf-box';
+        box.innerHTML = '<span class="cf-l"></span>';
+        box.firstChild.textContent = (e.no || '') + ' — ' + String(e.title || '').toUpperCase();
+        layer.appendChild(box); marks.push({ i: i, el: box });
+      });
+      layer.classList.add('is-on');
+      // leader lines: from the hovered search to every plan it framed
+      var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'cf-lines'); layer.insertBefore(svg, layer.firstChild);
+      marks.forEach(function (mk) {
+        mk.path = document.createElementNS(NS, 'path'); svg.appendChild(mk.path);
+        mk.d0 = document.createElementNS(NS, 'circle'); mk.d0.setAttribute('r', 2.5); svg.appendChild(mk.d0);
+        mk.d1 = document.createElementNS(NS, 'circle'); mk.d1.setAttribute('r', 2.5); svg.appendChild(mk.d1);
+      });
+      (function loop() {
+        if (finding !== qi) return;
+        var cam = S.camera, t = Math.tan(cam.fov * Math.PI / 360);
+        var sr = stage.getBoundingClientRect(), lr = li ? li.getBoundingClientRect() : null;
+        var ax = lr ? lr.right - sr.left : 0, ay = lr ? lr.top + lr.height / 2 - sr.top : 0;
+        marks.forEach(function (mk) {
+          var v = S.positions[mk.i].clone().applyMatrix4(S.group.matrixWorld);
+          var d = -v.clone().applyMatrix4(cam.matrixWorldInverse).z;
+          var p = S.project(v);
+          if (!p.front || d < 0.5) { mk.el.style.opacity = '0'; return; }
+          var hh = 0.5 * S.scales[mk.i] / (d * t) * (S.h / 2), hw = hh * 1.25;
+          mk.el.style.opacity = '1';
+          mk.el.style.transform = 'translate3d(' + (p.x - hw - 4).toFixed(1) + 'px,' + (p.y - hh - 4).toFixed(1) + 'px,0)';
+          mk.el.style.width = (hw * 2 + 8).toFixed(1) + 'px'; mk.el.style.height = (hh * 2 + 8).toFixed(1) + 'px';
+          if (!lr) return;
+          var bx = p.x - hw - 4, by = p.y, right = bx > ax;
+          var ex = right ? bx : p.x + hw + 4, mx = ax + (ex - ax) * 0.5;
+          var d = 'M' + ax.toFixed(1) + ' ' + ay.toFixed(1) + 'H' + mx.toFixed(1) + 'V' + by.toFixed(1) + 'H' + ex.toFixed(1);
+          mk.path.setAttribute('d', d);
+          mk.d0.setAttribute('cx', ax); mk.d0.setAttribute('cy', ay);
+          mk.d1.setAttribute('cx', ex); mk.d1.setAttribute('cy', by);
+          mk.path.style.opacity = mk.d0.style.opacity = mk.d1.style.opacity = '1';
+        });
+        marks.forEach(function (mk) { if (mk.path && mk.el.style.opacity === '0') mk.path.style.opacity = mk.d1.style.opacity = '0'; });
+        findRaf = requestAnimationFrame(loop);
+      })();
+    }
+  }
+
+  /* ───────── About window ───────── */
+  function initAbout() {
+    var html = document.documentElement;
+    var ab = document.getElementById('about');
+    var openBtn = document.querySelector('.ab-open');
+    var closeBtn = ab.querySelector('.ab-close');
+    var body = ab.querySelector('.ab-body');
+    function open() { html.classList.add('ab-on'); ab.setAttribute('aria-hidden', 'false'); body.scrollTop = 0; setTimeout(function () { closeBtn.focus({ preventScroll: true }); }, 50); }
+    function close() { html.classList.remove('ab-on'); ab.setAttribute('aria-hidden', 'true'); openBtn.focus({ preventScroll: true }); }
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    ab.addEventListener('click', function (e) { if (e.target === ab) close(); });
+    window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && html.classList.contains('ab-on')) close(); });
+  }
+})();
+
+/* ───────── plan detail: the search keyword gets its own block above the title ───────── */
+(function () {
+  var busy = false;
+  function sync() {
+    busy = false;
+    if (!document.querySelector('.detail') && document.documentElement.dataset.from) delete document.documentElement.dataset.from;
+    var box = document.querySelector('.detail-text'); if (!box) return;
+    var q = '';
+    box.querySelectorAll('.detail-meta > div').forEach(function (row) {
+      var dt = row.querySelector('dt'), dd = row.querySelector('dd');
+      if (dt && dd && dt.textContent.trim() === 'SEARCH') q = dd.textContent.trim();
+    });
+    var el = box.querySelector('.dt-search');
+    if (!q) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div'); el.className = 'dt-search';
+      el.innerHTML = '<span class="dt-l">검색어 · SEARCH</span><span class="dt-q"></span>';
+      var h2 = box.querySelector('h2');
+      box.insertBefore(el, h2 || box.firstChild);
+    }
+    var qe = el.querySelector('.dt-q');
+    if (qe.textContent !== q) qe.textContent = q;
+    // why it trended + articles, matched by house name + search keyword
+    var h2 = box.querySelector('h2'), title = h2 ? h2.textContent.trim() : '';
+    var plan = (window.__extraPlans || []).filter(function (p) { return p.query === q && p.title === title; })[0];
+    var nb = box.querySelector('.dt-news'), key = plan ? plan.id : '';
+    if (!plan || !plan.news) { if (nb) nb.remove(); return; }
+    if (nb && nb.dataset.k === key) return;
+    if (!nb) { nb = document.createElement('div'); nb.className = 'dt-news'; el.parentNode.insertBefore(nb, el.nextSibling); }
+    nb.dataset.k = key;
+    var n = plan.news;
+    nb.innerHTML = '<span class="dt-l">왜 검색됐나 · WHY IT TRENDED</span><p class="dn-r"></p><p class="dn-n"></p><ul class="dn-a"></ul>';
+    nb.querySelector('.dn-r').textContent = n.reason || '';
+    nb.querySelector('.dn-n').textContent = n.note || '';
+    var ul = nb.querySelector('.dn-a');
+    (n.sources || []).forEach(function (s, k) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('data-cursor', 'READ');
+      a.innerHTML = '<span class="tc-p"></span><span class="tc-t"></span><i>↗</i>';
+      a.children[0].textContent = s.press || '기사';
+      a.children[1].textContent = s.title || '기사 원문 읽기';
+      li.appendChild(a); ul.appendChild(li);
+    });
+  }
+  new MutationObserver(function () { if (!busy) { busy = true; requestAnimationFrame(sync); } })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+
+/* ───────── plan detail: clicking outside the sheet returns to the cloud ───────── */
+document.addEventListener('click', function (e) {
+  var d = e.target.closest && e.target.closest('.detail');
+  if (!d || e.target.closest('.detail-sheet')) return;
+  var btns = d.querySelectorAll('.detail-bar button'), back = null;
+  btns.forEach(function (b) { if (!back && /RETURN/i.test(b.textContent)) back = b; });
+  (back || btns[0]) && (back || btns[0]).click();
+});
+
+/* ───────── archive: search rankings by date (replaces the six sample entries) ───────── */
+(function () {
+  var data = null, built = false, PER = window.__axPer || 10;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function idxOf(p) { var a = window.__extraPlans || []; for (var i = 0; i < a.length; i++) if (a[i].id === 'drive-' + p.driveId) return i; return -1; }
+  function bDate(b) { return b.slice(0, 4) + '.' + b.slice(4, 6) + '.' + b.slice(6, 8); }
+  function bTime(b) { var t = b.split('_')[1] || ''; return t.slice(0, 2) + ':' + t.slice(2, 4); }
+  var DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  function dow(b) { return DOW[new Date(+b.slice(0, 4), +b.slice(4, 6) - 1, +b.slice(6, 8)).getDay()]; }
+  function ofBatch(b) { return data.filter(function (p) { return p.batch === b; }).sort(function (a, c) { return a.n - c.n; }); }
+
+  function rankRow(p) {
+    return '<li><button type="button" class="ax-r" data-i="' + idxOf(p) + '" data-cursor="OPEN">' +
+      '<span class="ax-rk">' + String(p.n).padStart(2, '0') + '</span><span class="ax-kw">' + esc(p.keyword || p.title) + '</span>' +
+      '<span class="ax-ti">' + esc(p.title) + '</span><span class="ax-th"><img loading="lazy" alt="" src="' + esc(p.image) + '"></span>' +
+      '<span class="ax-ar" aria-hidden="true">→</span></button></li>';
+  }
+  function cards(b) {
+    return '<div class="ax-grid">' + ofBatch(b).slice(0, 10).map(function (p) {
+      return '<button type="button" class="ax-card" data-i="' + idxOf(p) + '" data-cursor="OPEN"><span class="ax-fig"><img loading="lazy" alt="" src="' + esc(p.image) + '"></span>' +
+        '<span class="ax-cap"><span class="ax-rk">' + String(p.n).padStart(2, '0') + '</span><span class="ax-kw">' + esc(p.keyword) + '</span><span class="ax-ti">' + esc(p.title) + '</span></span></button>';
+    }).join('') + '</div>';
+  }
+  function gridSec(b, cls) {
+    return '<section class="ax-sec ' + (cls || '') + '" data-d="' + b.slice(0, 8) + '"><div class="ax-lh"><span class="label">' + (cls === 'is-latest' ? 'LATEST — ' : '') +
+      bDate(b) + ' <small>' + dow(b) + '</small> ' + bTime(b) + ' 실시간 검색어 TOP 10</span></div>' + cards(b) + '</section>';
+  }
+  function build(arch) {
+    var batches = Array.from(new Set(data.map(function (p) { return p.batch; }))).sort().reverse();
+    var days = {}; batches.forEach(function (b) { var d = b.slice(0, 8); (days[d] = days[d] || []).push(b); });
+    var dayKeys = Object.keys(days).sort().reverse(), pages = Math.max(1, Math.ceil(dayKeys.length / PER)), page = 0;
+    var latest = batches[0];
+
+    var head = arch.querySelector('.archive-head');
+    var lab = head && head.querySelector('.label'); if (lab) lab.textContent = '05 / SEARCH ARCHIVE — BY DATE';
+    var intro = head && head.querySelector('.archive-intro');
+    if (intro) intro.textContent = '날짜별로 정리한 실시간 검색어 1–10위. 날짜를 누르면 그날의 순위가 펼쳐지고, 그 시각의 도면 10장이 아래에 함께 놓입니다.';
+
+    var box = document.createElement('div'); box.className = 'ax';
+    box.innerHTML = '<ol class="ax-days"></ol><nav class="ax-pager"></nav>' + gridSec(latest, 'is-latest') + '<div class="ax-open"></div>';
+    var list = box.querySelector('.ax-days'), pager = box.querySelector('.ax-pager'), openBox = box.querySelector('.ax-open');
+    var openDays = {};   // d -> selected batch
+
+    function dayRow(d, k) {
+      var bs = days[d], top = ofBatch(bs[0]).slice(0, 3), isOpen = d in openDays, sel = openDays[d] || bs[0];
+      return '<li class="ax-day' + (isOpen ? ' is-open' : '') + '" data-d="' + d + '"><button type="button" class="ax-dh" data-cursor="OPEN" aria-expanded="' + isOpen + '">' +
+        '<span class="ax-dn">' + String(dayKeys.length - k).padStart(3, '0') + '</span>' +
+        '<span class="ax-dd">' + bDate(bs[0]) + ' <small>' + dow(bs[0]) + '</small></span>' +
+        '<span class="ax-dp">' + top.map(function (p) { return esc(p.keyword); }).join(' · ') + '</span>' +
+        '<span class="ax-dc">' + bs.length + ' SNAPSHOT' + (bs.length > 1 ? 'S' : '') + ' · ' + data.filter(function (p) { return p.batch.slice(0, 8) === d; }).length + ' PLANS</span>' +
+        '<span class="ax-ar" aria-hidden="true">+</span></button>' +
+        '<div class="ax-panel"' + (isOpen ? '' : ' hidden') + '><div class="ax-tabs" role="tablist">' +
+        bs.map(function (b) { return '<button type="button" role="tab" class="ax-tab' + (b === sel ? ' is-on' : '') + '" data-b="' + b + '">' + bTime(b) + '</button>'; }).join('') +
+        '</div><div class="ax-snap">' + (isOpen ? '<ol class="ax-rank">' + ofBatch(sel).map(rankRow).join('') + '</ol>' : '') + '</div></div></li>';
+    }
+    function renderList() {
+      list.innerHTML = dayKeys.slice(page * PER, page * PER + PER).map(function (d, j) { return dayRow(d, page * PER + j); }).join('');
+      if (pages < 2) { pager.innerHTML = ''; return; }
+      var h = '<button type="button" class="ax-pg" data-p="' + (page - 1) + '"' + (page ? '' : ' disabled') + '>← NEWER</button><span class="ax-pn">';
+      for (var i = 0; i < pages; i++) h += '<button type="button" class="ax-pg' + (i === page ? ' is-on' : '') + '" data-p="' + i + '">' + (i + 1) + '</button>';
+      h += '</span><button type="button" class="ax-pg" data-p="' + (page + 1) + '"' + (page < pages - 1 ? '' : ' disabled') + '>OLDER →</button>';
+      pager.innerHTML = h;
+    }
+    var today = latest.slice(0, 8), shownMain = latest;
+    function renderOpen() {
+      // today's big grid follows the time picked on today's row (back to the latest when closed)
+      var want = openDays[today] || latest;
+      if (want !== shownMain) {
+        var old = box.querySelector('.ax-sec.is-latest'), tmp = document.createElement('div');
+        tmp.innerHTML = gridSec(want, 'is-latest');
+        if (want !== latest) tmp.firstChild.querySelector('.label').innerHTML = tmp.firstChild.querySelector('.label').innerHTML.replace('LATEST — ', '');
+        old.parentNode.replaceChild(tmp.firstChild, old); shownMain = want;
+      }
+      // other opened dates add their selected snapshot's 10 plans below, newest date first
+      openBox.innerHTML = Object.keys(openDays).sort().reverse().filter(function (d) { return d !== today; })
+        .map(function (d) { return gridSec(openDays[d], 'is-added'); }).join('');
+    }
+    renderList();
+    var idx = arch.querySelector('.archive-index');
+    arch.insertBefore(box, idx || arch.querySelector('.archive-grid') || null);
+
+    box.addEventListener('click', function (e) {
+      var o = e.target.closest('[data-i]');
+      if (o) { var i = +o.dataset.i; if (i >= 0 && typeof window.__openPlan === 'function') window.__openPlan(i); return; }
+      var pg = e.target.closest('.ax-pg');
+      if (pg) { if (pg.disabled) return; page = Math.max(0, Math.min(pages - 1, +pg.dataset.p)); renderList(); list.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+      var t = e.target.closest('.ax-tab');
+      if (t) {
+        var dl = t.closest('.ax-day').dataset.d; openDays[dl] = t.dataset.b;
+        var pn = t.closest('.ax-panel');
+        pn.querySelectorAll('.ax-tab').forEach(function (x) { x.classList.toggle('is-on', x === t); });
+        pn.querySelector('.ax-snap').innerHTML = '<ol class="ax-rank">' + ofBatch(t.dataset.b).map(rankRow).join('') + '</ol>';
+        renderOpen(); return;
+      }
+      var h = e.target.closest('.ax-dh');
+      if (h) {
+        var li = h.parentNode, d = li.dataset.d, panel = li.querySelector('.ax-panel'), open = panel.hidden;
+        if (open) { openDays[d] = days[d][0]; panel.querySelector('.ax-snap').innerHTML = '<ol class="ax-rank">' + ofBatch(days[d][0]).map(rankRow).join('') + '</ol>';
+          panel.querySelectorAll('.ax-tab').forEach(function (x, j) { x.classList.toggle('is-on', !j); }); }
+        else delete openDays[d];
+        panel.hidden = !open; h.setAttribute('aria-expanded', open); li.classList.toggle('is-open', open);
+        renderOpen();
+      }
+    });
+    built = true;
+  }
+  function tick() {
+    var arch = document.querySelector('.archive');
+    if (!arch || !data) return;
+    if (!arch.querySelector('.ax')) { built = false; build(arch); }
+  }
+  fetch('./assets/plans.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { data = j; tick(); }).catch(function () {});
+  new MutationObserver(function () { if (data && (!built || !document.querySelector('.archive .ax'))) tick(); }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* ───────── plan detail: DETAILS — how this plan came to be (01 → 02 → 03) ───────── */
+(function () {
+  var proc = null, loading = null, busy = false;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function load() {
+    if (!loading) loading = fetch('./assets/process.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { proc = j; return j; }).catch(function () { proc = {}; return proc; });
+    return loading;
+  }
+  function keyFor(box) {
+    var q = '', batch = '';
+    box.querySelectorAll('.detail-meta > div').forEach(function (row) {
+      var dt = row.querySelector('dt'), dd = row.querySelector('dd'); if (!dt || !dd) return;
+      var l = dt.textContent.trim().toUpperCase();
+      if (l === 'SEARCH') q = dd.textContent.trim(); if (l === 'BATCH') batch = dd.textContent.trim();
+    });
+    var h2 = box.querySelector('h2'), title = h2 ? h2.textContent.trim() : '';
+    var a = window.__extraPlans || [], p = a.filter(function (x) { return x.query === q && x.title === title && x.meta.some(function (m) { return m.label === 'Batch' && m.value === batch; }); })[0];
+    if (!p) return null;
+    var same = a.filter(function (x) { return x.meta.some(function (m) { return m.label === 'Batch' && m.value === batch; }); });
+    return { batch: batch, q: q, title: title, plan: p, same: same };
+  }
+  function li(arr, f) { return arr && arr.length ? '<ul>' + arr.map(function (x) { return '<li>' + f(x) + '</li>'; }).join('') + '</ul>' : ''; }
+  function render(e) {
+    if (!e) return '<p class="pd-none">이 도면의 과정 기록을 찾지 못했습니다.</p>';
+    var h = '';
+    var s1 = e.s1;
+    h += '<section class="pd-step"><div class="pd-h"><span class="pd-n">01</span><span class="pd-t">사회 분석 — 실시간 검색어에서 욕망 찾기</span></div>';
+    if (s1) {
+      h += '<div class="pd-row"><b>검색어</b><span class="pd-big">“' + esc(s1.keyword) + '”</span></div>' +
+        (s1.reason ? '<div class="pd-row"><b>검색 이유</b><span>' + esc(s1.reason) + '</span></div>' : '') +
+        (s1.desire ? '<div class="pd-row"><b>사회적 욕망</b><span class="pd-acc">' + esc(s1.desire) + '</span></div>' : '') +
+        (s1.note ? '<div class="pd-row"><b>해석</b><span class="pd-mut">' + esc(s1.note) + '</span></div>' : '') +
+        (s1.sources && s1.sources.length ? '<div class="pd-row"><b>근거 기사</b><span>' + s1.sources.map(function (x) { return '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(x[0] || '기사') + ' ↗</a>'; }).join(' · ') + '</span></div>' : '');
+    } else h += '<p class="pd-none">기록 없음</p>';
+    h += '</section><div class="pd-arrow">↓ 욕망을 극단으로 밀어붙인 세계</div>';
+    var s2 = e.s2;
+    h += '<section class="pd-step"><div class="pd-h"><span class="pd-n">02</span><span class="pd-t">세계관 — 욕망이 생활이 된 미래</span></div>';
+    if (s2) {
+      h += '<div class="pd-row"><b>세계</b><span class="pd-big">「' + esc(s2.title) + '」 <small>' + esc(s2.year) + '</small></span></div>' +
+        (s2.core ? '<div class="pd-row"><b>핵심</b><span>' + esc(s2.core) + '</span></div>' : '') +
+        (s2.resident ? '<div class="pd-row"><b>사는 사람</b><span>' + esc(s2.resident) + '</span></div>' : '') +
+        (s2.scenario && s2.scenario.length ? '<div class="pd-row"><b>시나리오</b><span class="pd-mut">' + esc(s2.scenario[s2.scenario.length - 1]) + '</span></div>' : '') +
+        (s2.living && s2.living.length ? '<div class="pd-row"><b>삶의 조건</b><span>' + li(s2.living, function (l) { return '<em>' + esc(l[0]) + '</em> ' + esc(l[2]); }) + '</span></div>' : '') +
+        (s2.absurd && s2.absurd.length ? '<div class="pd-row"><b>부조리</b><span>' + li(s2.absurd, esc) + '</span></div>' : '') +
+        (s2.good_home ? '<div class="pd-row"><b>좋은 집</b><span class="pd-acc">' + esc(s2.good_home) + '</span></div>' : '');
+    } else h += '<p class="pd-none">이 묶음의 세계관 파일이 아직 드라이브에 없습니다.</p>';
+    h += '</section><div class="pd-arrow">↓ 세계의 규칙을 공간의 규칙으로</div>';
+    var s3 = e.s3;
+    h += '<section class="pd-step"><div class="pd-h"><span class="pd-n">03</span><span class="pd-t">공간 설계 — 세계관을 공간 언어로 번역</span></div>';
+    if (s3) {
+      h += '<div class="pd-row"><b>집</b><span class="pd-big">' + esc(s3.title) + '</span></div>' +
+        (s3.household ? '<div class="pd-row"><b>가구</b><span>' + esc(s3.household) + '</span></div>' : '') +
+        (s3.concept ? '<div class="pd-row"><b>개념</b><span>' + esc(s3.concept) + '</span></div>' : '') +
+        (s3.glance ? '<div class="pd-row"><b>한눈에</b><span>' + esc(s3.glance) + '</span></div>' : '') +
+        (s3.why ? '<div class="pd-row"><b>규칙과 이유</b><span class="pd-mut">' + esc(s3.why) + '</span></div>' : '') +
+        (s3.near && s3.near.length ? '<div class="pd-row"><b>붙어야 할 것</b><span>' + li(s3.near, function (x) { return '<em>' + esc(x[0]) + ' ↔ ' + esc(x[1]) + '</em>'; }) + '</span></div>' : '') +
+        (s3.far && s3.far.length ? '<div class="pd-row"><b>떨어져야 할 것</b><span>' + li(s3.far, function (x) { return '<em>' + esc(x[0]) + ' ↔ ' + esc(x[1]) + '</em>'; }) + '</span></div>' : '') +
+        (s3.lexicon && s3.lexicon.length ? '<div class="pd-row"><b>공간언어</b><span class="pd-lex">' + s3.lexicon.map(function (x) { return '<i title="' + esc(x[2]) + '">' + esc(x[0]) + ' <small>' + esc(x[1]) + '</small></i>'; }).join('') + '</span></div>' : '');
+    } else h += '<p class="pd-none">기록 없음</p>';
+    h += '</section><div class="pd-arrow">↓ 04 평면도 — 위의 도면</div>';
+    return h;
+  }
+  function sync() {
+    busy = false;
+    var box = document.querySelector('.detail-text'); if (!box) return;
+    var k = keyFor(box), meta = box.querySelector('.detail-meta'); if (!meta) return;
+    var wrap = box.querySelector('.pd'), id = k ? k.plan.id : '';
+    if (wrap && wrap.dataset.k === id) return;
+    if (wrap) wrap.remove();
+    if (!k) return;
+    wrap = document.createElement('div'); wrap.className = 'pd'; wrap.dataset.k = id;
+    wrap.innerHTML = '<button type="button" class="pd-btn" aria-expanded="false" data-cursor="OPEN"><span class="pd-ttl">DETAILS — 이 도면이 나온 과정</span><i>+</i><span class="pd-steps">01 사회 분석 → 02 세계관 → 03 공간 설계 → 04 도면</span></button><div class="pd-body" hidden></div>';
+    meta.parentNode.insertBefore(wrap, meta.nextSibling);
+    var btn = wrap.querySelector('.pd-btn'), body = wrap.querySelector('.pd-body');
+    btn.addEventListener('click', function () {
+      var open = body.hidden; body.hidden = !open; btn.setAttribute('aria-expanded', open); wrap.classList.toggle('is-open', open);
+      if (open && !body.innerHTML) {
+        body.innerHTML = '<p class="pd-none">불러오는 중…</p>';
+        var n = k.plan.image ? null : null;
+        load().then(function (pj) {
+          // find "<batch>_<NNN>": match by driveId through plans.json order is not available here, so match keyword within batch
+          var key = null;
+          Object.keys(pj).forEach(function (kk) { if (!key && kk.indexOf(k.batch + '_') === 0 && pj[kk].s1 && pj[kk].s1.keyword === k.q && (!pj[kk].s3 || pj[kk].s3.title === k.title)) key = kk; });
+          if (!key) Object.keys(pj).forEach(function (kk) { if (!key && kk.indexOf(k.batch + '_') === 0 && pj[kk].s1 && pj[kk].s1.keyword === k.q) key = kk; });
+          body.innerHTML = render(key ? pj[key] : null);
+        });
+      }
+    });
+  }
+  new MutationObserver(function () { if (!busy) { busy = true; requestAnimationFrame(sync); } }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* ───────── plan detail: one screen — 01 검색어 → 02 욕망 → (세계관) → 04 집, details behind toggles ───────── */
+(function () {
+  var busy = false;
+  function txt(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+  function sync() {
+    busy = false;
+    var box = document.querySelector('.detail-text'); if (!box) return;
+    var q = '', world = '';
+    box.querySelectorAll('.detail-meta > div').forEach(function (row) {
+      var dt = row.querySelector('dt'), dd = row.querySelector('dd'); if (!dt || !dd) return;
+      var l = dt.textContent.trim().toUpperCase();
+      if (l === 'SEARCH') q = dd.textContent.trim(); if (l === 'WORLD') world = dd.textContent.trim();
+    });
+    var h2 = box.querySelector('h2'), title = h2 ? h2.textContent.trim() : '';
+    var plan = (window.__extraPlans || []).filter(function (p) { return p.query === q && p.title === title; })[0];
+    var made = box.querySelectorAll('.sq-search,.dt-desire,.dt-world,.dt-planlab');
+    if (!plan) { box.classList.remove('is-seq', 'world-open'); made.forEach(function (e) { e.remove(); }); return; }
+    var first = box.querySelector('.sq-search');
+    if (first && first.dataset.k === plan.id) { box.classList.add('is-seq'); return; }
+    made.forEach(function (e) { e.remove(); }); box.classList.remove('world-open');
+    var n = plan.news || {}, src = n.sources || [];
+    var s = document.createElement('div'); s.className = 'sq-search sq-blk'; s.dataset.k = plan.id;
+    s.innerHTML = '<div class="sq-box"><span class="sq-step"><b>01</b>검색어 · SEARCH</span><p class="sq-h">' + txt(q) + '</p></div>' +
+      (n.reason ? '<p class="sq-sub">' + txt(n.reason) + '</p>' : '') +
+      ((n.note || src.length) ? '<button type="button" class="sq-more" data-cursor="OPEN">왜 검색됐나 · 기사 ' + src.length + '<i>+</i></button><div class="sq-panel" hidden>' +
+        (n.note ? '<p class="sq-note">' + txt(n.note) + '</p>' : '') +
+        (src.length ? '<ul class="sq-links">' + src.map(function (x) { return '<li><a href="' + txt(x.url) + '" target="_blank" rel="noopener noreferrer"><span>' + txt(x.press || '기사') + '</span>' + txt(x.title || '기사 원문 읽기') + ' ↗</a></li>'; }).join('') + '</ul>' : '') + '</div>' : '');
+    var d = document.createElement('div'); d.className = 'dt-desire sq-blk';
+    d.innerHTML = '<div class="sq-box"><span class="sq-step"><b>02</b>욕망 · DESIRE</span><p class="sq-h">' + txt(plan.desire || n.desire || '') + '</p></div><p class="sq-sub">검색어 뒤에서 읽어낸 사회적 욕망</p>';
+    var w = document.createElement('div'); w.className = 'dt-world';
+    w.innerHTML = '<span class="sq-step"><b>03</b>세계관 · WORLD</span><button type="button" class="sq-more sq-wbtn" data-cursor="OPEN">「' + txt(world) + '」 이 세계에서는<i>+</i></button>';
+    var pl = document.createElement('div'); pl.className = 'dt-planlab sq-blk';
+    pl.innerHTML = '<div class="sq-box"><span class="sq-step"><b>04</b>집 · PLAN</span><p class="sq-h">' + txt(title) + '</p></div>';
+    [s, d, w, pl].forEach(function (e) { box.appendChild(e); });
+    s.addEventListener('click', function (e) {
+      var b = e.target.closest('.sq-more'); if (!b) return;
+      var p = s.querySelector('.sq-panel'); p.hidden = !p.hidden; b.classList.toggle('is-on', !p.hidden);
+    });
+    w.querySelector('.sq-wbtn').addEventListener('click', function () {
+      var on = !box.classList.contains('world-open'); box.classList.toggle('world-open', on); this.classList.toggle('is-on', on);
+    });
+    box.classList.add('is-seq');
+  }
+  new MutationObserver(function () { if (!busy) { busy = true; requestAnimationFrame(sync); } }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* ───────── real-time sheet: keywords decode, in sequence as the page scrolls, into the desire read from them ───────── */
+(function () {
+  var sec = document.getElementById('essay'); if (!sec) return;
+  var field = sec.querySelector('.tr-field'), sticky = sec.querySelector('.statement-sticky');
+  if (!field || !sticky) return;
+  var R = 170, mx = -1e4, my = -1e4, raf = 0, GLYPH = '가나다라마바사아자차카타파하욕망검색집빛벽틈문길곁';
+  function desireOf(el) { var p = (window.__extraPlans || [])[+el.dataset.plan]; return p && (p.desire || (p.news && p.news.desire)) || ''; }
+  function animate(kw, from, to, done) {
+    var t0 = performance.now(), dur = 380 + to.length * 12, id = ++kw.__anim;
+    (function step(now) {
+      if (kw.__anim !== id) return;
+      var k = Math.min(1, (now - t0) / dur), n = Math.round(to.length * k), out = to.slice(0, n);
+      var rest = Math.max(0, Math.round((from.length + (to.length - from.length) * k)) - n);
+      for (var i = 0; i < Math.min(rest, 6); i++) out += GLYPH[(Math.random() * GLYPH.length) | 0];
+      kw.textContent = out;
+      if (k < 1) requestAnimationFrame(step); else { kw.textContent = to; done && done(); }
+    })(t0);
+  }
+  function setState(el, on) {
+    var kw = el.querySelector('.kw'); if (!kw || el.classList.contains('is-typing')) return;
+    if (kw.__anim == null) kw.__anim = 0;
+    if (on === el.classList.contains('is-desire')) return;
+    if (on) {
+      var d = desireOf(el); if (!d) return;
+      if (!el.dataset.kw0) el.dataset.kw0 = kw.textContent;
+      el.classList.add('is-desire'); animate(kw, kw.textContent, d);
+    } else {
+      el.classList.remove('is-desire'); animate(kw, kw.textContent, el.dataset.kw0 || kw.textContent);
+    }
+  }
+  // scroll-driven: each keyword turns into its desire a little before it leaves the sheet
+  function lead(el) { if (!el.dataset.lead) el.dataset.lead = (0.14 + Math.random() * 0.14).toFixed(3); return +el.dataset.lead; }
+  function tick() {
+    raf = 0;
+    if (document.documentElement.classList.contains('is-locked')) return;
+    var r = sec.getBoundingClientRect(), vh = window.innerHeight;
+    if (r.bottom < 0 || r.top > vh) return;
+    var v = (-r.top - vh) / (vh * 3);
+    field.querySelectorAll(':scope > .tr-e[data-plan]').forEach(function (el) {
+      var at = parseFloat(el.dataset.at); if (isNaN(at)) return;
+      setState(el, v > at - lead(el) && !el.classList.contains('is-gone'));
+    });
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+  // (scroll no longer decodes keywords — only a query dropped into the search bar turns into its desire)
+  void kick;
+})();
+
+
+/* ───────── real-time sheet: pick up a keyword chip, move it, drop it into the search bar ───────── */
+(function () {
+  var sec = document.getElementById('essay'); if (!sec) return;
+  var field = sec.querySelector('.tr-field'), bar = sec.querySelector('.tr-search');
+  if (!field || !bar) return;
+  var out = bar.querySelector('.ts-q'), ic = bar.querySelector('.ts-ic');
+  var drag = null, justDragged = false, holdT = 0, heldPlan = -1, typeT = 0;
+  // hint under the bar, and a cursor tag that says the chips can be picked up
+  var hint = sec.querySelector('.tr-hud .hd-c'), coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  var HINT0 = coarse ? '검색어를 눌러 검색창에 넣어 보세요 · TAP A QUERY' : '검색어를 끌어 여기에 놓아 보세요 · DRAG A QUERY HERE';
+  // the invitation: turn a real-time search into a desire
+  var HINT0H = '<b class="hd-lead">실시간 검색어를 욕망으로 바꿔 보세요</b><span class="hd-how">' + HINT0 + '</span>';
+  function hint0() { if (!hint) return; hint.innerHTML = HINT0H; hint.classList.remove('is-done'); }
+  if (hint) { hint0(); hint.classList.add('hd-hint'); }
+  if (ic && !bar.querySelector('.ts-go')) { var tg = document.createElement('span'); tg.className = 'ts-go'; tg.textContent = 'SEARCH!'; ic.appendChild(tg); }
+  function setHint(t) { if (!hint) return; hint.textContent = t; hint.classList.remove('is-done'); }
+  field.addEventListener('pointerover', function (e) { var el = e.target.closest && e.target.closest('.tr-e[data-plan]'); if (el && !coarse) el.dataset.cursor = 'DRAG ✥'; });
+  function kwOf(el) { var k = el.querySelector('.kw'); return (el.dataset.kw0 || (k && k.textContent) || '').trim(); }
+  function overBar(x, y) { var r = bar.getBoundingClientRect(), m = 24; return x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m; }
+
+  field.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || e.button !== 0) return;
+    var el = e.target.closest && e.target.closest('.tr-e[data-plan]');
+    if (!el || el.classList.contains('is-gone') || document.documentElement.classList.contains('is-locked')) return;
+    drag = { el: el, x0: e.clientX, y0: e.clientY, l0: parseFloat(el.style.left) || 0, t0: parseFloat(el.style.top) || 0, on: false, id: e.pointerId };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.on) {
+      if (Math.hypot(dx, dy) < 6) return;
+      drag.on = true; drag.el.classList.add('is-drag'); document.documentElement.classList.add('tr-dragging');
+    }
+    drag.el.style.left = (drag.l0 + dx) + 'px'; drag.el.style.top = (drag.t0 + dy) + 'px';
+    bar.classList.toggle('is-target', overBar(e.clientX, e.clientY));
+    e.preventDefault();
+  });
+  function end(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var d = drag; drag = null;
+    if (!d.on) return;
+    justDragged = true; setTimeout(function () { justDragged = false; }, 0);
+    document.documentElement.classList.remove('tr-dragging');
+    bar.classList.remove('is-target');
+    if (e && overBar(e.clientX, e.clientY)) drop(d); else d.el.classList.remove('is-drag');
+  }
+  window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  field.addEventListener('click', function (e) {
+    if (justDragged) { e.stopPropagation(); e.preventDefault(); return; }
+    var el = e.target.closest && e.target.closest('.tr-e[data-plan]');
+    if (el && (coarse || e.pointerType === 'touch') && !el.classList.contains('is-gone')) {
+      e.stopPropagation(); e.preventDefault(); put(kwOf(el), +el.dataset.plan); if (hint) hint.classList.add('is-done');
+    }
+  }, true);
+
+  // dropped on the bar: the chip is swallowed, the query is typed in, and the chip slips back to where it came from
+  function drop(d) {
+    var el = d.el, br = bar.getBoundingClientRect(), er = el.getBoundingClientRect();
+    var tx = br.left + 24 - er.left, ty = br.top + br.height / 2 - (er.top + er.height / 2);
+    field.classList.add('has-sink'); el.classList.add('is-sink'); el.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(.55)';
+    setTimeout(function () {
+      el.classList.remove('is-sink', 'is-drag'); el.style.transform = ''; field.classList.remove('has-sink');
+      el.style.left = d.l0 + 'px'; el.style.top = d.t0 + 'px';
+      el.classList.add('is-back'); setTimeout(function () { el.classList.remove('is-back'); }, 600);
+    }, 380);
+    put(kwOf(el), +el.dataset.plan);
+    if (hint) hint.classList.add('is-done');
+  }
+  function put(q, plan) {
+    clearTimeout(holdT); clearTimeout(typeT);
+    window.__trDropped = true; heldPlan = plan; bar.classList.remove('is-desire'); bar.classList.add('is-held', 'is-typing');
+    var st = (window.__tsSteps || function (w) { return [w]; })(q), i = 0;
+    out.textContent = '';
+    (function type() {
+      out.textContent = st[i++];
+      if (i < st.length) { typeT = setTimeout(type, 45 + Math.random() * 70); return; }
+      bar.classList.remove('is-typing'); bar.classList.add('is-filled');
+      typeT = setTimeout(function () { toDesire(q, plan); }, 550);
+      holdT = setTimeout(release, 45000);
+    })();
+  }
+  // a beat later the query decodes into the desire read from it
+  var GLYPH = '가나다라마바사아자차카타파하욕망검색집빛벽틈문길곁';
+  function toDesire(q, plan) {
+    var p = (window.__extraPlans || [])[plan], d = p && (p.desire || (p.news && p.news.desire)) || '';
+    if (!d || heldPlan !== plan) return;
+    bar.classList.add('is-desire');
+    var t0 = performance.now(), dur = 300 + d.length * 11;
+    (function step(now) {
+      if (heldPlan !== plan) return;
+      var k = Math.min(1, (now - t0) / dur), n = Math.round(d.length * k), o = d.slice(0, n);
+      var rest = Math.max(0, Math.round(q.length + (d.length - q.length) * k) - n);
+      for (var i = 0; i < Math.min(rest, 6); i++) o += GLYPH[(Math.random() * GLYPH.length) | 0];
+      out.textContent = o;
+      if (k < 1) requestAnimationFrame(step); else { out.textContent = d; bar.classList.add('is-ready'); if (hint) hint.classList.add('is-done'); }
+    })(t0);
+  }
+  function release() {
+    clearTimeout(holdT); clearTimeout(typeT); heldPlan = -1;
+    bar.classList.remove('is-filled', 'is-desire', 'is-ready'); out.textContent = '';
+    if (typeof window.__trPreviewHide === 'function') window.__trPreviewHide();
+    if (hint && !window.__trUnlocked) hint0();
+    bar.classList.remove('is-held');
+  }
+  function go() {
+    if (heldPlan < 0 || !bar.classList.contains('is-ready')) return;
+    // the search button brings up the plan behind the searches, as a preview (no result screen)
+    if (typeof window.__trPreview === 'function') { clearTimeout(holdT); holdT = setTimeout(release, 60000); window.__trPreview(heldPlan); return; }
+    var i = heldPlan; heldPlan = -1; clearTimeout(holdT); bar.classList.remove('is-ready'); if (hint) hint.classList.add('is-done');
+    // no result screen: straight into the cloud, framing this plan
+    if (typeof window.__trPreviewGo === 'function') { window.__trPreviewGo(i); setTimeout(release, 1200); }
+    else { setTimeout(release, 4200); if (typeof window.__trFly === 'function') window.__trFly(i, bar); }
+  }
+  if (ic) ic.addEventListener('click', go);
+  bar.addEventListener('click', function (e) { if (!ic || !ic.contains(e.target)) go(); });
+  window.addEventListener('keydown', function (e) { if (e.key === 'Enter' && bar.classList.contains('is-filled')) go(); else if (e.key === 'Escape' && bar.classList.contains('is-held')) release(); });
+})();
+
+/* ───────── real-time sheet: chips drift slowly, and part around the cursor ───────── */
+(function () {
+  var sec = document.getElementById('essay'); if (!sec) return;
+  var field = sec.querySelector('.tr-field'); if (!field) return;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var mx = -1e4, my = -1e4, R = 120, PUSH = 30, st = new WeakMap();
+  window.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') { mx = e.clientX; my = e.clientY; } }, { passive: true });
+  document.addEventListener('pointerleave', function () { mx = my = -1e4; });
+  function S(el) {
+    var s = st.get(el);
+    if (!s) { s = { ph: Math.random() * 6.28, sp: 0.55 + Math.random() * 0.5, ax: 4 + Math.random() * 5, ay: 5 + Math.random() * 6, x: 0, y: 0, w: el.offsetWidth, h: el.offsetHeight }; st.set(el, s); }
+    return s;
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden || document.documentElement.classList.contains('is-locked')) return;
+    var fr = field.getBoundingClientRect();
+    if (fr.bottom < 0 || fr.top > window.innerHeight || !sec.classList.contains('is-in')) return;
+    var t = now / 1000, els = field.children;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el.classList.contains('tr-e') || el.classList.contains('is-drag') || el.classList.contains('is-sink')) continue;
+      var s = S(el), tx = 0, ty = 0;
+      if (!reduce) { tx = Math.sin(t * s.sp + s.ph) * s.ax; ty = Math.cos(t * s.sp * 0.8 + s.ph * 1.3) * s.ay; }
+      if (el.dataset.plan != null) {
+        // distance from the cursor to the chip's edge (where it is drawn now)
+        var l = fr.left + (parseFloat(el.style.left) || 0) + s.x, tp = fr.top + (parseFloat(el.style.top) || 0) + s.y;
+        var ex = Math.max(l - mx, 0, mx - (l + s.w)), ey = Math.max(tp - my, 0, my - (tp + s.h)), ed = Math.hypot(ex, ey);
+        if (ed === 0) continue;               // cursor on the chip: it holds still so it can be grabbed
+        if (ed < R) {
+          var dx = l + s.w / 2 - mx, dy = tp + s.h / 2 - my, d = Math.hypot(dx, dy) || 1, k = 1 - ed / R;
+          k = k * k * PUSH; tx += dx / d * k; ty += dy / d * k;
+        }
+      }
+      s.x += (tx - s.x) * 0.1; s.y += (ty - s.y) * 0.1;
+      el.style.transform = 'translate3d(' + s.x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px,0)';
+    }
+  }
+  // widths change when a chip turns into its desire — re-measure then
+  new MutationObserver(function (ms) { ms.forEach(function (m) { var el = m.target.closest && m.target.closest('.tr-e'); var s = el && st.get(el); if (s) { s.w = el.offsetWidth; s.h = el.offsetHeight; } }); })
+    .observe(field, { attributes: true, attributeFilter: ['class'], subtree: true });
+  requestAnimationFrame(frame);
+})();
+
+
+/* ───────── real-time sheet as a gate: scrolling stops here; a searched desire carries you down into the cloud ───────── */
+(function () {
+  var sec = document.getElementById('essay'); if (!sec) return;
+  window.__trUnlocked = false; window.__trMode = 'gate';
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  var H = document.documentElement;
+  function lockY() { return sec.getBoundingClientRect().top + window.scrollY + window.innerHeight * 0.9; }
+  function cloudY() { var c = document.querySelector('.cloud'); return c ? c.getBoundingClientRect().top + window.scrollY + window.innerHeight * 1.04 : lockY() + window.innerHeight * 3; }
+  function archY() { var a = document.querySelector('.archive'); return a ? a.getBoundingClientRect().top + window.scrollY : H.scrollHeight; }
+  function setMode(m) { window.__trMode = m; window.__trUnlocked = m !== 'gate'; H.dataset.trmode = m; }
+  setMode('gate');
+  function atGate() { return window.scrollY >= lockY() - 2; }
+  function blocked(down) {
+    if (H.classList.contains('is-locked')) return false;
+    var m = window.__trMode;
+    if (m === 'moving' || m === 'cloud') return true;                       // the cloud never scrolls: wheel = zoom
+    if (m === 'gate') return down && atGate();
+    if (m === 'archive') return !down && window.scrollY <= archY() + 2;      // the archive doesn't scroll back up into the cloud
+    return false;
+  }
+  function inBox(e) { return e.target && e.target.closest && e.target.closest('.sr-panel'); } // the result panel scrolls on its own
+  window.addEventListener('wheel', function (e) { if (inBox(e)) return; if (blocked(e.deltaY > 0)) e.preventDefault(); }, { passive: false });
+  var ty = 0;
+  window.addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', function (e) { if (inBox(e)) return; if (blocked(e.touches[0].clientY < ty)) e.preventDefault(); }, { passive: false });
+  window.addEventListener('keydown', function (e) {
+    if (/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
+    var dn = ['ArrowDown', 'PageDown', 'End', ' ', 'Spacebar'].indexOf(e.key) >= 0, up = ['ArrowUp', 'PageUp', 'Home'].indexOf(e.key) >= 0;
+    if ((dn || up) && blocked(dn)) e.preventDefault();
+  });
+  window.addEventListener('scroll', function () {
+    if (H.classList.contains('is-locked')) return;
+    var m = window.__trMode, y = window.scrollY, t;
+    if (m === 'gate' && y > (t = lockY()) + 1) window.scrollTo(0, t);
+    else if (m === 'cloud' && Math.abs(y - (t = cloudY())) > 2) window.scrollTo(0, t);
+    else if (m === 'archive' && y < (t = archY()) - 1) window.scrollTo(0, t);
+  }, { passive: true });
+
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function glide(to, ms, done) {
+    var from = window.scrollY, t0 = performance.now();
+    (function f(now) { var k = Math.min(1, (now - t0) / ms); window.scrollTo(0, from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(f); else if (done) done(); })(t0);
+  }
+  // where in the cloud this plan lives: the scroll that brings the camera to its cluster, and its rect on screen
+  function cloudScroll() { return cloudY(); }
+
+  // navigation between the three rooms (no scrolling between them)
+  var nav = document.createElement('div'); nav.className = 'tr-nav';
+  nav.innerHTML = '<button type="button" class="tr-nav-b" data-go="search" data-cursor="BACK">↑ SEARCH</button>' +
+    '<button type="button" class="tr-nav-b" data-go="archive" data-cursor="ARCHIVE">ARCHIVE ↓</button>' +
+    '<button type="button" class="tr-nav-b" data-go="cloud" data-cursor="CLOUD">↑ CLOUD</button>';
+  document.body.appendChild(nav);
+  nav.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (!b || window.__trMode === 'moving') return;
+    var g = b.dataset.go;
+    setMode('moving');
+    if (g === 'search') glide(lockY(), 1700, function () { setMode('gate'); demoAt = performance.now() + 2500; });
+    else if (g === 'archive') glide(archY(), 1500, function () { setMode('archive'); });
+    else glide(cloudY(), 1500, function () { setMode('cloud'); });
+  });
+
+  // a ghost cursor shows, once in a while, that a query is dragged into the search bar
+  var demoAt = 0, demoBusy = false, bar0 = sec.querySelector('.tr-search');
+  function demo() {
+    var field = sec.querySelector('.tr-field');
+    if (!field || !bar0 || window.__trDropped || bar0.classList.contains('is-held')) return;
+    var br = bar0.getBoundingClientRect(), cands = [].slice.call(field.querySelectorAll(':scope > .tr-e[data-plan]')).filter(function (el) {
+      if (el.classList.contains('is-gone') || el.classList.contains('is-typing')) return false;
+      var r = el.getBoundingClientRect(); return r.top > 90 && r.bottom < window.innerHeight - 90 && Math.abs(r.top - br.top) > 80 && Math.abs(r.top - br.top) < window.innerHeight * 0.36;
+    });
+    if (!cands.length) return;
+    var el = cands[(Math.random() * cands.length) | 0], kw = el.querySelector('.kw'), kr = kw.getBoundingClientRect();
+    demoBusy = true;
+    var ghost = kw.cloneNode(true); ghost.className = 'kw tr-ghost-chip';
+    ghost.style.cssText = 'left:' + kr.left + 'px;top:' + kr.top + 'px;width:' + kr.width + 'px;font-size:' + getComputedStyle(kw).fontSize;
+    var cur = document.createElement('div'); cur.className = 'tr-ghost-cur';
+    cur.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l15 9.5-6.6 1.4 3.9 7.4-2.8 1.5-3.9-7.4L4.9 19z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+    var sx = kr.left + kr.width * 0.4, sy0 = kr.top + kr.height * 0.6;
+    cur.style.left = sx + 'px'; cur.style.top = sy0 + 'px';
+    document.body.appendChild(cur);
+    var dx = br.left + 30 - kr.left, dy = br.top + br.height / 2 - (kr.top + kr.height / 2);
+    var a1 = cur.animate([{ opacity: 0, transform: 'translate(60px,50px)' }, { opacity: 1, transform: 'translate(0,0)' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    a1.onfinish = function () {
+      document.body.appendChild(ghost);
+      cur.animate([{ transform: 'scale(1)' }, { transform: 'scale(.85)' }], { duration: 160, fill: 'forwards' });
+      var mv = [{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)' }], op = { duration: 1250, delay: 200, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' };
+      ghost.animate([{ transform: 'translate(0,0) scale(1)', opacity: .95 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)', opacity: .95 }], op);
+      var a2 = cur.animate([{ transform: 'translate(0,0) scale(.85)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.85)' }], op);
+      a2.onfinish = function () {
+        ghost.animate([{ opacity: .95, transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)' }, { opacity: 0, transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.6)' }], { duration: 420, fill: 'forwards' });
+        cur.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 200, fill: 'forwards' }).onfinish = function () { ghost.remove(); cur.remove(); demoBusy = false; };
+      };
+    };
+  }
+  setInterval(function () {
+    if (window.__trMode !== 'gate' || demoBusy || window.__trDropped || !atGate() || H.classList.contains('is-locked')) { if (window.__trMode === 'gate' && !atGate()) demoAt = 0; return; }
+    var now = performance.now();
+    if (!demoAt) { demoAt = now + 1500; return; }
+    if (now >= demoAt) { demoAt = now + 14000; demo(); }
+  }, 300);
+  function sheetRect(i) {
+    var S = window.__cloud; if (!S || !S.positions || !S.positions[i] || !S.camera) return null;
+    var v = S.positions[i].clone().applyMatrix4(S.group.matrixWorld);
+    var d = -v.clone().applyMatrix4(S.camera.matrixWorldInverse).z; if (d < 0.5) return null;
+    var pr = S.project(v); if (!pr.front) return null;
+    var cr = S.renderer && S.renderer.domElement ? S.renderer.domElement.getBoundingClientRect() : { left: 0, top: 0 };
+    var hh = 0.5 * (S.scales[i] || 1) / (d * Math.tan(S.camera.fov * Math.PI / 360)) * (S.h / 2);
+    var x = cr.left + pr.x, y = cr.top + pr.y;
+    if (x < -hh || y < -hh || x > window.innerWidth + hh || y > window.innerHeight + hh) return null;
+    return { x: x - hh, y: y - hh, s: hh * 2 };
+  }
+  window.__trSheetRect = sheetRect;
+  function setRect(el, r) { el.style.left = r.x + 'px'; el.style.top = r.y + 'px'; el.style.width = el.style.height = r.s + 'px'; }
+  function land(fly, i) {
+    var b = fly.getBoundingClientRect(), cur = { x: b.left, y: b.top, s: b.width };
+    fly.classList.remove('is-up', 'is-dive'); fly.classList.add('is-land'); fly.style.transform = 'none'; setRect(fly, cur);
+    var cam = window.__cam; if (cam) { cam.focus = i; cam.aim = i; cam.tD = 3.6; cam.keepHover = true; }
+    var S = window.__cloud; if (S && S.setHover) S.setHover(i);
+    var t0 = performance.now();
+    (function f(now) {
+      var r = sheetRect(i), k = (now - t0) / 2300;
+      if (r) { var a = k >= 1 ? 1 : 0.1; cur.x += (r.x - cur.x) * a; cur.y += (r.y - cur.y) * a; cur.s += (r.s - cur.s) * a; setRect(fly, cur); }
+      if (k < 1.25) requestAnimationFrame(f);
+      else {
+        fly.classList.add('is-gone'); setTimeout(function () { fly.remove(); }, 600);       // it has sunk into its sheet, now centred
+        setTimeout(function () { if (cam) cam.keepHover = false; if (S && S.hover === i && !(S.pointer && S.pointer.inside)) S.setHover(-1); }, 2200);
+      }
+    })(t0);
+  }
+  // the cut-out gets a soft floor: everything enclosed by its walls is filled, the outside stays clear
+  function floorFill(src, cb) {
+    var im = new Image(); im.onload = function () {
+      try {
+        var N = 420, sc = Math.min(N / im.width, N / im.height), w = Math.round(im.width * sc), h = Math.round(im.height * sc);
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var g = cv.getContext('2d');
+        g.drawImage(im, 0, 0, w, h); var px = g.getImageData(0, 0, w, h), D = px.data, n = w * h;
+        var ink = new Uint8Array(n); for (var j = 0; j < n; j++) ink[j] = (D[j * 4] + D[j * 4 + 1] + D[j * 4 + 2]) / 3 < 150 ? 1 : 0;
+        var R = 4, wall = new Uint8Array(n);                                                   // close door gaps before filling
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (ink[y * w + x])
+          for (var yy = Math.max(0, y - R); yy <= Math.min(h - 1, y + R); yy++) for (var xx = Math.max(0, x - R); xx <= Math.min(w - 1, x + R); xx++) wall[yy * w + xx] = 1;
+        var out = new Uint8Array(n), st = [];
+        for (x = 0; x < w; x++) { st.push(x, (h - 1) * w + x); } for (y = 0; y < h; y++) { st.push(y * w, y * w + w - 1); }
+        while (st.length) { var q = st.pop(); if (out[q] || wall[q]) continue; out[q] = 1; var qx = q % w;
+          if (qx > 0) st.push(q - 1); if (qx < w - 1) st.push(q + 1); if (q >= w) st.push(q - w); if (q < n - w) st.push(q + w); }
+        var fill = 0;
+        for (j = 0; j < n; j++) {
+          var o = j * 4;
+          if (ink[j]) { D[o] = D[o + 1] = D[o + 2] = 24; D[o + 3] = 255; }
+          else if (out[j]) { D[o + 3] = 0; }
+          else { D[o] = 240; D[o + 1] = 241; D[o + 2] = 238; D[o + 3] = 205; fill++; }
+        }
+        if (fill < n * 0.04) { cb(null); return; }                                             // walls leaked: keep the plain cut-out
+        g.putImageData(px, 0, 0); cb(cv.toDataURL('image/png'));
+      } catch (e) { cb(null); }
+    };
+    im.onerror = function () { cb(null); }; im.src = src;
+  }
+  window.__trFly = function (i, bar) {
+    var p = (window.__extraPlans || [])[i]; if (!p) return;
+    var br = bar.getBoundingClientRect();
+    var fly = document.createElement('div'); fly.className = 'tr-fly';
+    fly.innerHTML = '<img alt="" src="' + String(p.image).replace(/"/g, '&quot;') + '"><span class="tr-fly-cap">' +
+      String(p.title || '').replace(/[&<]/g, function (c) { return c === '&' ? '&amp;' : '&lt;'; }) + '<em>CLICK TO ENTER</em></span>';
+    var S0 = Math.min(window.innerWidth * 0.62, window.innerHeight * 0.52);
+    setRect(fly, { x: (window.innerWidth - S0) / 2, y: (window.innerHeight - S0) / 2, s: S0 });
+    var sx = (br.left + br.width / 2) - window.innerWidth / 2, sy = (br.top + br.height / 2) - window.innerHeight / 2;
+    fly.style.transform = 'translate(' + sx + 'px,' + sy + 'px) scale(.08)'; fly.style.opacity = '0';
+    document.body.appendChild(fly);
+    sec.classList.add('is-flying');
+    void fly.offsetWidth;
+    fly.classList.add('is-up'); fly.style.transform = 'none'; fly.style.opacity = '1';        // the plan rises out of the search bar
+    var veil = document.createElement('div'); veil.className = 'tr-veil'; document.body.insertBefore(veil, fly); void veil.offsetWidth; veil.classList.add('is-on');
+    var go = false;
+    function dive(e) {
+      if (go) return; go = true; if (e) { e.preventDefault(); e.stopPropagation(); }
+      document.removeEventListener('click', dive, true); document.removeEventListener('keydown', dive, true);
+      setMode('moving'); fly.classList.remove('is-wait'); veil.classList.remove('is-on'); setTimeout(function () { veil.remove(); }, 900);
+      fly.classList.add('is-dive'); fly.style.transform = 'scale(.5)';                        // …shrinks a little as the page dives into the cloud
+      glide(cloudScroll(), 2000, function () { setMode('cloud'); sec.classList.remove('is-flying'); setTimeout(function () { land(fly, i); }, 200); });
+    }
+    setTimeout(function () { fly.classList.add('is-wait'); document.addEventListener('click', dive, true); document.addEventListener('keydown', dive, true); }, 900);
+  };
+})();
+
+/* ───────── plan cloud: one even, cloud-shaped field — no scroll path; wheel zooms toward the cursor ───────── */
+(function () {
+  var P = window.__extraPlans; if (!P || !P.length) return;
+  // seeded layout: dense in the middle, thinning toward the edges of a wide ellipsoid
+  var seed = 7919; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  var RX = 25, RY = 7.5, RZ = 9, pts = [];
+  for (var i = 0; i < P.length; i++) {
+    var u = rnd(), r = Math.pow(u, 0.95), th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1);
+    pts.push([Math.sin(ph) * Math.cos(th) * r * RX, Math.cos(ph) * r * RY, Math.sin(ph) * Math.sin(th) * r * RZ]);
+  }
+  for (var it = 0; it < 8; it++) {                       // nudge apart sheets that would sit on top of each other
+    for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++) {
+      var dx = pts[b][0] - pts[a][0], dy = (pts[b][1] - pts[a][1]) * 1.25, dz = (pts[b][2] - pts[a][2]) * 0.45, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d < 1.9 && d > 1e-4) { var k = (1.9 - d) / d * 0.5; pts[a][0] -= dx * k; pts[a][1] -= dy * k / 1.25; pts[b][0] += dx * k; pts[b][1] += dy * k / 1.25; }
+    }
+  }
+  P.forEach(function (row, i) { row.position = pts[i]; });
+
+  var css = document.createElement('style');
+  css.textContent = '.cloud{height:300vh!important}.cloud-intro,.cloud-labels{display:none!important}';
+  document.head.appendChild(css);
+  window.addEventListener('load', function () { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 300); });
+
+  var C = { T: null, tT: null, D: 46, tD: 46, focus: -1, aim: -1, MIN: 2.7, MAX: 50, acc: 0 };
+  window.__cam = C;
+  function patch(S) {
+    if (S.__patched) return; S.__patched = true;
+    var V = S.camera.position.constructor;
+    C.T = new V(0, 0, 0); C.tT = new V(0, 0, 0); C.wp = new V();
+    S.setProgress = function () {};
+    var M4 = S.pages[0].mesh.matrix.constructor, Q = S.group.quaternion.constructor;
+    C.m4 = new M4(); C.q = new Q(); C.sv = new V(); C.base = S.positions.map(function (v) { return v.clone(); });
+    C.off = S.positions.map(function () { return [0, 0, 0]; }); C.pv = new V();
+    try { var ft = document.querySelector('.cloud-foot span:last-child'); if (ft) ft.textContent = 'WHEEL — ZOOM · DRAG — ROTATE · ZOOM IN — OPEN'; } catch (e) {}
+    S.zoomBy = function (e) { C.focus = -1; C.tD = Math.min(C.MAX, Math.max(C.MIN, C.tD * Math.exp(-e * 0.09)));
+      if (e < 0) { var bk = 0.2 + 0.5 * Math.max(0, Math.min(1, (C.tD - 14) / (C.MAX - 14))); C.tT.x *= 1 - bk; C.tT.y *= 1 - bk; C.tT.z *= 1 - bk; } };
+    // the "just now" blink sits on the newest plans
+    try {
+      var last = P[P.length - 1].at, n = 0, m = new V();
+      P.forEach(function (p, i) { if (p.at === last) { m.add(S.positions[i]); n++; } });
+      if (n && S.centers[0]) S.centers[0].copy(m.multiplyScalar(1 / n));
+    } catch (e) {}
+    S.step = function (e) {
+      this.yaw += this.yawV; this.pitch += this.pitchV;
+      this.yawV *= Math.exp(-e * 6); this.pitchV *= Math.exp(-e * 6);
+      if (!this.pointer.down) { this.yaw *= Math.exp(-e * .45); this.pitch *= Math.exp(-e * .9); }
+      this.pitch = Math.max(-.5, Math.min(.5, this.pitch));
+      this.group.rotation.set(this.pitch, this.yaw + Math.sin(performance.now() * 5e-5) * .05, 0);
+      this.group.updateMatrixWorld();
+      if (C.focus >= 0 && this.positions[C.focus]) C.tT.copy(this.positions[C.focus]).applyMatrix4(this.group.matrixWorld);
+      var k = 1 - Math.exp(-e * (C.focus >= 0 ? 2.6 : 5));
+      C.T.lerp(C.tT, k); C.D += (C.tD - C.D) * k;
+      var px = 0, py = 0;
+      if (C.focus < 0 && this.pointer.inside) { px = (this.pointer.x / this.w - .5) * 2; py = (this.pointer.y / this.h - .5) * 2; }
+      this.par.x += (px - this.par.x) * (1 - Math.exp(-e * 2.5)); this.par.y += (py - this.par.y) * (1 - Math.exp(-e * 2.5));
+      this.camera.position.set(C.T.x, C.T.y, C.T.z + C.D); this.camera.lookAt(C.T);
+      this.camera.translateX(this.par.x * .35 * C.D / 20); this.camera.translateY(-this.par.y * .25 * C.D / 20);
+      var U = this.uniforms;
+      U.uFocus.value = C.D; U.uDepth.value = Math.max(16, C.D * 0.9); U.uFogNear.value = C.D + 22; U.uFogFar.value = C.D + 75;
+      this.scene.updateMatrixWorld();
+      pushAside(this, e);
+      if (this.pointer.inside && !this.pointer.down) this.pick(U.uFogFar.value); else if (!this.pointer.inside && !C.keepHover) this.setHover(-1);
+      this.renderer.render(this.scene, this.camera);
+      this.cb.onFrame(C.D, 0);
+    };
+  }
+  // the sheet you zoom into becomes the protagonist: it steps forward and everything around it clears away
+  function pushAside(S, e) {
+    var a = C.aim, st = a >= 0 && C.base[a] ? Math.max(0, Math.min(1, (26 - C.D) / 15)) : 0, k = 1 - Math.exp(-e * 6);
+    var tan = Math.tan(S.camera.fov * Math.PI / 360), cam = S.camera.position, mw = S.group.matrixWorld, ax = 0, ay = 0, ah = 0, hd = 0;
+    if (st > 0) {
+      var aw = C.pv.copy(C.base[a]); aw.z += 2.5 * st; aw.applyMatrix4(mw);
+      hd = aw.distanceTo(cam); var ap = S.project(aw); ax = ap.x; ay = ap.y;
+      ah = 0.5 * (S.scales[a] || 1) * 1.25 / (Math.max(hd, 0.5) * tan) * (S.h / 2);   // half-width of the hero on screen
+    }
+    for (var i = 0; i < C.base.length; i++) {
+      var ox = 0, oy = 0, oz = 0;
+      if (st > 0) {
+        if (i === a) oz = 2.5 * st;
+        else {
+          var w = C.pv.copy(C.base[i]).applyMatrix4(mw), dist = w.distanceTo(cam);
+          if (dist < hd + 6 && dist > 0.3) {                                   // sheets in front of the hero, and the ones just behind it
+            var pr = S.project(w);
+            var sh = 0.5 * (S.scales[i] || 1) * 1.25 / (dist * tan) * (S.h / 2);
+            var vx = pr.x - ax, vy = pr.y - ay;
+            if (!pr.front) { vx = -vx; vy = -vy; }
+            var dd = Math.sqrt(vx * vx + vy * vy), req = ah * 1.7 + sh * 1.25 + 90;
+            if (dd < req) {
+              if (dd < 1) { vx = (i % 2 ? 1 : -1); vy = (i % 3 ? .5 : -.5); dd = Math.sqrt(vx * vx + vy * vy); }
+              var f = (req - dd) * st, wpp = dist * 2 * tan / S.h;
+              ox = vx / dd * f * wpp; oy = -vy / dd * f * wpp;
+            }
+          }
+        }
+      }
+      var o = C.off[i], nx = o[0] + (ox - o[0]) * k, ny = o[1] + (oy - o[1]) * k, nz = o[2] + (oz - o[2]) * k;
+      if (Math.abs(nx - o[0]) + Math.abs(ny - o[1]) + Math.abs(nz - o[2]) < 1e-4) continue;
+      o[0] = nx; o[1] = ny; o[2] = nz;
+      S.positions[i].set(C.base[i].x + nx, C.base[i].y + ny, C.base[i].z + nz);
+      var pg = S.pages[Math.floor(i / 80)]; if (!pg) continue;
+      var sc = S.scales[i]; C.sv.set(sc, sc, sc);
+      C.m4.compose(S.positions[i], C.q, C.sv); pg.mesh.setMatrixAt(i % 80, C.m4); pg.mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+  setInterval(function () { var ft = document.querySelector('.cloud-foot span:last-child'); if (ft && ft.textContent.indexOf('WHEEL') < 0) ft.textContent = 'WHEEL — ZOOM · DRAG — ROTATE · ZOOM IN — OPEN'; }, 1000);
+  setInterval(function () { var S = window.__cloud; if (S && !S.__patched) patch(S); }, 150);
+
+  // wheel over the cloud: zoom toward the cursor (the page itself never scrolls here).
+  // Zooming in picks the sheet under the cursor as the protagonist; once it fills the middle, keep going to open it.
+  window.addEventListener('wheel', function (e) {
+    var S = window.__cloud, st = e.target.closest && e.target.closest('.cloud-stage');
+    if (!S || !S.__patched || !st || window.__trMode !== 'cloud' || document.documentElement.classList.contains('is-locked')) return;
+    e.preventDefault();
+    var zin = e.deltaY < 0, h = S.hover;
+    // zooming in over another sheet re-targets: that sheet becomes the protagonist, even mid-glide
+    // (only when the mouse itself moved — the sheet under a still cursor changes as the camera glides)
+    var mv = C.ax == null || Math.abs(e.clientX - C.ax) + Math.abs(e.clientY - C.ay) > 24;
+    if (zin && h >= 0 && h !== C.aim && (C.aim < 0 || mv)) { var sw = C.aim >= 0; C.aim = h; C.acc = 0; if (sw && C.tD < C.MIN + 3) C.tD = C.MIN + 3; }
+    if (zin) { C.ax = e.clientX; C.ay = e.clientY; }
+    if (!zin && C.tD > 22) C.aim = -1;
+    var nD = Math.min(C.MAX, Math.max(C.MIN, C.tD * Math.exp(e.deltaY * 0.0015)));
+    if (zin && C.aim >= 0 && C.tD <= C.MIN + 0.05) {                       // it is the hero now: push through into its page
+      C.acc += -e.deltaY;
+      if (C.acc > 240 && typeof window.__openPlan === 'function') { C.acc = 0; var o = C.aim; C.tD = 6; window.__openPlan(o); }
+      return;
+    }
+    C.acc = 0;
+    if (Math.abs(nD - C.tD) < 1e-3) { if (!zin) { C.focus = -1; C.tT.x *= 0.7; C.tT.y *= 0.7; C.tT.z *= 0.7; } return; }   // fully out: settle in the middle
+    C.focus = -1;
+    var r = S.renderer.domElement.getBoundingClientRect();
+    if (zin && C.aim >= 0) {                                                // glide onto the protagonist
+      var w = C.pv.copy(S.positions[C.aim]).applyMatrix4(S.group.matrixWorld), m = nD < 16 ? 0.65 : 0.35;
+      C.tT.x += (w.x - C.tT.x) * m; C.tT.y += (w.y - C.tT.y) * m; C.tT.z += (w.z - C.tT.z) * m;
+    } else {                                                                // plain zoom toward the cursor
+      var nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
+      var hh = Math.tan(S.camera.fov * Math.PI / 360) * C.tD, hw = hh * (r.width / r.height);
+      var Px = C.tT.x + nx * hw, Py = C.tT.y + ny * hh, sc = nD / C.tD;
+      C.tT.x = Px + (C.tT.x - Px) * sc; C.tT.y = Py + (C.tT.y - Py) * sc;
+      if (!zin) {                                                           // zooming out drifts back to the middle of the cloud
+        var back = 0.14 + 0.5 * Math.max(0, Math.min(1, (nD - 14) / Math.max(1, C.MAX - 14)));
+        C.tT.x += (0 - C.tT.x) * back; C.tT.y += (0 - C.tT.y) * back; C.tT.z += (0 - C.tT.z) * Math.max(0.15, back);
+      }
+    }
+    // the further out, the closer to the middle the view must stay
+    var lim = Math.max(0, Math.min(1, (C.MAX - nD) / Math.max(1, C.MAX - C.MIN)));
+    C.tT.x = Math.max(-30 * lim - 2, Math.min(30 * lim + 2, C.tT.x)); C.tT.y = Math.max(-12 * lim - 1, Math.min(12 * lim + 1, C.tT.y));
+    C.tD = nD;
+  }, { passive: false });
+})();
