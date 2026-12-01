@@ -202,15 +202,17 @@
 
   /* TDGTD plan sheet. Big screens: a 1.155 : 1 sheet, every size a share of the sheet's width (cqw),
      so the proportions match the layout file. Phones: one scrolling column. */
+  // fine paper grain for the sheet
+  var NOISE = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .2  0 0 0 .09 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>') + '")';
   var css2 =
     /* all numbers from the layout PDF: sheet 656.68 × 568.54 pt, 1 pt = .15228 cqw */
     '.detail-text.is-dg > :not(.dg){display:none!important}' +
     'html body .detail.detail{z-index:91}' +
-    'html body .detail .detail-sheet{border:0;-webkit-backdrop-filter:none;backdrop-filter:none}' +
+    'html body .detail .detail-sheet{border:0}' +
     'html body .detail .detail-plan{background:none;border:0}' +
     'html body .detail .detail-plan > img{display:none!important}' +
-    'html body .detail .dg-fig{position:absolute;overflow:hidden;aspect-ratio:var(--ar);background:#f6f8f9}' +
-    'html body .detail .dg-fig img{position:absolute;left:0;top:0;right:auto;bottom:auto;width:calc(100% / var(--bw));max-width:none;height:auto;padding:0;transform:translate(calc(var(--bx) * -100%),calc(var(--by) * -100%));mix-blend-mode:multiply;opacity:.84;transition:none;object-fit:fill}' +
+    'html body .detail .dg-fig{position:absolute;overflow:hidden;aspect-ratio:var(--ar);background:none}' +
+    'html body .detail .dg-fig img{position:absolute;left:0;top:0;right:auto;bottom:auto;width:calc(100% / var(--bw));max-width:none;height:auto;padding:0;transform:translate(calc(var(--bx) * -100%),calc(var(--by) * -100%));filter:url(#dg-ink);transition:none;object-fit:fill}' +
     'html body .detail .detail-text{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}' +
     '.detail .detail-zoomhint{display:none!important}' +
     '.dg{color:#231f20}' +
@@ -240,7 +242,7 @@
       'html body .detail{display:grid;place-items:center;padding:0;background:rgba(30,34,32,.1);-webkit-backdrop-filter:none;backdrop-filter:none}' +
       'html body .detail .detail-sheet{display:grid;position:relative;height:min(96vh,calc((100vw - 24px) / 1.155));width:auto;aspect-ratio:656.68 / 568.54;container-type:inline-size;' +
         'grid-template-columns:19.95% minmax(0,1fr) 6.865%;grid-template-rows:5.9% minmax(0,1fr) 5.3% auto 3.88%;' +
-        'background:#f6f8f9;box-shadow:0 26px 70px -30px rgba(20,20,15,.45);overflow:hidden}' +
+        'background:' + NOISE + ',rgba(251,252,252,.84);-webkit-backdrop-filter:blur(10px) saturate(115%);backdrop-filter:blur(10px) saturate(115%);box-shadow:0 26px 70px -30px rgba(20,20,15,.45);overflow:hidden}' +
       'html body .detail .detail-bar{position:absolute;top:2.75cqw;right:2.85cqw;z-index:3;display:block;padding:0;border:0;background:none}' +
       'html body .detail .detail-bar > :not(.detail-nav){display:none!important}' +
       'html body .detail .detail-nav{display:flex;gap:1.75cqw;padding:0;background:none}' +
@@ -268,7 +270,7 @@
     /* phones: one scrolling column */
     '@media (max-width:760px){' +
       'html body .detail{padding:8px;background:rgba(30,34,32,.1);-webkit-backdrop-filter:none;backdrop-filter:none}' +
-      'html body .detail .detail-sheet{display:flex;flex-direction:column;height:100%;overflow-y:auto;background:#f6f8f9;grid-template-rows:none}' +
+      'html body .detail .detail-sheet{display:flex;flex-direction:column;height:100%;overflow-y:auto;background:' + NOISE + ',rgba(251,252,252,.86);-webkit-backdrop-filter:blur(10px) saturate(115%);backdrop-filter:blur(10px) saturate(115%);grid-template-rows:none}' +
       '.dg-side{order:0;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:16px 16px 12px;border-bottom:1px solid #565757}' +
       '.dg-logo{width:112px;height:26px}.dg-meta{width:120px;font-size:9.5px;line-height:1.3}' +
       'html body .detail .detail-bar{order:1;display:flex;justify-content:flex-end;padding:10px 16px 0;border:0;background:none}' +
@@ -285,6 +287,12 @@
       '.dg-tags{gap:8px 10px;margin:16px 0 0}.dg-tags span{height:26px;padding:0 13px;font-size:11.5px}' +
     '}';
   var st2 = document.createElement('style'); st2.textContent = css2; document.head.appendChild(st2);
+  var ink = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  ink.setAttribute('width', '0'); ink.setAttribute('height', '0'); ink.setAttribute('aria-hidden', 'true');
+  ink.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  // paper (light) → transparent, lines → #282527, anti-aliased edges in between
+  ink.innerHTML = '<filter id="dg-ink" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .157  0 0 0 0 .145  0 0 0 0 .153  -.433 -.433 -.433 0 1.2"/></filter>';
+  document.body.appendChild(ink);
 
   var proc = null, loading = null, busy = false, BB = null;
   fetch('./assets/plan-bbox.json').then(function (r) { return r.json(); }).then(function (j) { BB = j || {}; sync(); }).catch(function () { BB = {}; });
