@@ -18,9 +18,12 @@ GitHub Pages로 바로 열리는 정적 사이트예요. 빌드 과정 없이 �
 | `assets/drive-plans.js`, `assets/plans.json` | 도면 목록 (드라이브 04_plan에서 생성) |
 | `assets/process.json` | 상세페이지 DETAILS 과정 기록 |
 | `assets/plans/*.jpg` | 도면 이미지 |
+| `tools/bump_version.py` | 파일 링크에 새 버전 번호 붙이기 (새로고침 문제 해결) |
 | `assets/app.js`, `assets/index.css` | 기본 앱(빌드된 파일 — 직접 고치지 않는 걸 권장) |
 
 ## 수정하는 법
+
+> **새로고침해도 안 바뀌면:** 브라우저가 예전 파일을 저장해 두고 보여 주는 거예요. 고친 뒤 `python tools/bump_version.py`를 한 번 실행하고 커밋하면, 파일마다 새 버전 번호가 붙어서 일반 새로고침만 해도 바로 바뀌어요. (웹 연필로만 고쳤다면 Cmd+Shift+R / Ctrl+Shift+R로 강력 새로고침하세요.)
 
 - **웹에서:** 저장소에서 파일을 열고 연필(✏️) 아이콘 → 고치고 → *Commit changes*.
 - **내 컴퓨터에서:** GitHub Desktop으로 Clone → 파일 수정 → Commit → Push.
