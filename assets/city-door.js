@@ -61,50 +61,6 @@
     stage.appendChild(b);
   })();
 
-  /* ───────── 3D ↗ on a plan sheet: the drawing becomes its storey and lands where it sits in the city ───────── */
-  var css3 = '.to3d{position:absolute;right:14px;top:14px;z-index:5;display:flex;align-items:center;gap:7px;padding:7px 11px 6px 8px;' +
-    'border:1px solid var(--ink,#111312);background:rgba(214,224,221,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);' +
-    'font:800 11px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:var(--ink,#111312);cursor:pointer}' +
-    '.to3d:hover{background:var(--ink,#111312);color:var(--paper,#c8d6d2)}.to3d svg{width:18px;height:18px;display:block}';
-  var st3 = document.createElement('style'); st3.textContent = css3; document.head.appendChild(st3);
-  function planOfDetail(d) {
-    var lab = d.getAttribute('aria-label') || '', no = (lab.match(/^(\d+)/) || [])[1], ttl = lab.replace(/^\d+\s*—\s*/, '').trim();
-    var P = window.__extraPlans || [];
-    for (var i = 0; i < P.length; i++) if ((P[i].title || '').trim() === ttl && (!no || String(P[i].no) === no)) return P[i];
-    for (var j = 0; j < P.length; j++) if ((P[j].title || '').trim() === ttl) return P[j];
-    return null;
-  }
-  function go3d(plan, img) {
-    var r = img.getBoundingClientRect(), s = Math.min(r.width, r.height) * 0.94;
-    var rect = { x: r.left + (r.width - s) / 2, y: r.top + (r.height - s) / 2, s: s };
-    var back = document.querySelector('.detail .detail-back');
-    if (back) back.click();                                            // the sheet steps away (the city sits under plan sheets)
-    open();
-    var t0 = Date.now();
-    (function wait() {
-      var w = null; try { w = frame && frame.contentWindow; } catch (e) {}
-      if (!w || !w.__cityReady || typeof w.__cityArrive !== 'function') { if (Date.now() - t0 < 20000) return setTimeout(wait, 120); return; }
-      w.__cityPaused = false;
-      w.__cityArrive({ id: plan.id, src: img.currentSrc || img.src, rect: rect });
-    })();
-  }
-  function mount3d() {
-    var d = document.querySelector('.detail'); if (!d) return;
-    var box = d.querySelector('.detail-plan'); if (!box || box.querySelector('.to3d')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'to3d'; b.setAttribute('data-cursor', 'CITY');
-    b.setAttribute('aria-label', 'See this plan in 3D, in the Desire City');
-    b.innerHTML = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5 16 5.2v7.6L9 16.5 2 12.8V5.2Z"/><path d="M2 5.2 9 9l7-3.8M9 9v7.5"/></svg><span>3D ↗</span>';
-    b.addEventListener('click', function (e) {
-      e.stopPropagation(); e.preventDefault();
-      var plan = planOfDetail(d), img = box.querySelector('img');
-      if (plan && img) go3d(plan, img);
-    });
-    ['pointerdown', 'mousedown'].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }); });
-    box.appendChild(b);
-  }
-  var busy3 = false;
-  new MutationObserver(function () { if (!busy3) { busy3 = true; requestAnimationFrame(function () { busy3 = false; mount3d(); }); } }).observe(document.body, { childList: true, subtree: true });
-
   // a storey in the city opens the same plan sheet as the cloud does.
   // Revised (priority) drawings open the archive plan they replaced.
   var REVISED = window.__cityRevised || {};
