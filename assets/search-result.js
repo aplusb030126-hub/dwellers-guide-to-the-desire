@@ -204,6 +204,8 @@
      so the proportions match the layout file. Phones: one scrolling column. */
   // fine paper grain for the sheet
   var NOISE = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .2  0 0 0 .09 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>') + '")';
+  // brighter, a little coarser grain for the dark sheet
+  var GRAIN = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="g" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .92  0 0 0 0 .94  0 0 0 0 .93  .4 0 0 0 -.18"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>') + '")';
   var css2 =
     /* all numbers from the layout PDF: sheet 656.68 × 568.54 pt, 1 pt = .15228 cqw */
     '.detail-text.is-dg > :not(.dg){display:none!important}' +
@@ -297,7 +299,7 @@
       '.dg-tags span{height:calc(2.2 * var(--u));padding:0 calc(1.05 * var(--u));font-size:calc(.98 * var(--u))}' +
     '}' +
     /* inverted sheet: dark paper, everything on it flipped to light */
-    'html body .detail .detail-sheet.detail-sheet{background:' + NOISE.replace('0 0 0 .09 0','0 0 0 .05 0') + ',rgba(18,21,20,.9)}' +
+    'html body .detail .detail-sheet.detail-sheet{background:' + GRAIN + ',' + NOISE + ',rgba(18,21,20,.9);background-blend-mode:normal}' +
     'html body .detail .detail-sheet > .dg-side,html body .detail .detail-sheet > .detail-plan,html body .detail .detail-sheet > .detail-text,html body .detail .detail-sheet > .detail-bar{filter:invert(1)}' +
     /* phones: one scrolling column */
     '@media (max-width:760px){' +
