@@ -228,7 +228,9 @@
     '.dg-row.has-x .dg-en:after{content:"+";display:inline-block;margin-left:.6em;font-weight:300;color:#777878;transition:transform .2s}' +
     '.dg-row.is-open .dg-en:after{transform:rotate(45deg)}' +
     '.dg-x{grid-column:1 / -1;display:none}.dg-row.is-open .dg-x{display:block}' +
-    '.dg-x p{margin:calc(1.4 * var(--u,1cqw)) 0 0;max-width:46em;font-family:"Noto Sans KR",sans-serif;font-weight:300;font-size:max(12px,calc(1.12 * var(--u,1cqw)));line-height:1.65;color:#3a3b3b;word-break:keep-all}' +
+    '.dg-x p{margin:calc(1.4 * var(--u,1cqw)) 0 0;max-width:46em;font-family:"Noto Sans KR",sans-serif;font-weight:400;font-size:max(13px,calc(1.3 * var(--u,1cqw)));line-height:1.65;color:#262727;word-break:keep-all}' +
+    'html body .detail .detail-text.is-x{position:relative;z-index:2}' +
+    'html body .detail .detail-text.is-x > .dg{position:absolute;left:0;right:0;bottom:0;padding-top:calc(1.2 * var(--u,1cqw));background:rgba(236,233,234,.9);box-shadow:0 calc(-2 * var(--u,1cqw)) calc(2.4 * var(--u,1cqw)) rgba(236,233,234,.9)}' +
     '.dg-src{display:inline-flex;flex-wrap:wrap}' +
     '.dg-src a{display:inline-flex;align-items:center;border:1px solid #555;border-radius:999px;font-family:"Noto Sans","Noto Sans KR",sans-serif;font-weight:500;line-height:1;color:#2a2a2a;text-decoration:none;white-space:nowrap}' +
     '.dg-src a:hover{background:#231f20;border-color:#231f20;color:#fff}' +
@@ -426,7 +428,11 @@
   // click a row (not a link) to open its note underneath
   document.addEventListener('click', function (e) {
     var r = e.target.closest && e.target.closest('.dg-row.has-x'); if (!r || e.target.closest('a')) return;
+    var box = r.closest('.detail-text'), big = matchMedia('(min-width:761px)').matches;
+    // on big screens the text block keeps its closed height and grows upward over the drawing
+    if (big && box && !box.classList.contains('is-x')) { box.style.height = box.offsetHeight + 'px'; box.classList.add('is-x'); }
     r.classList.toggle('is-open');
+    if (box && !box.querySelector('.dg-row.is-open')) { box.classList.remove('is-x'); box.style.height = ''; }
   });
   function dgRows(p, e) {
     var n = p.news || {}, s1 = (e && e.s1) || {}, s3 = (e && e.s3) || null, batch = meta(p, 'Batch');
@@ -498,7 +504,7 @@
     if (rows && rows.dataset.k === p.id && rows.dataset.ok === (proc ? '1' : '0')) return;
     if (!rows) { rows = document.createElement('div'); rows.className = 'dg'; box.insertBefore(rows, box.firstChild); }
     rows.dataset.k = p.id; rows.dataset.ok = proc ? '1' : '0';
-    rows.innerHTML = dgRows(p, procOf(p));
+    rows.innerHTML = dgRows(p, procOf(p)); box.classList.remove('is-x'); box.style.height = '';
     box.classList.remove('is-flow'); box.classList.add('is-dg'); box.scrollTop = 0;
     if (!proc) load().then(function () { rows.dataset.ok = '0'; sync(); });
   }
