@@ -444,7 +444,7 @@
       return '<div class="dg-row' + (x ? ' has-x' : '') + '"><div class="dg-k"><span class="dg-en">' + en + '<span class="dg-kt">' + ko + '</span></span>' + (extra ? '<span class="dg-ko">' + extra + '</span>' : '') + '</div>' +
         '<div class="dg-v"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (more || '') + (x ? '<div class="dg-x"><p>' + x + '</p></div>' : '') + '</div>';
     }
-    var sum = n.summary || SUM[p.id] || SUM[String(p.image || '').split('/').pop().replace(/\.\w+$/, '')] || '';
+    var sum = n.summary || SUM[batch + '|' + (p.query || s1.keyword || '')] || SUM[p.id] || '';
     var why = [n.reason || s1.reason, n.note || s1.note].filter(Boolean).map(esc).join(' ');
     return row('Search term', '검색어', src ? '<span class="dg-src">' + src + '</span>' : '', esc(p.query || s1.keyword || ''), esc(batch), '', '', esc(sum)) +
       row('Desire', '욕망', '', esc(p.desire || n.desire || s1.desire || ''), '', '', '', why) +
