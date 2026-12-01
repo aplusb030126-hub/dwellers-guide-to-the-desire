@@ -294,6 +294,7 @@
       '.dg-en{position:relative;font-size:calc(1.3 * var(--u));letter-spacing:.07em;margin-top:0}' +
       '.dg-en:before{content:"";position:absolute;left:calc(-1.5 * var(--u));top:.27em;width:calc(.45 * var(--u));height:calc(.45 * var(--u));background:#231f20}' +
       '.dg-ko{margin-top:calc(.55 * var(--u));font-size:calc(.98 * var(--u))}' +
+      '.dg-k > .dg-ko{margin-top:calc(1.65 * var(--u))}.dg-k > .dg-ko .dg-src a{top:0;margin:0}' +
       '.dg-v b{font-size:calc(2.5 * var(--u));line-height:1.18;margin-top:0}' +
       '.dg-v small{margin-top:calc(.55 * var(--u));font-size:calc(.98 * var(--u))}' +
       '.dg-tags{gap:calc(.8 * var(--u)) calc(1 * var(--u));margin-top:calc(1.65 * var(--u))}' +
