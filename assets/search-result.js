@@ -212,7 +212,7 @@
     'html body .detail .detail-plan{background:none;border:0}' +
     'html body .detail .detail-plan > img{display:none!important}' +
     'html body .detail .dg-fig{position:absolute;overflow:hidden;aspect-ratio:var(--ar);background:none}' +
-    'html body .detail .dg-fig img{position:absolute;left:0;top:0;right:auto;bottom:auto;width:calc(100% / var(--bw));max-width:none;height:auto;padding:0;transform:translate(calc(var(--bx) * -100%),calc(var(--by) * -100%));filter:url(#dg-ink);transition:none;object-fit:fill}' +
+    'html body .detail .dg-fig img{position:absolute;left:0;top:0;right:auto;bottom:auto;width:calc(100% / var(--bw));max-width:none;height:auto;padding:0;transform:translate(calc(var(--bx) * -100%),calc(var(--by) * -100%));mix-blend-mode:multiply;transition:none;object-fit:fill}' +
     'html body .detail .detail-text{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}' +
     '.detail .detail-zoomhint{display:none!important}' +
     '.dg{color:#231f20}' +
@@ -408,6 +408,27 @@
       row('Desire', '욕망', '', esc(p.desire || n.desire || s1.desire || ''), '') +
       row('Spatial grammar', '공간 언어', '', '<i class="dg-br o" aria-hidden="true"></i>' + esc(p.title || (s3 && s3.title) || '') + '<i class="dg-br c" aria-hidden="true"></i>', '', tags ? '<div class="dg-tags">' + tags + '</div>' : '', '');
   }
+  // multiply-like: paper becomes transparent, linework keeps its ink, done once per image on a canvas
+  var INK = {};
+  function inkify(src, cb) {
+    var i = new Image();
+    i.onload = function () {
+      try {
+        var k = Math.min(1, 1800 / Math.max(i.naturalWidth, i.naturalHeight)), w = Math.round(i.naturalWidth * k), h = Math.round(i.naturalHeight * k);
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var x = c.getContext('2d'); x.drawImage(i, 0, 0, w, h);
+        var d = x.getImageData(0, 0, w, h), a = d.data;
+        for (var j = 0; j < a.length; j += 4) {
+          var l = (a[j] * .299 + a[j + 1] * .587 + a[j + 2] * .114) / 255, al = Math.max(0, Math.min(1, (1 - l) * 1.3 - .1));
+          a[j] = 40; a[j + 1] = 37; a[j + 2] = 39; a[j + 3] = Math.round(al * 255);
+        }
+        x.putImageData(d, 0, 0);
+        c.toBlob(function (bl) { var u = bl ? URL.createObjectURL(bl) : src; INK[src] = u; cb(u); });
+      } catch (e) { INK[src] = src; cb(src); }
+    };
+    i.onerror = function () { cb(src); };
+    i.src = src;
+  }
   function dg(box, p) {
     var sheet = box.closest('.detail-sheet');
     var side = sheet.querySelector(':scope > .dg-side');
@@ -430,7 +451,9 @@
         var f = String(p.image || '').split('/').pop(), b = (BB && BB[f]) || [0, 0, 1, 1, 1];
         fig.style.setProperty('--bx', b[0]); fig.style.setProperty('--by', b[1]);
         fig.style.setProperty('--bw', b[2]); fig.style.setProperty('--ar', b[4]);
-        var im = fig.querySelector('img'); if (im.getAttribute('src') !== p.image) im.setAttribute('src', p.image);
+        var im = fig.querySelector('img'); im.dataset.src = p.image;
+        if (INK[p.image]) im.setAttribute('src', INK[p.image]);
+        else { im.removeAttribute('src'); inkify(p.image, function (u) { if (im.dataset.src === p.image) im.setAttribute('src', u); }); }
         im.alt = p.title || '';
       }
     }
