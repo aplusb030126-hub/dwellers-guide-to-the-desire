@@ -296,6 +296,9 @@
       '.dg-tags{gap:calc(.7 * var(--u)) calc(.9 * var(--u));margin-top:calc(1.65 * var(--u))}' +
       '.dg-tags span{height:calc(2.2 * var(--u));padding:0 calc(1.05 * var(--u));font-size:calc(.98 * var(--u))}' +
     '}' +
+    /* inverted sheet: dark paper, everything on it flipped to light */
+    'html body .detail .detail-sheet.detail-sheet{background:' + NOISE.replace('0 0 0 .09 0','0 0 0 .05 0') + ',rgba(18,21,20,.9)}' +
+    'html body .detail .detail-sheet > .dg-side,html body .detail .detail-sheet > .detail-plan,html body .detail .detail-sheet > .detail-text,html body .detail .detail-sheet > .detail-bar{filter:invert(1)}' +
     /* phones: one scrolling column */
     '@media (max-width:760px){' +
       'html body .detail{padding:8px;background:rgba(30,34,32,.1);-webkit-backdrop-filter:none;backdrop-filter:none}' +
