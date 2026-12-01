@@ -255,7 +255,7 @@
       'html body .detail .detail-nav button:hover{color:#000;text-decoration:none}' +
       'html body .detail .detail-plan{grid-column:2;grid-row:2;position:relative;width:auto;height:auto;left:auto;top:auto;container-type:size;overflow:visible}' +
       'html body .detail .detail-text{grid-column:2;grid-row:4;position:static;padding:0 0 0 calc(.18 * var(--u));display:block;overflow:visible}' +
-      'html body .detail .dg-fig{left:0;top:50%;transform:translateY(-50%);width:min(100cqw,calc(100cqh * var(--ar)))}' +
+      'html body .detail .dg-fig{left:0;top:50%;transform:translateY(-50%);width:calc(var(--bw) * min(100cqw,100cqh))}' +
       '.dg-side{position:absolute;left:0;top:0;bottom:0;width:calc(14.91 * var(--u))}' +
       '.dg-lay{left:calc(1.313 * var(--u));bottom:calc(2 * var(--u));font-size:max(8px,calc(.95 * var(--u)))}' +
       '.dg-side:after{content:"";position:absolute;right:0;top:calc(2.319 * var(--u));bottom:calc(1.084 * var(--u));width:max(1px,calc(.2 * var(--u)));background:#6c6d6d}' +
@@ -311,7 +311,7 @@
       'html body .detail .detail-bar > :not(.detail-nav){display:none!important}' +
       'html body .detail .detail-nav button{font:800 11px/1 "Inter","Inter Tight",sans-serif;color:#7a7b7e}' +
       'html body .detail .detail-plan{order:2;position:relative;flex:none;width:100%;aspect-ratio:1 / 1;height:auto;background:none;border:0;container-type:size}' +
-      'html body .detail .dg-fig{left:50%;top:50%;transform:translate(-50%,-50%);width:min(90cqw,calc(90cqh * var(--ar)))}' +
+      'html body .detail .dg-fig{left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--bw) * min(90cqw,90cqh))}' +
       'html body .detail .detail-text{order:3;flex:none;display:block;overflow:visible;padding:0 16px 28px}' +
       '.dg-row{column-gap:14px;padding:18px 0 14px 18px}.dg-row:first-child{padding-top:10px}' +
       '.dg-row:before{left:4px;top:20px;width:5px;height:5px}.dg-row:first-child:before{top:12px}' +
