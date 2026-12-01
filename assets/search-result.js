@@ -442,7 +442,7 @@
     var why = [n.reason || s1.reason, n.note || s1.note].filter(Boolean).map(esc).join(' ');
     return row('Search term', '검색어', src ? '<span class="dg-src">' + src + '</span>' : '', esc(p.query || s1.keyword || ''), esc(batch), '', '', esc(sum)) +
       row('Desire', '욕망', '', esc(p.desire || n.desire || s1.desire || ''), '', '', '', why) +
-      row('Spatial grammar', '공간 언어', '', '<i class="dg-br o" aria-hidden="true"></i>' + esc(p.title || (s3 && s3.title) || '') + '<i class="dg-br c" aria-hidden="true"></i>', '', tags ? '<div class="dg-tags">' + tags + '</div>' : '', '');
+      row('Spatial grammar', '공간 언어', '', '<i class="dg-br o" aria-hidden="true"></i>' + esc(p.title || (s3 && s3.title) || '') + '<i class="dg-br c" aria-hidden="true"></i>', '', tags ? '<div class="dg-tags">' + tags + '</div>' : '', '', s3 ? [s3.concept, s3.glance].filter(Boolean).map(esc).join(' ') : '');
   }
   // multiply-like: paper becomes transparent, linework keeps its ink, done once per image on a canvas
   var INK = {};
