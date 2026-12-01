@@ -223,6 +223,7 @@
     '.dg-row:before{content:"";position:absolute;background:#231f20}' +
     '.dg-en{display:block;font-family:"IBM Plex Sans KR",sans-serif;font-weight:400;text-transform:uppercase;white-space:nowrap;letter-spacing:0;line-height:1}' +
     '.dg-ko{display:flex;flex-wrap:wrap;align-items:center;font-family:"Noto Sans KR",sans-serif;font-weight:100;line-height:1;color:#777878}' +
+    '.dg-kt{margin-left:1em;font-family:"Noto Sans KR",sans-serif;font-weight:100;font-size:.75em;letter-spacing:0;text-transform:none;color:#777878}' +
     '.dg-src{display:inline-flex;flex-wrap:wrap}' +
     '.dg-src a{display:inline-flex;align-items:center;border:1px solid #555;border-radius:999px;font-family:"Noto Sans","Noto Sans KR",sans-serif;font-weight:500;line-height:1;color:#2a2a2a;text-decoration:none;white-space:nowrap}' +
     '.dg-src a:hover{background:#231f20;border-color:#231f20;color:#fff}' +
@@ -418,7 +419,7 @@
     }).join('');
     var tags = s3 && s3.lexicon ? s3.lexicon.map(function (x) { return '<span title="' + esc(x[2] || '') + '">' + esc(x[0]) + '</span>'; }).join('') : '';
     function row(en, ko, extra, val, sub, more, cls) {
-      return '<div class="dg-row"><div class="dg-k"><span class="dg-en">' + en + '</span><span class="dg-ko">' + ko + extra + '</span></div>' +
+      return '<div class="dg-row"><div class="dg-k"><span class="dg-en">' + en + '<span class="dg-kt">' + ko + '</span></span>' + (extra ? '<span class="dg-ko">' + extra + '</span>' : '') + '</div>' +
         '<div class="dg-v"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (more || '') + '</div>';
     }
     return row('Search term', '검색어', src ? '<span class="dg-src">' + src + '</span>' : '', esc(p.query || s1.keyword || ''), esc(batch)) +
