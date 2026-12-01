@@ -224,6 +224,11 @@
     '.dg-en{display:block;font-family:"IBM Plex Sans KR",sans-serif;font-weight:400;text-transform:uppercase;white-space:nowrap;letter-spacing:0;line-height:1}' +
     '.dg-ko{display:flex;flex-wrap:wrap;align-items:center;font-family:"Noto Sans KR",sans-serif;font-weight:100;line-height:1;color:#777878}' +
     '.dg-kt{margin-left:1em;font-family:"Noto Sans KR",sans-serif;font-weight:100;font-size:.75em;letter-spacing:0;text-transform:none;color:#777878}' +
+    '.dg-row.has-x{cursor:pointer}' +
+    '.dg-row.has-x .dg-en:after{content:"+";display:inline-block;margin-left:.6em;font-weight:300;color:#777878;transition:transform .2s}' +
+    '.dg-row.is-open .dg-en:after{transform:rotate(45deg)}' +
+    '.dg-x{grid-column:1 / -1;display:none}.dg-row.is-open .dg-x{display:block}' +
+    '.dg-x p{margin:calc(1.4 * var(--u,1cqw)) 0 0;max-width:46em;font-family:"Noto Sans KR",sans-serif;font-weight:300;font-size:max(12px,calc(1.12 * var(--u,1cqw)));line-height:1.65;color:#3a3b3b;word-break:keep-all}' +
     '.dg-src{display:inline-flex;flex-wrap:wrap}' +
     '.dg-src a{display:inline-flex;align-items:center;border:1px solid #555;border-radius:999px;font-family:"Noto Sans","Noto Sans KR",sans-serif;font-weight:500;line-height:1;color:#2a2a2a;text-decoration:none;white-space:nowrap}' +
     '.dg-src a:hover{background:#231f20;border-color:#231f20;color:#fff}' +
@@ -413,18 +418,30 @@
     });
     return '<svg class="dg-logo" viewBox="0 0 34 8" preserveAspectRatio="none" overflow="visible" fill="none" stroke="currentColor" stroke-width=".156" stroke-linecap="square" vector-effect="none" aria-label="TDGTD"><path d="' + d + '"/></svg>';
   })();
+  // article summaries (optional file): plan id or image id -> 2-3 sentence summary
+  var SUM = {};
+  fetch('./assets/summaries.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
+    SUM = j || {}; document.querySelectorAll('.detail-text > .dg').forEach(function (d) { d.dataset.k = ''; }); sync();
+  }).catch(function () {});
+  // click a row (not a link) to open its note underneath
+  document.addEventListener('click', function (e) {
+    var r = e.target.closest && e.target.closest('.dg-row.has-x'); if (!r || e.target.closest('a')) return;
+    r.classList.toggle('is-open');
+  });
   function dgRows(p, e) {
     var n = p.news || {}, s1 = (e && e.s1) || {}, s3 = (e && e.s3) || null, batch = meta(p, 'Batch');
     var src = (n.sources || []).map(function (s) {
       return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" data-cursor="READ">' + esc(host(s.url) || s.press || '기사') + ' ↗</a>';
     }).join('');
     var tags = s3 && s3.lexicon ? s3.lexicon.map(function (x) { return '<span title="' + esc(x[2] || '') + '">' + esc(x[0]) + '</span>'; }).join('') : '';
-    function row(en, ko, extra, val, sub, more, cls) {
-      return '<div class="dg-row"><div class="dg-k"><span class="dg-en">' + en + '<span class="dg-kt">' + ko + '</span></span>' + (extra ? '<span class="dg-ko">' + extra + '</span>' : '') + '</div>' +
-        '<div class="dg-v"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (more || '') + '</div>';
+    function row(en, ko, extra, val, sub, more, cls, x) {
+      return '<div class="dg-row' + (x ? ' has-x' : '') + '"><div class="dg-k"><span class="dg-en">' + en + '<span class="dg-kt">' + ko + '</span></span>' + (extra ? '<span class="dg-ko">' + extra + '</span>' : '') + '</div>' +
+        '<div class="dg-v"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (more || '') + (x ? '<div class="dg-x"><p>' + x + '</p></div>' : '') + '</div>';
     }
-    return row('Search term', '검색어', src ? '<span class="dg-src">' + src + '</span>' : '', esc(p.query || s1.keyword || ''), esc(batch)) +
-      row('Desire', '욕망', '', esc(p.desire || n.desire || s1.desire || ''), '') +
+    var sum = n.summary || SUM[p.id] || SUM[String(p.image || '').split('/').pop().replace(/\.\w+$/, '')] || '';
+    var why = [n.reason || s1.reason, n.note || s1.note].filter(Boolean).map(esc).join(' ');
+    return row('Search term', '검색어', src ? '<span class="dg-src">' + src + '</span>' : '', esc(p.query || s1.keyword || ''), esc(batch), '', '', esc(sum)) +
+      row('Desire', '욕망', '', esc(p.desire || n.desire || s1.desire || ''), '', '', '', why) +
       row('Spatial grammar', '공간 언어', '', '<i class="dg-br o" aria-hidden="true"></i>' + esc(p.title || (s3 && s3.title) || '') + '<i class="dg-br c" aria-hidden="true"></i>', '', tags ? '<div class="dg-tags">' + tags + '</div>' : '', '');
   }
   // multiply-like: paper becomes transparent, linework keeps its ink, done once per image on a canvas
