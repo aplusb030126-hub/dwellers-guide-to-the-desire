@@ -284,6 +284,18 @@
       'html.dg-wide .dg-v .dg-br.c:before{left:.05em}' +
       'html.dg-wide .dg-tags{margin-top:calc(1.6 * var(--u))}' +
     '}' +
+    /* type scale tidy: label 1.3 / value 2.5 / small .98, spacing on a .55u step, label and value share a baseline */
+    '@media (min-width:761px){' +
+      '.dg-row{align-items:baseline;padding:calc(1.65 * var(--u)) 0 calc(1.65 * var(--u)) calc(2.06 * var(--u))}' +
+      '.dg-row:before{display:none}' +
+      '.dg-en{position:relative;font-size:calc(1.3 * var(--u));letter-spacing:.07em;margin-top:0}' +
+      '.dg-en:before{content:"";position:absolute;left:calc(-1.5 * var(--u));top:.27em;width:calc(.45 * var(--u));height:calc(.45 * var(--u));background:#231f20}' +
+      '.dg-ko{margin-top:calc(.55 * var(--u));font-size:calc(.98 * var(--u))}' +
+      '.dg-v b{font-size:calc(2.5 * var(--u));line-height:1.18;margin-top:0}' +
+      '.dg-v small{margin-top:calc(.55 * var(--u));font-size:calc(.98 * var(--u))}' +
+      '.dg-tags{gap:calc(.7 * var(--u)) calc(.9 * var(--u));margin-top:calc(1.65 * var(--u))}' +
+      '.dg-tags span{height:calc(2.2 * var(--u));padding:0 calc(1.05 * var(--u));font-size:calc(.98 * var(--u))}' +
+    '}' +
     /* phones: one scrolling column */
     '@media (max-width:760px){' +
       'html body .detail{padding:8px;background:rgba(30,34,32,.1);-webkit-backdrop-filter:none;backdrop-filter:none}' +
