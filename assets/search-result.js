@@ -295,8 +295,8 @@
       '.dg-ko{margin-top:calc(.55 * var(--u));font-size:calc(.98 * var(--u))}' +
       '.dg-v b{font-size:calc(2.5 * var(--u));line-height:1.18;margin-top:0}' +
       '.dg-v small{margin-top:calc(.55 * var(--u));font-size:calc(.98 * var(--u))}' +
-      '.dg-tags{gap:calc(.7 * var(--u)) calc(.9 * var(--u));margin-top:calc(1.65 * var(--u))}' +
-      '.dg-tags span{height:calc(2.2 * var(--u));padding:0 calc(1.05 * var(--u));font-size:calc(.98 * var(--u))}' +
+      '.dg-tags{gap:calc(.8 * var(--u)) calc(1 * var(--u));margin-top:calc(1.65 * var(--u))}' +
+      '.dg-tags span{height:calc(2.7 * var(--u));padding:0 calc(1.3 * var(--u));font-size:calc(1.2 * var(--u));font-weight:400}' +
     '}' +
     /* inverted sheet: dark paper, everything on it flipped to light */
     'html body .detail .detail-sheet.detail-sheet{background:' + GRAIN + ',' + NOISE + ',rgba(18,21,20,.9);background-blend-mode:normal}' +
