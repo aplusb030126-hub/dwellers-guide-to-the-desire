@@ -266,7 +266,7 @@
       '.dg-row:last-child{padding-bottom:0}' +
       '.dg-en{font-size:calc(2.132 * var(--u));margin-top:var(--en-dy,calc(.4 * var(--u)))}' +
       '.dg-ko{gap:calc(.5 * var(--u)) calc(1.1 * var(--u));margin-top:var(--ko-dy,calc(.7 * var(--u)));font-size:calc(1.066 * var(--u))}' +
-      '.dg-src{gap:calc(.6 * var(--u))}.dg-src a{height:max(15px,calc(1.5 * var(--u)));margin:calc(-.25 * var(--u)) 0;padding:0 calc(.8 * var(--u));font-size:max(9px,calc(.86 * var(--u)))}' +
+      '.dg-src{gap:calc(.6 * var(--u))}.dg-src a{position:relative;top:calc(.35 * var(--u));height:max(16px,calc(1.8 * var(--u)));margin:calc(-.4 * var(--u)) 0;padding:0 calc(.95 * var(--u));font-size:max(10px,calc(1.02 * var(--u)))}' +
       '.dg-v{max-width:100%;padding-right:calc(1.07 * var(--u))}.dg-v b{font-size:calc(2.132 * var(--u));margin-top:var(--en-dy,calc(.4 * var(--u)))}' +
       '.dg-row:first-child .dg-v{padding-right:calc(1.55 * var(--u))}' +
       '.dg-v small{margin-top:var(--ko-dy,calc(.7 * var(--u)));font-size:calc(1.066 * var(--u))}' +
