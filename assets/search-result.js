@@ -446,7 +446,7 @@
     }
     var sum = n.summary || SUM[batch + '|' + (p.query || s1.keyword || '')] || SUM[p.id] || '';
     // in the opened notes the words 세계/사회 read as 시나리오 (compounds like 세계관·사회적 stay)
-    function scen(t) { return String(t).replace(/(^|[\s'"「『(])(세계|사회)(?![관적성인화부상])/g, '$1시나리오'); }
+    function scen(t) { return String(t).replace(/(^|[\s'"「『(])(세계|사회)(?![관적성인화부상])/g, '$1가상 시나리오'); }
     var why = [n.reason || s1.reason, n.note || s1.note].filter(Boolean).map(scen).map(esc).join(' ');
     return row('Search term', '검색어', src ? '<span class="dg-src">' + src + '</span>' : '', esc(p.query || s1.keyword || ''), esc(batch), '', '', esc(sum)) +
       row('Desire', '욕망', '', esc(p.desire || n.desire || s1.desire || ''), '', '', '', why) +
