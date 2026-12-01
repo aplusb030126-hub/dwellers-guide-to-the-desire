@@ -244,7 +244,7 @@
     '@media (max-width:760px),(max-aspect-ratio:5/4){.dg-lay{display:none}}' +
     /* big screens */
     '@media (min-width:761px){' +
-      'html body .detail{display:grid;place-items:center;padding:0;background:rgba(30,34,32,.1);-webkit-backdrop-filter:none;backdrop-filter:none}' +
+      'html body .detail{display:grid;place-items:center;padding:0;background:rgba(30,34,32,.1);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}' +
       'html body .detail .detail-sheet{display:grid;position:relative;height:min(96vh,calc((100vw - 24px) / 1.155));width:auto;aspect-ratio:656.68 / 568.54;container-type:inline-size;--u:1cqw;' +
         'grid-template-columns:19.95% minmax(0,1fr) 6.865%;grid-template-rows:5.9% minmax(0,1fr) 5.3% auto 3.88%;' +
         'background:' + NOISE + ',rgba(251,252,252,.84);-webkit-backdrop-filter:blur(10px) saturate(115%);backdrop-filter:blur(10px) saturate(115%);box-shadow:0 26px 70px -30px rgba(20,20,15,.45);overflow:hidden}' +
@@ -303,7 +303,7 @@
     'html body .detail .detail-sheet > .dg-side,html body .detail .detail-sheet > .detail-plan,html body .detail .detail-sheet > .detail-text,html body .detail .detail-sheet > .detail-bar{filter:invert(1)}' +
     /* phones: one scrolling column */
     '@media (max-width:760px){' +
-      'html body .detail{padding:8px;background:rgba(30,34,32,.1);-webkit-backdrop-filter:none;backdrop-filter:none}' +
+      'html body .detail{padding:8px;background:rgba(30,34,32,.1);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}' +
       'html body .detail .detail-sheet{display:flex;flex-direction:column;height:100%;overflow-y:auto;background:' + NOISE + ',rgba(251,252,252,.86);-webkit-backdrop-filter:blur(10px) saturate(115%);backdrop-filter:blur(10px) saturate(115%);grid-template-rows:none}' +
       '.dg-side{order:0;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:16px 16px 12px;border-bottom:1px solid #565757}' +
       '.dg-logo{width:112px;height:26px}.dg-meta{width:120px;font-size:9.5px;line-height:1.3}' +
