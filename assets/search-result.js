@@ -205,7 +205,7 @@
   // fine paper grain for the sheet
   var NOISE = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .2  0 0 0 .09 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>') + '")';
   // brighter, a little coarser grain for the dark sheet
-  var GRAIN = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="g" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .92  0 0 0 0 .94  0 0 0 0 .93  .4 0 0 0 -.18"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>') + '")';
+  var GRAIN = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="g" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .92  0 0 0 0 .94  0 0 0 0 .93  .2 0 0 0 -.09"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>') + '")';
   var css2 =
     /* all numbers from the layout PDF: sheet 656.68 × 568.54 pt, 1 pt = .15228 cqw */
     '.detail-text.is-dg > :not(.dg){display:none!important}' +
