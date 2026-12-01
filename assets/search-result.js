@@ -200,6 +200,83 @@
     '.fl-rows dt{font-weight:900}.fl-rows dd{margin:0;color:#2f3836}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
+  /* TDGTD plan sheet. Big screens: a 1.155 : 1 sheet, every size a share of the sheet's width (cqw),
+     so the proportions match the layout file. Phones: one scrolling column. */
+  var css2 =
+    '.detail-text.is-dg > :not(.dg){display:none!important}' +
+    'html body .detail.detail{z-index:91}' +
+    'html body .detail .detail-sheet{border:0;-webkit-backdrop-filter:none;backdrop-filter:none}' +
+    'html body .detail .detail-plan{background:none;border:0}' +
+    'html body .detail .detail-plan img{mix-blend-mode:multiply}' +
+    'html body .detail .detail-text{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}' +
+    'html body .detail .detail-zoomhint{display:none!important}' +
+    '.dg{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#141414}' +
+    '.dg-row{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:3cqw;align-items:start;border-top:1px solid #a7a8a6}' +
+    '.dg-row:first-child{border-top:0}' +
+    '.dg-row:before{content:"";position:absolute;background:#141414}' +
+    '.dg-en{display:block;font-weight:300;text-transform:uppercase;white-space:nowrap;letter-spacing:-.005em;line-height:1.05}' +
+    '.dg-ko{display:flex;flex-wrap:wrap;align-items:center;font-family:"Noto Sans KR",sans-serif;font-weight:400;line-height:1;color:#4f4f4f}' +
+    '.dg-src{display:inline-flex;flex-wrap:wrap}' +
+    '.dg-src a{display:inline-flex;align-items:center;border:1px solid #8e8f8d;border-radius:999px;font-family:"Noto Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1;color:#575856;text-decoration:none;white-space:nowrap}' +
+    '.dg-src a:hover{background:#141414;border-color:#141414;color:#fff}' +
+    '.dg-v{text-align:right;min-width:0;justify-self:end}' +
+    '.dg-v b{display:block;font-weight:600;line-height:1.25;letter-spacing:-.01em;word-break:keep-all}' +
+    '.dg-v small{display:block;font-weight:400;line-height:1;color:#a8a9a7}' +
+    '.dg-tags{grid-column:1 / -1;display:flex;flex-wrap:wrap}' +
+    '.dg-tags span{display:inline-flex;align-items:center;border-radius:999px;background:#222;color:#fff;font-family:"Noto Sans KR",sans-serif;font-weight:350;line-height:1;white-space:nowrap}' +
+    '.dg-side{color:#3c3d3c}' +
+    '.dg-logo{display:block}' +
+    '.dg-meta{font-family:"Noto Sans",sans-serif;font-stretch:75%;font-weight:300;line-height:1.3;color:#5e5f5d}' +
+    '.dg-meta div{display:flex;justify-content:space-between;gap:8px}' +
+    /* big screens */
+    '@media (min-width:761px){' +
+      'html body .detail{display:grid;place-items:center;padding:0;background:rgba(30,34,32,.1);-webkit-backdrop-filter:none;backdrop-filter:none}' +
+      'html body .detail .detail-sheet{display:block;position:relative;height:min(96vh,calc((100vw - 24px) / 1.155));width:auto;aspect-ratio:1.155 / 1;container-type:inline-size;' +
+        'background:#f4f5f3;box-shadow:0 26px 70px -30px rgba(20,20,15,.45);overflow:hidden}' +
+      'html body .detail .detail-bar{position:absolute;top:2.2cqw;right:2.4cqw;z-index:3;display:block;padding:0;border:0;background:none}' +
+      'html body .detail .detail-bar > :not(.detail-nav){display:none!important}' +
+      'html body .detail .detail-nav{display:flex;gap:2.2cqw;padding:.6cqw .95cqw;background:#eaecea}' +
+      'html body .detail .detail-nav button{font:800 max(9px,1cqw)/1 "Inter","Inter Tight",sans-serif;letter-spacing:.01em;color:#7c7e7c}' +
+      'html body .detail .detail-nav button:hover{color:#141414;text-decoration:none}' +
+      'html body .detail .detail-plan{position:absolute;left:16.9cqw;top:-3.6cqw;width:64.9cqw;height:64.9cqw;background:none;border:0}' +
+      'html body .detail .detail-plan img{padding:0;object-fit:contain}' +
+      'html body .detail .detail-text{position:absolute;left:20.1cqw;right:6.5cqw;top:58.2cqw;bottom:2.4cqw;padding:0;display:block;overflow-y:auto;scrollbar-width:none}' +
+      'html body .detail .detail-text::-webkit-scrollbar{display:none}' +
+      '.dg-side{position:absolute;left:0;top:0;bottom:0;width:14.7cqw}' +
+      '.dg-side:after{content:"";position:absolute;right:0;top:2.3cqw;bottom:1.1cqw;width:max(1.5px,.21cqw);background:#4a4b4a}' +
+      '.dg-logo{position:absolute;left:1.1cqw;top:2.9cqw;width:11.8cqw;height:auto}' +
+      '.dg-meta{position:absolute;left:1.2cqw;top:7.7cqw;width:11.6cqw;font-size:max(7px,.88cqw)}' +
+      '.dg-row{padding:2.2cqw 0 1.6cqw 2cqw}.dg-row:first-child{padding-top:1.2cqw}' +
+      '.dg-row:before{left:.55cqw;top:2.05cqw;width:max(3px,.5cqw);height:max(3px,.5cqw)}.dg-row:first-child:before{top:1.05cqw}' +
+      '.dg-row:last-child{padding-bottom:0}' +
+      '.dg-en{font-size:2.06cqw}' +
+      '.dg-ko{gap:.5cqw .8cqw;margin-top:.85cqw;font-size:max(8px,.98cqw)}' +
+      '.dg-src{gap:.5cqw}.dg-src a{height:max(12px,1.5cqw);padding:0 .75cqw;font-size:max(6.5px,.72cqw);border-width:max(.6px,.09cqw)}' +
+      '.dg-v{max-width:100%}.dg-v b{font-size:2.06cqw}.dg-v small{margin-top:.9cqw;font-size:max(7px,.95cqw)}' +
+      '.dg-tags{gap:.8cqw 2.5cqw;margin:2.2cqw 0 0 -.2cqw}' +
+      '.dg-tags span{height:2.5cqw;padding:0 1.45cqw;font-size:max(8px,1.03cqw)}' +
+    '}' +
+    /* phones: one scrolling column */
+    '@media (max-width:760px){' +
+      'html body .detail{padding:8px;background:rgba(30,34,32,.1);-webkit-backdrop-filter:none;backdrop-filter:none}' +
+      'html body .detail .detail-sheet{display:flex;flex-direction:column;height:100%;overflow-y:auto;background:#f4f5f3;grid-template-rows:none}' +
+      '.dg-side{order:0;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:16px 16px 12px;border-bottom:1.5px solid #4a4b4a}' +
+      '.dg-logo{width:112px;height:auto}.dg-meta{width:120px;font-size:9.5px}' +
+      'html body .detail .detail-bar{order:1;display:flex;justify-content:flex-end;padding:10px 16px 0;border:0;background:none}' +
+      'html body .detail .detail-bar > :not(.detail-nav){display:none!important}' +
+      'html body .detail .detail-nav button{font:800 11px/1 "Inter","Inter Tight",sans-serif;color:#7c7e7c}' +
+      'html body .detail .detail-plan{order:2;position:relative;flex:none;width:100%;aspect-ratio:1 / 1;height:auto;background:none;border:0}' +
+      'html body .detail .detail-plan img{padding:2%}' +
+      'html body .detail .detail-text{order:3;flex:none;display:block;overflow:visible;padding:0 16px 28px}' +
+      '.dg-row{column-gap:14px;padding:18px 0 14px 18px}.dg-row:first-child{padding-top:10px}' +
+      '.dg-row:before{left:4px;top:20px;width:5px;height:5px}.dg-row:first-child:before{top:12px}' +
+      '.dg-en{font-size:16px}.dg-ko{gap:6px 8px;margin-top:7px;font-size:11px}' +
+      '.dg-src{gap:6px}.dg-src a{height:19px;padding:0 8px;font-size:10px}' +
+      '.dg-v{max-width:58vw}.dg-v b{font-size:16px}.dg-v small{margin-top:7px;font-size:10px}' +
+      '.dg-tags{gap:8px 10px;margin:16px 0 0}.dg-tags span{height:26px;padding:0 13px;font-size:11.5px}' +
+    '}';
+  var st2 = document.createElement('style'); st2.textContent = css2; document.head.appendChild(st2);
+
   var proc = null, loading = null, busy = false;
   function load() {
     if (!loading) loading = fetch('./assets/process.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { proc = j || {}; }).catch(function () { proc = {}; });
@@ -260,10 +337,73 @@
     h += '</div>';
     return h;
   }
+  /* ── cloud plan sheet: TDGTD layout ──
+     left rail (logo · query · archive no. · rule) │ plan, then SEARCH TERM / DESIRE / SPATIAL GRAMMAR rows */
+  var LOGO = (function () {
+    var G = {
+      T: ['111111', '111111', '001100', '001100', '001100', '001100', '001100', '001100'],
+      D: ['111110', '111111', '110011', '110011', '110011', '110011', '111111', '111110'],
+      G: ['011111', '111111', '110000', '110000', '110111', '110011', '111111', '011111']
+    };
+    var d = '';
+    'TDGTD'.split('').forEach(function (ch, li) {
+      var g = G[ch], ox = li * 7, on = function (x, y) { return y >= 0 && y < 8 && x >= 0 && x < 6 && g[y][x] === '1'; };
+      for (var y = 0; y < 8; y++) for (var x = 0; x < 6; x++) {
+        if (!on(x, y)) continue;
+        var X = ox + x;
+        if (!on(x, y - 1)) d += 'M' + X + ' ' + y + 'h1';
+        if (!on(x, y + 1)) d += 'M' + X + ' ' + (y + 1) + 'h1';
+        if (!on(x - 1, y)) d += 'M' + X + ' ' + y + 'v1';
+        if (!on(x + 1, y)) d += 'M' + (X + 1) + ' ' + y + 'v1';
+      }
+    });
+    return '<svg class="dg-logo" viewBox="-0.3 -0.3 34.6 8.6" fill="none" stroke="currentColor" stroke-width=".36" stroke-linecap="square" aria-label="TDGTD"><path d="' + d + '"/></svg>';
+  })();
+  function dgRows(p, e) {
+    var n = p.news || {}, s1 = (e && e.s1) || {}, s3 = (e && e.s3) || null, batch = meta(p, 'Batch');
+    var src = (n.sources || []).map(function (s) {
+      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" data-cursor="READ">' + esc(host(s.url) || s.press || '기사') + ' ↗</a>';
+    }).join('');
+    var tags = s3 && s3.lexicon ? s3.lexicon.map(function (x) { return '<span title="' + esc(x[2] || '') + '">' + esc(x[0]) + '</span>'; }).join('') : '';
+    function row(en, ko, extra, val, sub, more) {
+      return '<div class="dg-row"><div class="dg-k"><span class="dg-en">' + en + '</span><span class="dg-ko">' + ko + extra + '</span></div>' +
+        '<div class="dg-v"><b>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (more || '') + '</div>';
+    }
+    return row('Search term', '검색어', src ? '<span class="dg-src">' + src + '</span>' : '', esc(p.query || s1.keyword || ''), esc(batch)) +
+      row('Desire', '욕망', '', esc(p.desire || n.desire || s1.desire || ''), '') +
+      row('Spatial grammar', '공간 언어', '', '「' + esc(p.title || (s3 && s3.title) || '') + '」', '', tags ? '<div class="dg-tags">' + tags + '</div>' : '');
+  }
+  function dg(box, p) {
+    var sheet = box.closest('.detail-sheet');
+    var side = sheet.querySelector(':scope > .dg-side');
+    if (!side) { side = document.createElement('div'); side.className = 'dg-side'; sheet.appendChild(side); }
+    var batch = meta(p, 'Batch');
+    var sk = p.id + '|' + batch;
+    if (side.dataset.k !== sk) {
+      side.dataset.k = sk;
+      side.innerHTML = LOGO + '<div class="dg-meta"><div><span>query</span><span>' + esc(batch) + '</span></div><div><span>archive</span><span>no.' + esc(String(p.no || '').replace(/^0+(?=\d)/, '')) + '</span></div></div>';
+    }
+    var fl = box.querySelector(':scope > .fl'); if (fl) fl.remove();
+    var rows = box.querySelector(':scope > .dg');
+    if (rows && rows.dataset.k === p.id && rows.dataset.ok === (proc ? '1' : '0')) return;
+    if (!rows) { rows = document.createElement('div'); rows.className = 'dg'; box.insertBefore(rows, box.firstChild); }
+    rows.dataset.k = p.id; rows.dataset.ok = proc ? '1' : '0';
+    rows.innerHTML = dgRows(p, procOf(p));
+    box.classList.remove('is-flow'); box.classList.add('is-dg'); box.scrollTop = 0;
+    if (!proc) load().then(function () { rows.dataset.ok = '0'; sync(); });
+  }
+  // clicking outside the sheet goes back to the cloud
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains('detail')) return;
+    var b = t.querySelector('.detail-back'); if (b) b.click();
+  });
+
   function sync() {
     busy = false;
     document.querySelectorAll('.detail-text').forEach(function (box) {
       var p = planOf(box); if (!p) return;
+      if (box.closest('.detail-sheet')) { dg(box, p); return; }
       var fl = box.querySelector(':scope > .fl');
       if (fl && fl.dataset.k === p.id && fl.dataset.ok === (proc ? '1' : '0')) return;
       if (!fl) { fl = document.createElement('div'); fl.className = 'fl'; box.insertBefore(fl, box.firstChild); }
