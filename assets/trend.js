@@ -554,8 +554,17 @@
       cancelAnimationFrame(findRaf);
       if (qi === -1 || qi === null || !S) { layer.classList.remove('is-on'); return; }
       build(S.entries);
+      // the same search can have several plans: frame only the newest one
+      var pick = -1;
       map.forEach(function (m, i) {
         if (m.qi !== qi) return;
+        if (pick < 0) { pick = i; return; }
+        var a = String(m.at || ''), b = String(map[pick].at || '');
+        var na = String(S.entries[i].no || ''), nb = String(S.entries[pick].no || '');
+        if (a > b || (a === b && na > nb)) pick = i;
+      });
+      map.forEach(function (m, i) {
+        if (i !== pick) return;
         var e = S.entries[i], box = document.createElement('div');
         box.className = 'cf-box';
         box.innerHTML = '<span class="cf-l"></span>';
@@ -563,19 +572,9 @@
         layer.appendChild(box); marks.push({ i: i, el: box });
       });
       layer.classList.add('is-on');
-      // leader lines: from the hovered search to every plan it framed
-      var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('class', 'cf-lines'); layer.insertBefore(svg, layer.firstChild);
-      marks.forEach(function (mk) {
-        mk.path = document.createElementNS(NS, 'path'); svg.appendChild(mk.path);
-        mk.d0 = document.createElementNS(NS, 'circle'); mk.d0.setAttribute('r', 2.5); svg.appendChild(mk.d0);
-        mk.d1 = document.createElementNS(NS, 'circle'); mk.d1.setAttribute('r', 2.5); svg.appendChild(mk.d1);
-      });
       (function loop() {
         if (finding !== qi) return;
         var cam = S.camera, t = Math.tan(cam.fov * Math.PI / 360);
-        var sr = stage.getBoundingClientRect(), lr = li ? li.getBoundingClientRect() : null;
-        var ax = lr ? lr.right - sr.left : 0, ay = lr ? lr.top + lr.height / 2 - sr.top : 0;
         marks.forEach(function (mk) {
           var v = S.positions[mk.i].clone().applyMatrix4(S.group.matrixWorld);
           var d = -v.clone().applyMatrix4(cam.matrixWorldInverse).z;
@@ -585,16 +584,7 @@
           mk.el.style.opacity = '1';
           mk.el.style.transform = 'translate3d(' + (p.x - hw - 4).toFixed(1) + 'px,' + (p.y - hh - 4).toFixed(1) + 'px,0)';
           mk.el.style.width = (hw * 2 + 8).toFixed(1) + 'px'; mk.el.style.height = (hh * 2 + 8).toFixed(1) + 'px';
-          if (!lr) return;
-          var bx = p.x - hw - 4, by = p.y, right = bx > ax;
-          var ex = right ? bx : p.x + hw + 4, mx = ax + (ex - ax) * 0.5;
-          var d = 'M' + ax.toFixed(1) + ' ' + ay.toFixed(1) + 'H' + mx.toFixed(1) + 'V' + by.toFixed(1) + 'H' + ex.toFixed(1);
-          mk.path.setAttribute('d', d);
-          mk.d0.setAttribute('cx', ax); mk.d0.setAttribute('cy', ay);
-          mk.d1.setAttribute('cx', ex); mk.d1.setAttribute('cy', by);
-          mk.path.style.opacity = mk.d0.style.opacity = mk.d1.style.opacity = '1';
         });
-        marks.forEach(function (mk) { if (mk.path && mk.el.style.opacity === '0') mk.path.style.opacity = mk.d1.style.opacity = '0'; });
         findRaf = requestAnimationFrame(loop);
       })();
     }
