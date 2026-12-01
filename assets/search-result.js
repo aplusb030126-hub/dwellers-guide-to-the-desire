@@ -271,14 +271,6 @@
       '.dg-tags{gap:calc(.8 * var(--u)) calc(2.55 * var(--u));margin:var(--tag-dy,calc(2.0 * var(--u))) 0 0 calc(-.1 * var(--u))}' +
       '.dg-tags span{height:calc(2.528 * var(--u));padding:0 calc(1.15 * var(--u));font-size:calc(1.066 * var(--u))}' +
     '}' +
-    /* regular sheet: the drawing fills the whole middle column and runs under the text;
-       where text crosses the linework it flips (invert + difference) */
-    '@media (min-width:761px){' +
-      'html:not(.dg-wide) body .detail .detail-plan{grid-row:1 / 6}' +
-      'html:not(.dg-wide) body .detail .dg-fig{left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(92cqh * var(--ar)))}' +
-      'html:not(.dg-wide) body .detail .detail-text{position:relative;z-index:2;filter:invert(1);mix-blend-mode:difference}' +
-      'html:not(.dg-wide) .dg-src a:hover{background:#fff;border-color:#fff;color:#000}' +
-    '}' +
     /* wide sheet (#wide): plan large on the left, the three rows stacked on the right.
        --u keeps every size equal to the regular sheet of the same height */
     '@media (min-width:761px) and (min-aspect-ratio:5/4){' +
