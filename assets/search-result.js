@@ -229,7 +229,7 @@
     '.dg-row.is-open .dg-en:after{transform:rotate(45deg)}' +
     '.dg-x{grid-column:1 / -1;display:none}.dg-row.is-open .dg-x{display:block}' +
     '.dg-x p{margin:calc(1.4 * var(--u,1cqw)) 0 0;max-width:46em;font-family:"Noto Sans KR",sans-serif;font-weight:400;font-size:max(13px,calc(1.3 * var(--u,1cqw)));line-height:1.65;color:#262727;word-break:keep-all}' +
-    'html body .detail .detail-text.is-x{position:relative;z-index:2}' +
+    'html body .detail .detail-text.is-x{position:relative;z-index:2;mix-blend-mode:difference}' +
     'html body .detail .detail-text.is-x > .dg{position:absolute;left:0;right:0;bottom:0}' +
     '.dg-src{display:inline-flex;flex-wrap:wrap}' +
     '.dg-src a{display:inline-flex;align-items:center;border:1px solid #555;border-radius:999px;font-family:"Noto Sans","Noto Sans KR",sans-serif;font-weight:500;line-height:1;color:#2a2a2a;text-decoration:none;white-space:nowrap}' +
