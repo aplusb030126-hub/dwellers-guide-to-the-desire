@@ -507,14 +507,15 @@
     '.tdgtd-hint.is-nudge{animation:tdgtd-shake .45s ease}.tdgtd-logo.is-nudge{animation:tdgtd-bump .5s ease}' +
     '@keyframes tdgtd-shake{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}' +
     '@keyframes tdgtd-bump{0%,100%{transform:none}40%{transform:translateY(-7px)}}' +
-    '.tdgtd-intro{cursor:pointer}';
+    '.tdgtd-intro{cursor:pointer}' +
+    '.tdgtd-logo.is-ink .tdgtd-inv{opacity:1;transition:opacity .9s ease}';
   document.head.appendChild(pcss);
 
   var plans = [], state = 'note', H = document.documentElement;
   var foot = root.querySelector('.tdgtd-foot .s');
   var leadHint = document.createElement('p'); leadHint.className = 'tdgtd-hint'; leadHint.textContent = 'Click to begin';
   var lead = root.querySelector('.tdgtd-lead'); if (lead) lead.appendChild(leadHint);
-  var subHint = document.createElement('p'); subHint.className = 'tdgtd-hint'; subHint.innerHTML = '↑ 제목을 클릭해 들어가기 <span>· Click the title to enter</span>';
+  var subHint = document.createElement('p'); subHint.className = 'tdgtd-hint'; subHint.innerHTML = '클릭해 들어가기 <span>· Click to enter</span>';
   var sub = root.querySelector('.tdgtd-sub'); if (sub) sub.appendChild(subHint);
   if (foot) foot.textContent = 'CLICK';
 
@@ -539,12 +540,13 @@
       if (k < 1) requestAnimationFrame(f); else toPlans();
     })(t0);
   }
-  function toPlans() {        // each letter becomes one floor plan
-    logo.classList.add('is-plan'); planT0 = performance.now(); requestAnimationFrame(tick);
+  function toPlans() {        // the assembled drawings turn to ink: dark cells, light linework
+    tiles.forEach(function (tl) { if (tl.real && tl.inv) tl.inv.style.transitionDelay = Math.round(rr(0, 700)) + 'ms'; });
+    logo.classList.add('is-ink');
     setTimeout(function () {
       root.classList.add('is-done'); state = 'plan';
-      setTimeout(function () { subHint.classList.add('is-on'); if (foot) foot.textContent = 'CLICK THE TITLE ↑'; logo.setAttribute('data-cursor', 'ENTER ↓'); root.classList.add('is-ask'); }, 900);
-    }, 1500);
+      setTimeout(function () { subHint.classList.add('is-on'); if (foot) foot.textContent = 'CLICK ↓'; }, 600);
+    }, 1400);
   }
   function leave() {          // down to the real-time search sheet
     state = 'gone'; hold(false); subHint.classList.remove('is-on');
@@ -572,15 +574,13 @@
     else if (state === 'plan') leave();
   }
   window.addEventListener('mousemove', function (e) {
-    var on = state === 'plan' && onTitle(e.clientX, e.clientY);
-    root.classList.toggle('is-over', on); document.documentElement.classList.toggle('tdgtd-ptr', on);
+    // no hover change any more
   });
   window.addEventListener('click', function (e) {
     if (state === 'gone' || state === 'moving') return;
     if (e.target.closest && e.target.closest('.ab-open, .ab, a, button, input')) return;
     var r = root.getBoundingClientRect(); if (r.bottom < window.innerHeight * 0.5) return;
     // once the title is a plan, only the title itself lets you in
-    if (state === 'plan' && !onTitle(e.clientX, e.clientY)) { nudge(); return; }
     advance();
   });
 
