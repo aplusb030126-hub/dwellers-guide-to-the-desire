@@ -23,8 +23,8 @@
     var x = c.getContext('2d');
     var sh = Math.round(rr(214, 230)), paper = 'rgb(' + sh + ',' + sh + ',' + (sh - 2) + ')';
     var ink = 'rgba(26,26,26,.92)', thin = 'rgba(26,26,26,.7)', wall = ink, lab = 'rgba(26,26,26,.75)';
-    if (dark) { paper = '#141514'; wall = '#3b3d3c'; ink = 'rgba(236,238,234,.97)'; thin = 'rgba(228,230,226,.9)'; lab = 'rgba(228,230,226,.85)'; }
-    var LW = dark ? 1.9 : 1; // dark tiles are seen small: heavier, brighter linework keeps them crisp
+    if (dark) { paper = '#151615'; wall = '#2e302f'; ink = 'rgba(220,222,218,.93)'; thin = 'rgba(214,216,212,.85)'; lab = 'rgba(214,216,212,.78)'; }
+    var LW = dark ? 1.45 : 1; // dark tiles are seen small: heavier, brighter linework keeps them crisp
     x.fillStyle = paper; x.fillRect(0, 0, S, S);
 
     // room box
@@ -159,7 +159,7 @@
       label = 'DRESS';
     } else label = 'ROOM';
     // label
-    x.fillStyle = lab; x.font = (dark ? 9 : 7) + 'px monospace';
+    x.fillStyle = lab; x.font = (dark ? 8 : 7) + 'px monospace';
     var area = (rr(6, 22)).toFixed(1);
     var lx = il + fw / 2 - 14 + rr(-6, 6), ly = it + fh / 2 + rr(14, 22);
     if (ly > ib - 4) ly = it + 12;
