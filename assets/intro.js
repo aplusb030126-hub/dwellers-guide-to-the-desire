@@ -515,7 +515,7 @@
   var foot = root.querySelector('.tdgtd-foot .s');
   var leadHint = document.createElement('p'); leadHint.className = 'tdgtd-hint'; leadHint.textContent = 'Click to begin';
   var lead = root.querySelector('.tdgtd-lead'); if (lead) lead.appendChild(leadHint);
-  var subHint = document.createElement('p'); subHint.className = 'tdgtd-hint'; subHint.innerHTML = '클릭해 들어가기 <span>· Click to enter</span>';
+  var subHint = document.createElement('p'); subHint.className = 'tdgtd-hint'; subHint.textContent = 'Click to continue';
   var sub = root.querySelector('.tdgtd-sub'); if (sub) sub.appendChild(subHint);
   if (foot) foot.textContent = 'CLICK';
 

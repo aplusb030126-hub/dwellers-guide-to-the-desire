@@ -443,3 +443,8 @@ html[data-trmode="cloud"] .tr-nav,html[data-trmode="archive"] .tr-nav{display:fl
 .tr-nav-b:hover{background:var(--ink);color:#eef2f0}
 html[data-trmode="cloud"] .tr-nav-b[data-go="search"],html[data-trmode="cloud"] .tr-nav-b[data-go="archive"],html[data-trmode="archive"] .tr-nav-b[data-go="cloud"]{display:block}
 html.is-locked .tr-nav{display:none!important}
+
+/* title block under the logo: wide-tracked sans kicker, typewriter description, quiet mono prompt */
+html .tdgtd-kicker{font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:clamp(11px,.95vw,14px);letter-spacing:.24em;padding-left:.24em;color:#111312}
+html .tdgtd-desc{margin-top:14px;font-family:"Courier Prime","IBM Plex Mono",monospace;font-weight:400;font-size:clamp(13px,1.12vw,17px);line-height:1.55;color:#3d4442}
+html .tdgtd-sub .tdgtd-hint{margin-top:30px;font-family:"IBM Plex Mono","Courier Prime",monospace;font-weight:400;font-size:clamp(10px,.8vw,12px);letter-spacing:.2em;padding-left:.2em;text-transform:uppercase;color:#59605e}
