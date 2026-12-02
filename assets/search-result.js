@@ -481,7 +481,7 @@
     var sk = p.id + '|' + batch;
     if (side.dataset.k !== sk) {
       side.dataset.k = sk;
-      side.innerHTML = LOGO + '<button type="button" class="dg-lay" data-cursor="LAYOUT" aria-label="Layout"><span data-l="sheet">SHEET</span><span data-l="wide">WIDE</span></button><div class="dg-meta"><div><span>query</span><span>' + esc(batch) + '</span></div><div><span>archive</span><span>no.' + esc(String(p.no || '').replace(/^0+(?=\d)/, '')) + '</span></div></div>';
+      side.innerHTML = LOGO + '<div class="dg-meta"><div><span>query</span><span>' + esc(batch) + '</span></div><div><span>archive</span><span>no.' + esc(String(p.no || '').replace(/^0+(?=\d)/, '')) + '</span></div></div>';
       lay(H2.classList.contains('dg-wide'));
     }
     // the drawing, fitted by its measured bounds so every plan gets the same margin
@@ -515,10 +515,8 @@
     H2.classList.toggle('dg-wide', !!w);
     document.querySelectorAll('.dg-lay span').forEach(function (x) { x.classList.toggle('on', (x.dataset.l === 'wide') === !!w); });
   }
-  var H2 = document.documentElement, wide0 = location.hash === '#wide';
-  if (!wide0) { try { wide0 = localStorage.getItem('dg-layout') === 'wide'; } catch (e) {} }
-  lay(wide0);
-  window.addEventListener('hashchange', function () { if (location.hash === '#wide') lay(true); });
+  var H2 = document.documentElement;
+  lay(false); // the sheet is the only layout now (toggle removed)
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.dg-lay'); if (!b) return;
     e.stopPropagation();
