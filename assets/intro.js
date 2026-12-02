@@ -508,7 +508,7 @@
     '@keyframes tdgtd-shake{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}' +
     '@keyframes tdgtd-bump{0%,100%{transform:none}40%{transform:translateY(-7px)}}' +
     '.tdgtd-intro{cursor:pointer}' +
-    '.tdgtd-logo.is-ink .tdgtd-inv{opacity:1;transition:opacity .9s ease}';
+    '.tdgtd-logo.is-ink .tdgtd-inv{opacity:1;transition:opacity 1.4s cubic-bezier(.4,0,.2,1)}';
   document.head.appendChild(pcss);
 
   var plans = [], state = 'note', H = document.documentElement;
@@ -541,7 +541,6 @@
     })(t0);
   }
   function toPlans() {        // the assembled drawings turn to ink: dark cells, light linework
-    tiles.forEach(function (tl) { if (tl.real && tl.inv) tl.inv.style.transitionDelay = Math.round(rr(0, 700)) + 'ms'; });
     logo.classList.add('is-ink');
     setTimeout(function () {
       root.classList.add('is-done'); state = 'plan';
