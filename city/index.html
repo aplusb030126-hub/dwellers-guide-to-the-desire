@@ -3,88 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Desire City</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Noto+Sans+KR:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<title>Desire City Lab</title>
 <style>
-  /* the site's palette: sage paper, near-black ink, one red accent */
-  :root { --paper:#c8d6d2; --tracing:#bccdc8; --ink:#111312; --muted:#46524f; --accent:#b8402e;
-    --glass:rgba(205,218,214,.62); --line:rgba(17,19,18,.35);
-    --f:"Inter Tight","Noto Sans KR","Helvetica Neue",Arial,sans-serif; }
-  html,body { margin:0; height:100%; background:var(--paper); overflow:hidden; color:var(--ink); font-family:var(--f); font-weight:800; }
+  :root { --fg:#a8a8a8; --dim:#5a5a5a; --bg:#000; }
+  html,body { margin:0; height:100%; background:var(--bg); overflow:hidden; color:var(--fg);
+    font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif; }
   canvas { display:block; }
-  .glass { background:var(--glass); -webkit-backdrop-filter:blur(14px) saturate(110%); backdrop-filter:blur(14px) saturate(110%);
-    border:1px solid var(--line); }
-  #code { position:fixed; left:14px; top:150px; bottom:10px; width:330px; pointer-events:none;
-    font-size:10.5px; line-height:1.36; letter-spacing:.01em; text-transform:uppercase; white-space:pre;
-    color:var(--muted); overflow:hidden; opacity:.85; font-weight:700; }
-  #hud { position:fixed; right:14px; bottom:12px; text-align:right; font-size:11px; text-transform:uppercase;
-    letter-spacing:.02em; pointer-events:none; color:var(--ink); }
-  #hud b { color:var(--accent); font-weight:900; }
-  #panel { position:fixed; right:14px; top:12px; font-size:11px; text-transform:uppercase; letter-spacing:.02em;
+  #code { position:fixed; left:14px; top:10px; bottom:10px; width:330px; pointer-events:none;
+    font-size:11px; line-height:1.32; letter-spacing:.02em; text-transform:uppercase; white-space:pre;
+    color:#d0d0d0; text-shadow:0 0 2px #000,0 0 4px #000; overflow:hidden; opacity:.9; }
+  #hud { position:fixed; right:14px; bottom:12px; text-align:right; font-size:12px; text-transform:uppercase;
+    letter-spacing:.06em; pointer-events:none; text-shadow:0 0 3px #000; }
+  #hud b { color:#e6e6e6; font-weight:normal; }
+  #panel { position:fixed; right:14px; top:12px; font-size:11px; text-transform:uppercase; letter-spacing:.06em;
     display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
-  #panel button, #panel label { color:var(--ink); padding:6px 10px; font:inherit; letter-spacing:inherit; cursor:pointer;
-    background:var(--glass); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border:1px solid var(--line); }
-  #panel button:hover { background:var(--ink); color:var(--paper); }
+  #panel button, #panel label { background:#000; color:var(--fg); border:1px solid #444; padding:5px 9px;
+    font:inherit; letter-spacing:inherit; cursor:pointer; }
+  #panel button:hover { border-color:#aaa; color:#fff; }
   #panel .row { display:flex; gap:6px; align-items:center; }
-  #panel input[type=range] { accent-color:var(--ink); width:110px; vertical-align:middle; }
-  #map { position:fixed; right:14px; bottom:40px; cursor:crosshair; border:1px solid var(--line); background:var(--glass); }
-  #plan { position:fixed; right:14px; width:120px; height:120px; pointer-events:none; display:none; border:1px solid var(--line); background:var(--glass); }
+  #panel input[type=range] { accent-color:#aaa; width:110px; }
+  #stack { font-size:11px; text-align:right; line-height:1.5; color:var(--dim); }
+  #stack .cur { color:#fff; }
+  #map { position:fixed; right:14px; bottom:70px; width:180px; height:180px; border:1px solid #333;
+    background:rgba(0,0,0,.75); cursor:crosshair; }
+  #plan { position:fixed; right:14px; bottom:260px; width:110px; height:110px; border:1px solid #444;
+    background:rgba(0,0,0,.8); pointer-events:none; display:none; }
+  /* lift fader — a section line: one floor per tick, a square marks the open floor,
+     the floors above it slide up off the line just like the lifted city */
   #split { position:fixed; right:39px; top:200px; width:21px; height:210px; user-select:none; touch-action:none; cursor:ns-resize; }
-  #split .ln { position:absolute; left:10px; width:1px; background:var(--ink) !important; }
-  #split .tk { position:absolute; left:10px; width:4px; height:1px; background:var(--ink); }
+  #split .ln { position:absolute; left:10px; width:1px; background:#d0d0d0 !important; }
+  #split .tk { position:absolute; left:10px; width:4px; height:1px; background:#d0d0d0; }
   #split .tk.mj { width:8px; }
   #split .box { position:absolute; left:5px; width:11px; height:11px; margin-top:-5px; box-sizing:border-box;
-    border:1px solid var(--ink); background:var(--paper); }
-  #split.open .box { background:var(--accent); border-color:var(--accent); }
-  #split:hover .box { background:var(--ink); }
+    border:1px solid #8a8a8a; background:#000; }
+  #split.open .box { border-color:#fff; }
+  #split:hover .box { background:#2a2a2a; }
+  #split .lbl { position:absolute; left:26px; margin-top:-7px; font-size:11px; letter-spacing:.06em; color:#fff;
+    font-variant-numeric:tabular-nums; white-space:nowrap; }
+  #split .lbl i { font-style:normal; color:#777; margin-left:1px; }
+  #split .cap { position:absolute; left:-2px; bottom:0; transform:rotate(-90deg); transform-origin:left bottom;
+    font-size:9px; letter-spacing:.3em; color:#555; text-transform:uppercase; white-space:nowrap; }
   #start { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
-  #start > div { pointer-events:auto; padding:20px 24px; font-size:11.5px; line-height:1.75; text-transform:uppercase;
-    letter-spacing:.01em; max-width:460px; color:var(--muted); }
-  #start h1 { font-size:22px; margin:0 0 10px; font-weight:900; color:var(--ink); letter-spacing:-.03em; }
-  #start .k { color:var(--ink); }
+  #start div { pointer-events:auto; border:1px solid #555; background:rgba(0,0,0,.82); padding:18px 22px;
+    font-size:12px; line-height:1.7; text-transform:uppercase; letter-spacing:.06em; max-width:440px; }
+  #start h1 { font-size:15px; margin:0 0 8px; font-weight:normal; color:#fff; letter-spacing:.12em; }
+  #start .k { color:#fff; }
   #cross { position:fixed; left:50%; top:50%; width:9px; height:9px; margin:-5px; pointer-events:none; display:none; }
-  #cross:before,#cross:after { content:""; position:absolute; background:var(--ink); }
+  #cross:before,#cross:after { content:""; position:absolute; background:#888; }
   #cross:before { left:4px; top:0; width:1px; height:9px; } #cross:after { top:4px; left:0; height:1px; width:9px; }
-  #busy { position:fixed; left:50%; top:46%; transform:translateX(-50%); font-size:12px; letter-spacing:.06em;
-    text-transform:uppercase; display:none; color:var(--ink); }
-  #tip { position:fixed; left:0; top:0; pointer-events:none; display:none; padding:4px 8px 3px; font-size:10.5px;
-    text-transform:uppercase; letter-spacing:.01em; white-space:nowrap; }
-  #tip b { color:var(--accent); font-weight:900; margin-right:6px; }
-  /* the plan sheet of the storey you stand in: always up, top right, translucent */
-  #card { position:fixed; right:14px; top:12px; width:min(340px, calc(100vw - 28px)); display:none; flex-direction:column;
-    cursor:pointer; box-shadow:0 30px 70px -30px rgba(20,30,28,.45); max-height:calc(100vh - 300px); overflow:hidden; }
-  #card .bar { display:flex; justify-content:space-between; gap:10px; padding:9px 12px 8px; border-bottom:1px solid var(--line);
-    font-size:10.5px; text-transform:uppercase; letter-spacing:.01em; flex:none; }
-  #card .bar .acc { color:var(--accent); }
-  #card .img { position:relative; height:150px; background:rgba(188,205,200,.35); border-bottom:1px solid var(--line); flex:none; }
-  #card .img img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; padding:8px; box-sizing:border-box; mix-blend-mode:multiply; }
-  #card .body { padding:12px 12px 4px; overflow:hidden; min-height:0; }
-  #card h2 { margin:0 0 10px; font-size:22px; line-height:1.02; font-weight:900; letter-spacing:-.035em; text-transform:uppercase; }
-  #card dl { margin:0; display:grid; gap:6px; }
-  #card dl div { display:grid; grid-template-columns:62px 1fr; gap:8px; border-top:1px solid var(--line); padding-top:5px; }
-  #card dt { font-size:9.5px; text-transform:uppercase; color:var(--muted); }
-  #card dd { margin:0; font-size:12px; font-weight:700; line-height:1.35; }
-  #card .sc { margin:10px 0 0; font-size:11.5px; font-weight:600; line-height:1.45; color:var(--ink); }
-  #card .sc p { margin:0 0 5px; }
-  #card .foot { display:flex; justify-content:space-between; gap:8px; align-items:center; padding:8px 12px 9px; border-top:1px solid var(--line);
-    font-size:10.5px; text-transform:uppercase; flex:none; }
-  #card .foot button { font:inherit; text-transform:uppercase; background:transparent; border:1px solid var(--line); color:var(--ink); padding:4px 8px; cursor:pointer; }
-  #card .foot button:hover { background:var(--ink); color:var(--paper); }
-  #card .foot .go { color:var(--accent); }
-  #card:hover { border-color:var(--ink); }
-  /* a plan arriving from the search: the drawing, then its walls rise */
-  .arrive { position:fixed; z-index:30; pointer-events:none; object-fit:contain; background:#fff; box-sizing:border-box;
-    transition:left .7s cubic-bezier(.2,.7,.2,1), top .7s cubic-bezier(.2,.7,.2,1), width .7s cubic-bezier(.2,.7,.2,1), height .7s cubic-bezier(.2,.7,.2,1), opacity 1.1s ease; }
-  .arrive-cap { position:fixed; z-index:31; left:50%; transform:translateX(-50%); pointer-events:none; padding:6px 12px 5px;
-    font-size:12px; text-transform:uppercase; letter-spacing:.01em; transition:opacity .6s; white-space:nowrap; }
-  .arrive-cap b { color:var(--accent); font-weight:900; margin-right:8px; }
-  @media (max-width:700px){ #code{ display:none; } #plan{ display:none!important; } #card{ max-height:46vh; } #card .img{ height:96px; } }
+  #busy { position:fixed; left:50%; top:46%; transform:translateX(-50%); font-size:12px; letter-spacing:.1em;
+    text-transform:uppercase; display:none; color:#fff; }
+  @media (max-width:700px){ #code{ display:none; } #map{ width:120px; height:120px; } #plan{ bottom:200px; } }
 </style>
-<!-- traced plan geometry (tools/city/build_city.py) + the site's live plan list (Drive 04_plan sync) -->
-<script src="../assets/city/plans_data.js?v=20261202181724"></script>
-<script src="../assets/drive-plans.js?v=20261202181724"></script>
+<!-- generated by tools/city/build_city.py from assets/plans.json -->
+<script src="../assets/city/plans_data.js?v=20261202184932"></script>
 <script type="importmap">
 { "imports": {
   "three": "../assets/city/three/build/three.module.js",
@@ -102,34 +74,29 @@
     <button id="bOrbit">Overview [O]</button>
   </div>
   <div class="row">
-    <button id="bNew">Latest [L]</button>
+    <button id="bNew">New city [N]</button>
     <button id="bView">X-ray [V]</button>
   </div>
   <div class="row"><label>Max floors <span id="nf">16</span> <input id="floors" type="range" min="1" max="16" value="16"></label></div>
+  <div id="stack"></div>
 </div>
 <div id="split" title="Drag or scroll: lift every floor above the one you pick">
   <div class="ln" id="splitLnLo"></div>
   <div class="ln" id="splitLnHi"></div>
   <div class="box" id="splitBoxHandle"></div>
 </div>
-<canvas id="map" width="180" height="360"></canvas>
+<canvas id="map" width="360" height="360"></canvas>
 <canvas id="plan" width="440" height="440"></canvas>
 <div id="hud"></div>
-<div id="tip" class="glass"></div>
-<div id="card" class="glass" role="button" tabindex="0" aria-label="Open the full plan sheet">
-  <div class="bar"><span class="no"></span><span class="acc where"></span></div>
-  <div class="img"><img alt=""></div>
-  <div class="body"><h2></h2><dl></dl><div class="sc"></div></div>
-  <div class="foot"><button type="button" class="out">← Overview [O]</button><span class="go">Click — full sheet ↗</span></div>
-</div>
-<div id="start"><div class="glass">
-  <h1>The Desire City</h1>
-  <span id="nPlans"></span><br>
-  COLUMNS = DAYS · ROWS = HOURS OF THE DAY · OLDEST PLANS AT THE BOTTOM, NEW ONES STACK ON TOP<br><br>
+<div id="start"><div>
+  <h1>The desire city</h1>
+  7 × 7 CITY BLOCKS · EACH BUILDING STACKS UP TO 16 PLANS · <span id="nPlans"></span> PLANS IN THIS CITY<br>
+  WALLS EXTRUDED · DOORS OPEN FULL-HEIGHT · WINDOWS WITH SILL + HEAD<br><br>
   <span class="k">LEFT DRAG</span> LOOK AROUND · <span class="k">WHEEL-CLICK DRAG</span> ORBIT · <span class="k">RIGHT DRAG</span> PAN · <span class="k">WHEEL</span> ZOOM<br>
-  <span class="k">WASD</span> MOVE · <span class="k">SHIFT</span> RUN · <span class="k">E / Q</span> UP / DOWN · <span class="k">SPACE</span> JUMP · <span class="k">F</span> WALK ↔ FLY<br>
-  <span class="k">CLICK A FLOOR</span> GO INSIDE · <span class="k">LIFT SLIDER</span> OPEN A FLOOR · <span class="k">MAP CLICK</span> TELEPORT · <span class="k">DOUBLE-CLICK</span> FOCUS<br>
-  <span class="k">L</span> LATEST PLAN · <span class="k">R</span> WALK · <span class="k">O</span> OVERVIEW · <span class="k">V</span> X-RAY · <span class="k">B</span> SLABS · <span class="k">C</span> CODE
+  <span class="k">WASD</span> MOVE · <span class="k">SHIFT</span> RUN · <span class="k">[ / ]</span> SPEED · <span class="k">← → ↑ ↓</span> LOOK AROUND · <span class="k">SPACE</span> JUMP / UP<br>
+  <span class="k">E / Q</span> UP / DOWN · <span class="k">PGUP / PGDN</span> STOREY · <span class="k">F</span> WALK ↔ FLY · <span class="k">R</span> BACK TO PLAZA<br>
+  <span class="k">CLICK A FLOOR</span> GO INSIDE · <span class="k">LIFT SLIDER</span> OPEN A FLOOR ·<span class="k">MAP CLICK</span> TELEPORT ·<span class="k">DOUBLE-CLICK</span> FOCUS · <span class="k">N</span> NEW CITY<br>
+  <span class="k">V</span> X-RAY / HIDDEN LINE · <span class="k">B</span> SLABS · <span class="k">C</span> CODE · <span class="k">O</span> OVERVIEW
 </div></div>
 
 <script type="module">
@@ -140,220 +107,43 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const COL = { paper:0xc8d6d2, ink:0x111312, muted:0x6f827d, street:0x8a9c97, accent:0xb8402e };
-const host = (() => { try { return window.parent !== window ? window.parent : null; } catch (e) { return null; } })();
-
-// ---------- data: every plan the site holds, as a calendar ----------
-// PLAN_DATA   : traced walls / windows / slab / rooms per plan id (precomputed with OpenCV)
-// PLAN_REVISED: archive id -> revised drawing that replaces its geometry
-// __extraPlans: the site's live list (Drive 04_plan) — the source of truth for what is in the city
-const TRACED = window.PLAN_DATA || {}, REVISED = window.PLAN_REVISED || {};
-const G = {};          // plan id -> geometry used by the city
-const META = {};       // plan id -> { id, at, date, hour, no, title, raw }
-let PLANS = [];        // in time order, oldest first
-function rowsFrom(list) {
-  const out = [];
-  for (const p of list || []) {
-    const id = String(p.id || '').replace(/^drive-/, ''); if (!id) continue;
-    const at = String(p.at || '');
-    const m = at.match(/(\d{4})\.(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})/); if (!m) continue;
-    out.push({ id, at, date: `${m[1]}.${m[2]}.${m[3]}`, hour: +m[4], no: +p.no || 0, title: p.title || '', raw: p });
-  }
-  return out.sort((a, b) => a.at.localeCompare(b.at) || a.no - b.no);
+const D = window.PLAN_DATA || {};
+// ?date=20261118 (or 2026.11.18) builds the city from that day's plans only
+const DATE = (new URLSearchParams(location.search).get('date') || '').replace(/\D/g, '');
+let ARCHIVE = Object.keys(D).filter(id => !DATE || String(D[id].batch || '').startsWith(DATE));
+if (!ARCHIVE.length) ARCHIVE = Object.keys(D);
+// newest first (batch = YYYYMMDD_HHMM)
+ARCHIVE.sort((a, b) => String(D[b].batch).localeCompare(String(D[a].batch)) || String(D[a].title).localeCompare(String(D[b].title)));
+// one city uses 50 kinds of plan, mostly the priority (revised) plans, mixed with some archive plans.
+// The first city takes the newest archive plans for its share; every NEW CITY (N) draws a fresh random mix.
+const PER_CITY = 50, PRIORITY_SHARE = 0.7;
+const PRI = ARCHIVE.filter(id => D[id].priority), REST = ARCHIVE.filter(id => !D[id].priority);
+function pickSet(rand) {
+  const shuf = a => rand ? a.slice().sort(() => rand() - 0.5) : a.slice();
+  const nP = Math.min(PRI.length, Math.round(PER_CITY * PRIORITY_SHARE));
+  const p = shuf(PRI).slice(0, nP);
+  return p.concat(shuf(REST).slice(0, PER_CITY - p.length));
 }
-function geomFor(id) { return TRACED[REVISED[id]] || TRACED[id] || null; }
-function ingest(list) {
-  const rows = rowsFrom(list), fresh = [];
-  for (const r of rows) {
-    if (!META[r.id]) fresh.push(r.id);
-    META[r.id] = r;
-    if (!G[r.id]) { const g = geomFor(r.id); if (g) G[r.id] = g; }
-  }
-  PLANS = rows;
-  return fresh;
-}
-if (!window.__extraPlans) {   // opened without the site's plan list: fall back to the traced set
-  window.__extraPlans = Object.keys(TRACED).filter(k => !TRACED[k].priority).map((k, i) => ({ id: 'drive-' + k, no: String(i + 1), title: TRACED[k].title,
-    at: String(TRACED[k].batch || '').replace(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2}).*/, '$1.$2.$3 $4:$5') }));
-}
-ingest(window.__extraPlans);
-
-// ---------- in-browser tracing for plans the OpenCV pass has not seen yet ----------
-// walls only (the city's wall-extrusion look): ink < 140 · open with a 5 px square · drop specks ·
-// footprint = inside of the closed walls · rooms = the free space between walls
-function morph(w, h) {
-  const N = w * h;
-  const pass = (m, r, dil, horiz) => {
-    const o = new Uint8Array(N), len = horiz ? w : h, lines = horiz ? h : w;
-    for (let l = 0; l < lines; l++) {
-      let s = 0; const at = horiz ? k => l * w + k : k => k * w + l;
-      for (let k = 0; k < Math.min(r, len); k++) s += m[at(k)];
-      for (let k = 0; k < len; k++) {
-        if (k + r < len) s += m[at(k + r)];
-        if (k - r - 1 >= 0) s -= m[at(k - r - 1)];
-        o[at(k)] = dil ? (s > 0 ? 1 : 0) : (s === 2 * r + 1 ? 1 : 0);
-      }
-    }
-    return o;
-  };
-  return {
-    dil: (m, r) => pass(pass(m, r, true, true), r, true, false),
-    ero: (m, r) => pass(pass(m, r, false, true), r, false, false),
-    and: (a, b) => { const o = new Uint8Array(N); for (let i = 0; i < N; i++) o[i] = a[i] & b[i]; return o; },
-    // connected components (8- or 4-connected); returns arrays of pixel indices
-    comps(m, conn8) {
-      const lab = new Uint8Array(N), st = new Int32Array(N), out = [];
-      for (let i = 0; i < N; i++) {
-        if (!m[i] || lab[i]) continue;
-        let sp = 0; st[sp++] = i; lab[i] = 1; const comp = [];
-        while (sp) {
-          const q = st[--sp]; comp.push(q);
-          const x = q % w, y = (q / w) | 0;
-          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-            if (!dx && !dy) continue; if (!conn8 && dx && dy) continue;
-            const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-            const j = yy * w + xx; if (m[j] && !lab[j]) { lab[j] = 1; st[sp++] = j; }
-          }
-        }
-        out.push(comp);
-      }
-      return out;
-    },
-  };
-}
-function keepBig(m, M, conn8, minA) { const o = new Uint8Array(m.length); for (const c of M.comps(m, conn8)) if (c.length > minA) for (const q of c) o[q] = 1; return o; }
-function traceImage(url) {
-  return new Promise((res, rej) => {
-    const im = new Image();
-    im.onload = () => { try { res(traceFrom(im)); } catch (e) { rej(e); } };
-    im.onerror = () => rej(new Error('image ' + url)); im.src = url;
-  });
-}
-function traceFrom(im) {
-  const W = 1254, H = 1254, N = W * H, M = morph(W, H);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d', { willReadFrequently: true });
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-  const sc = W / Math.max(im.width, im.height);
-  g.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc);
-  const px = g.getImageData(0, 0, W, H).data, blk = new Uint8Array(N);
-  for (let i = 0; i < N; i++) blk[i] = (px[i * 4] * .299 + px[i * 4 + 1] * .587 + px[i * 4 + 2] * .114) < 140 ? 1 : 0;
-  let wall = M.dil(M.ero(blk, 2), 2);
-  wall = keepBig(wall, M, true, 60);
-  wall = M.and(blk, M.dil(wall, 2));
-  wall = keepBig(wall, M, true, 500);
-  // footprint: flood the outside around heavily closed walls
-  const bar = M.ero(M.dil(wall, 11), 11), out = new Uint8Array(N), st = new Int32Array(N); let sp = 0;
-  const seed = i => { if (!bar[i] && !out[i]) { out[i] = 1; st[sp++] = i; } };
-  for (let x = 0; x < W; x++) { seed(x); seed((H - 1) * W + x); } for (let y = 0; y < H; y++) { seed(y * W); seed(y * W + W - 1); }
-  while (sp) { const q = st[--sp], x = q % W; if (x > 0) seed(q - 1); if (x < W - 1) seed(q + 1); if (q >= W) seed(q - W); if (q < N - W) seed(q + W); }
-  let inn = new Uint8Array(N); for (let i = 0; i < N; i++) inn[i] = out[i] ? 0 : 1;
-  inn = M.dil(M.ero(inn, 3), 3); for (let i = 0; i < N; i++) inn[i] |= wall[i];
-  const slab = keepBig(inn, M, true, 3000);
-  const wd = M.dil(wall, 1), free = new Uint8Array(N); for (let i = 0; i < N; i++) free[i] = slab[i] && !wd[i] ? 1 : 0;
-  // rooms: each free region, traced in its own small crop
-  const rooms = [];
-  for (const comp of M.comps(free, false)) {
-    if (comp.length < 1500) continue;
-    let x0 = W, y0 = H, x1 = 0, y1 = 0;
-    for (const q of comp) { const x = q % W, y = (q / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    x0 = Math.max(0, x0 - 4); y0 = Math.max(0, y0 - 4); x1 = Math.min(W - 1, x1 + 4); y1 = Math.min(H - 1, y1 + 4);
-    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, cm = new Uint8Array(cw * ch), cs = new Uint8Array(cw * ch), CM = morph(cw, ch);
-    for (const q of comp) cm[((q / W | 0) - y0) * cw + (q % W - x0)] = 1;
-    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) cs[y * cw + x] = slab[(y + y0) * W + x + x0];
-    for (const p of polys(CM.and(CM.dil(cm, 2), cs), cw, ch, 1.5, 1500))
-      rooms.push(p.map(r => r.map((v, k) => v + (k % 2 ? y0 : x0))));
-  }
-  let slabP = polys(slab, W, H, 2.0, 2000);
-  const walls = polys(wall, W, H, 1.2, 40);
-  if (!slabP.length && walls.length) {          // no closed outline: the walls' bounding box stands in for the floor
-    let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
-    for (const p of walls) for (const r of p) for (let k = 0; k < r.length; k += 2) { a = Math.min(a, r[k]); c = Math.max(c, r[k]); b = Math.min(b, r[k + 1]); d = Math.max(d, r[k + 1]); }
-    slabP = [[[a, b, c, b, c, d, a, d]]];
-  }
-  return { w: W, h: H, walls, wins: [], slab: slabP, rooms, traced: 'browser' };
-}
-// binary mask -> polygons [[outer, hole, ...], ...] by walking the pixel cracks, then Douglas-Peucker
-function polys(m, W, H, eps, minA) {
-  const VW = W + 1, out = new Uint8Array(VW * (H + 1)), used = new Uint8Array(VW * (H + 1));
-  const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (!m[y * W + x]) continue;
-    if (y === 0 || !m[(y - 1) * W + x]) out[y * VW + x] |= 1;                 // top: (x,y) -> (x+1,y)
-    if (x === W - 1 || !m[y * W + x + 1]) out[y * VW + x + 1] |= 2;           // right: (x+1,y) -> (x+1,y+1)
-    if (y === H - 1 || !m[(y + 1) * W + x]) out[(y + 1) * VW + x + 1] |= 4;   // bottom: (x+1,y+1) -> (x,y+1)
-    if (x === 0 || !m[y * W + x - 1]) out[(y + 1) * VW + x] |= 8;             // left: (x,y+1) -> (x,y)
-  }
-  const rings = [];
-  for (let v0 = 0; v0 < out.length; v0++) {
-    const bits = out[v0] & ~used[v0]; if (!bits) continue;
-    let d = bits & 1 ? 0 : bits & 2 ? 1 : bits & 4 ? 2 : 3, v = v0; const pts = [];
-    for (let guard = 0; guard < 4e6; guard++) {
-      used[v] |= 1 << d;
-      const x = v % VW, y = (v / VW) | 0, nx = x + DX[d], ny = y + DY[d], nv = ny * VW + nx;
-      const av = out[nv] & ~used[nv];
-      let nd = -1; for (const c of [(d + 1) % 4, d, (d + 3) % 4]) if (av & (1 << c)) { nd = c; break; }
-      if (nd !== d) pts.push(nx, ny);
-      if (nd < 0) break;
-      v = nv; d = nd;
-    }
-    if (pts.length >= 6) rings.push(pts);
-  }
-  const area = r => { let a = 0; for (let i = 0, n = r.length; i < n; i += 2) { const j = (i + 2) % n; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return a / 2; };
-  const simp = r => {   // closed-ring Douglas-Peucker
-    const n = r.length / 2; if (n < 4) return r;
-    let far = 0, fd = -1; for (let i = 1; i < n; i++) { const d = (r[2 * i] - r[0]) ** 2 + (r[2 * i + 1] - r[1]) ** 2; if (d > fd) { fd = d; far = i; } }
-    const keep = new Uint8Array(n); keep[0] = keep[far] = 1;
-    const dp = (a, b) => {
-      const ax = r[2 * a], ay = r[2 * a + 1], bx = r[2 * (b % n)], by = r[2 * (b % n) + 1], L = Math.hypot(bx - ax, by - ay) || 1e-9;
-      let mi = -1, md = 0;
-      for (let i = a + 1; i < b; i++) { const k = i % n, d = Math.abs((bx - ax) * (ay - r[2 * k + 1]) - (ax - r[2 * k]) * (by - ay)) / L; if (d > md) { md = d; mi = i; } }
-      if (md > eps) { keep[mi % n] = 1; dp(a, mi); dp(mi, b); }
-    };
-    dp(0, far); dp(far, n);
-    const o = []; for (let i = 0; i < n; i++) if (keep[i]) o.push(r[2 * i], r[2 * i + 1]);
-    return o.length >= 6 ? o : r;
-  };
-  const outers = [], holes = [];
-  for (const r of rings) { const a = area(r); if (Math.abs(a) < minA) continue; (a > 0 ? outers : holes).push({ r: simp(r), a: Math.abs(a) }); }
-  outers.sort((p, q) => p.a - q.a);
-  const pipR = (r, px, py) => { let ins = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) ins = !ins; } return ins; };
-  const res = outers.map(o => [o.r]);
-  for (const h of holes) { const k = outers.findIndex(o => o.a > h.a && pipR(o.r, h.r[0] + .5, h.r[1] + .5)); if (k >= 0) res[k].push(h.r); }
-  return res;
-}
-function imageUrl(id) { const p = META[id] && META[id].raw; const s = p && p.image ? String(p.image) : './assets/plans/' + id + '.jpg'; return '../' + s.replace(/^\.\//, ''); }
-const tracing = new Map();
-function ensureTraced(id) {
-  if (G[id]) return Promise.resolve(G[id]);
-  if (tracing.has(id)) return tracing.get(id);
-  const pr = traceImage(imageUrl(id)).then(g => { if (g.walls.length) G[id] = g; return G[id] || null; }).catch(() => null);
-  tracing.set(id, pr); return pr;
-}
-async function traceMissing() {
-  const miss = PLANS.filter(p => !G[p.id] && !tracing.has(p.id)).map(p => p.id);
-  let n = 0;
-  for (const id of miss) { await new Promise(r => setTimeout(r, 60)); if (await ensureTraced(id)) n++; }
-  return n;
-}
-
+let ALL = pickSet(null), cityCount = 0;
+document.getElementById('nPlans').textContent = `${ALL.length} OF ${ARCHIVE.length}`;
 // ---------- constants (meters) ----------
 const S = 60;          // px per meter in source drawings
 const C = 627;         // drawing centre (1254 / 2): plans stack on their original frame
 const FH = 3.3, SLAB = 0.25, SILL = 0.9, HEAD = 2.2;
 const EYE = 1.6, RAD = 0.25;
+const N = 7;           // blocks per side
 const LOT = 22;        // lot size (drawing frame is ~20.9 m)
 const STREET = 12;     // street width incl. sidewalks
 const PITCH = LOT + STREET;
 const WALK = 2.5;      // sidewalk width
-const NZ = 24;         // rows = the 24 hours of the day
-let NX = 1, HALFX = PITCH / 2, HALFZ = NZ * PITCH / 2, DATES = [];
-const colX = i => (i - (NX - 1) / 2) * PITCH, rowZ = j => (j - (NZ - 1) / 2) * PITCH;
-const shortDate = d => d.slice(5);   // 2026.11.15 -> 11.15
+const HALF = (N * PITCH) / 2;
+const lotCenter = i => (i - (N - 1) / 2) * PITCH;
 
+// collision grid (4 px cells) rasterised from the wall + window polygons the first time a plan is walked in
+// (the data file no longer carries it: that keeps it small with hundreds of plans)
 const GRID = 4;
 function gridOf(P) {
-  if (P.grid && P.grid.cells) return P.grid;
+  if (P.grid) return P.grid;
   const cv = document.createElement('canvas'); cv.width = P.w; cv.height = P.h;
   const g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000';
   for (const poly of P.walls.concat(P.wins)) {
@@ -370,32 +160,32 @@ function gridOf(P) {
 
 // ---------- three ----------
 const renderer = new THREE.WebGLRenderer({ antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.setClearColor(COL.paper, 1);
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(COL.paper, 60, 230);
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 3000);
+scene.fog = new THREE.Fog(0x000000, 60, 230);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 1500);
 
-const lineMat = new LineMaterial({ color:COL.ink, linewidth:1.1, transparent:true, opacity:0.9, depthTest:false, depthWrite:false, fog:true });
-const newMat = new LineMaterial({ color:COL.accent, linewidth:1.5, transparent:true, opacity:0.95, depthTest:false, depthWrite:false, fog:true });
-const streetMat = new LineMaterial({ color:COL.street, linewidth:1, transparent:true, opacity:0.9, fog:true });
-const solidMat = new THREE.MeshBasicMaterial({ color:COL.paper, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 });
-// the arriving storey: plain materials (it must not ride the lift with the floors it replaces)
-const riseLine = new LineMaterial({ color:COL.accent, linewidth:2.2, fog:false });
-const riseFill = new THREE.MeshBasicMaterial({ color:COL.accent, transparent:true, opacity:0.1, depthWrite:false, side:THREE.DoubleSide });
-const mats = [lineMat, newMat, streetMat, riseLine];
+const lineMat = new LineMaterial({ color:0xa6a6a6, linewidth:1.3, transparent:true, opacity:0.85,
+  depthTest:false, depthWrite:false, fog:true });
+const streetMat = new LineMaterial({ color:0x4c4c4c, linewidth:1, transparent:true, opacity:0.9, fog:true });
+const solidMat = new THREE.MeshBasicMaterial({ color:0x000000, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 });
+const mats = [lineMat, streetMat];
 
-// ---------- split view ----------
-const EPS = 0.002, LIFT_H = 40;
-let SPLIT_TOP = 16, MAXH = 16, maxFloors = 16;
+// ---------- split view: every storey from the chosen floor up is lifted, opening the floor below ----------
+// (done in the shaders, geometry stays put). Storey geometry is kept a hair inside
+// [f*FH, (f+1)*FH] so floor(y / FH) always names its own storey.
+// lift(f) = clamp(f + 1 - split, 0, 1) * LIFT_H : split = 16 -> closed; split = 5 -> floors 5.. go up
+const EPS = 0.002, LIFT_H = 40;   // lift height in metres (about 12 storeys) so you can look into the open floor
+const SPLIT_TOP = 16;   // = MAXH (declared further down): slider at the top keeps the city closed
 const splitU = { value: SPLIT_TOP }, liftU = { value: LIFT_H };
 let splitTarget = SPLIT_TOP;
-const LIFTK = `clamp(floor(%.y / ${FH.toFixed(4)}) + 1.0 - uSplit, 0.0, 1.0)`;
+const LIFTK = `clamp(floor(%.y / ${FH.toFixed(4)}) + 1.0 - uSplit, 0.0, 1.0)`;   // 1 = this storey is lifted
 const LIFT = `${LIFTK} * uLift`;
-const liftOf = f => Math.min(1, Math.max(0, f + 1 - splitU.value)) * liftU.value;
-const liftAlphaU = { value: 1 };
+const liftOf = f => Math.min(1, Math.max(0, f + 1 - splitU.value)) * LIFT_H;
+// lifted storeys are drawn faded (lines) and see-through (no black faces), so the open floor stays the subject
+const liftAlphaU = { value: 1 };   // 1 = lifted floors drawn exactly like the rest (no fading)
 function explodeLines(m, fade) {
   m.uniforms.uSplit = splitU; m.uniforms.uLift = liftU; m.uniforms.uLiftAlpha = liftAlphaU;
   m.vertexShader = 'uniform float uSplit; uniform float uLift; varying float vLifted;\n' + m.vertexShader
@@ -420,51 +210,41 @@ function explodeMesh(m, seeThrough) {
   };
   m.customProgramCacheKey = () => 'explode' + (seeThrough ? '-st' : '');
 }
-const plateMat = new THREE.MeshBasicMaterial({ color:COL.paper, polygonOffset:false });
-explodeLines(lineMat, true); explodeLines(newMat, true); explodeMesh(solidMat, false); explodeMesh(plateMat, false);
+const plateMat = new THREE.MeshBasicMaterial({ color:0x000000, polygonOffset:false });
+explodeLines(lineMat, true); explodeMesh(solidMat, false); explodeMesh(plateMat, false);   // lifted part keeps its faces, only its lines dim
 const exploded = () => splitU.value < SPLIT_TOP - 0.01;
 mats.forEach(m => m.resolution.set(innerWidth, innerHeight));
 
-const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+// ---------- seeded random ----------
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+  let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-// ---------- city plan: a calendar ----------
-// column = day, row = hour of the day (00..23). Each lot stacks that hour's plans:
-// the oldest on the ground floor, every newer plan one storey higher.
+// ---------- city plan ----------
+// building: { i, j, cx, cz, rot, ids[8], h }
+let seed = (Math.random() * 1e9) | 0;
+const MAXH = 16;       // tallest stack
+let maxFloors = MAXH;
 let city = [];
 const lotMap = new Map();       // "i,j" -> building
-let LATEST = '', NEWSET = new Set();
+const PLAZA = [3, 3];
 function makeCity() {
+  const r = rng(seed);
   city = []; lotMap.clear();
-  const live = PLANS.filter(p => G[p.id]);
-  DATES = [...new Set(live.map(p => p.date))].sort();
-  NX = Math.max(1, DATES.length); HALFX = NX * PITCH / 2;
-  const lots = new Map();
-  for (const p of live) {
-    const i = DATES.indexOf(p.date), j = p.hour, k = i + ',' + j;
-    if (!lots.has(k)) lots.set(k, { i, j, date: p.date, hour: j, ids: [] });
-    lots.get(k).ids.push(p.id);
+  if (cityCount++ > 0) ALL = pickSet(r);   // a fresh mix
+  const pool = []; // deck of this city's plans so each shows up before any repeats
+  const draw = () => { if (!pool.length) pool.push(...ALL.slice().sort(() => r() - 0.5)); return pool.pop(); };
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    if (i === PLAZA[0] && j === PLAZA[1]) continue;           // central plaza
+    if (r() < 0.12) continue;                                 // scattered empty lots
+    const d = Math.hypot(i - 3, j - 3);
+    const h = Math.max(2, Math.min(MAXH, Math.round(MAXH + 0.5 - d * 2.6 + (r() - 0.5) * 6)));
+    const ids = []; for (let k = 0; k < MAXH; k++) ids.push(draw());
+    const b = { i, j, cx: lotCenter(i), cz: lotCenter(j), rot: (r() * 4) | 0, ids, h };
+    city.push(b); lotMap.set(i + ',' + j, b);
   }
-  MAXH = 1;
-  for (const L of lots.values()) {
-    const b = { ...L, cx: colX(L.i), cz: rowZ(L.j), rot: hash(L.date + L.hour) % 4, h: L.ids.length };
-    MAXH = Math.max(MAXH, b.h);
-    city.push(b); lotMap.set(L.i + ',' + L.j, b);
-  }
-  LATEST = live.length ? live[live.length - 1].at : '';
-  NEWSET = new Set(live.filter(p => p.at === LATEST).map(p => p.id));
-  const atMax = maxFloors >= +fr.max;
-  SPLIT_TOP = MAXH;
-  if (atMax || maxFloors > MAXH) maxFloors = MAXH;
-  fr.max = MAXH; fr.value = maxFloors; document.getElementById('nf').textContent = maxFloors;
-  document.getElementById('nPlans').textContent =
-    `${live.length} PLANS · ${NX} DAY${NX > 1 ? 'S' : ''} (${DATES.length ? shortDate(DATES[0]) + ' – ' + shortDate(DATES[DATES.length - 1]) : '—'}) · ${city.length} BUILDINGS · UP TO ${MAXH} FLOORS`;
-  buildSplitTicks();
 }
 const floorsOf = b => Math.min(b.h, maxFloors);
-function locate(id) {
-  for (const b of city) { const f = b.ids.indexOf(id); if (f >= 0) return { b, f }; }
-  return null;
-}
 
 // local drawing px -> world (with 90° rotations: shape is never distorted)
 function rotXZ(x, z, k) { return k === 0 ? [x, z] : k === 1 ? [-z, x] : k === 2 ? [-x, -z] : [z, -x]; }
@@ -482,7 +262,25 @@ function ringEdges(b, ring, y0, y1, out, noTop) {
     const ux = a[0]-p[0], uz = a[1]-p[1], vx = c[0]-a[0], vz = c[1]-a[1];
     const cos = (ux*vx + uz*vz) / (Math.hypot(ux,uz) * Math.hypot(vx,vz) + 1e-9);
     if (n <= 8 || cos < 0.93) out.push(a[0],y0,a[1], a[0],y1,a[1]);
+    else if (silSink) silSink.push(a[0],a[1], p[0],p[1], c[0],c[1], y0,y1);   // smooth curve vertex
   }
+}
+// curved walls have no corners, so their outline is view-dependent: a smooth vertex is drawn
+// as a vertical line only where the curve turns away from the camera (its silhouette)
+let silSink = null, silData = new Float32Array(0), silLines = null, silCam = null;
+function updateSil() {
+  const cx = camera.position.x, cz = camera.position.z;
+  if (silCam && Math.hypot(cx - silCam[0], cz - silCam[1]) < 0.02) return;
+  silCam = [cx, cz];
+  const D8 = silData, out = [];
+  for (let k = 0; k < D8.length; k += 8) {
+    const ax = D8[k], az = D8[k+1], px = D8[k+2], pz = D8[k+3], qx = D8[k+4], qz = D8[k+5];
+    const s1 = (ax - px) * (cz - pz) - (az - pz) * (cx - px);
+    const s2 = (qx - ax) * (cz - az) - (qz - az) * (cx - ax);
+    if (s1 * s2 < 0) out.push(ax, D8[k+6], az, ax, D8[k+7], az);
+  }
+  if (silLines) { silLines.geometry.dispose(); world.remove(silLines); silLines = null; }
+  if (out.length) { silLines = new LineSegments2(new LineSegmentsGeometry().setPositions(out), lineMat); world.add(silLines); }
 }
 function solidOf(b, poly, y0, y1, out) {
   const mk = (ring, T) => { const s = new T(), n = ring.length / 2;
@@ -495,22 +293,34 @@ function solidOf(b, poly, y0, y1, out) {
   g.deleteAttribute('uv'); g.deleteAttribute('normal');
   out.push(g);
 }
+// slabs: hidden by default (outline only, so the interiors stay visible); B toggles solid slabs
 let showSlabs = false;
 function forEachBlock(b, fn) {
   const n = floorsOf(b);
   for (let f = 0; f < n; f++) {
-    const id = b.ids[f], P = G[id], base = f * FH + EPS, top = f * FH + SLAB, ceil = (f + 1) * FH - EPS;
+    const P = D[b.ids[f]], base = f * FH + EPS, top = f * FH + SLAB, ceil = (f + 1) * FH - EPS;
+    // without slabs the walls run the full storey so faces of stacked floors meet
     const w0 = showSlabs ? top : base;
+    // B mode: the same floor shape once more as a ceiling plate on top of every storey.
+    // Walls stop 3 cm under it so the inner wall tops don't read as lines on the plate.
+    // top storey: walls also stop 3 cm under its roof plate (see below)
+    // walls stop 15 cm under a plate (enough depth margin to stay hidden from far away too)
     const capped = showSlabs && f < n - 1, wTop = showSlabs ? ceil - 0.15 : ceil;
-    fn(P.slab, base, showSlabs ? top : base, 'slab', false, id);
-    fn(P.walls, w0, wTop, 'wall', showSlabs, id);
-    fn(P.wins, w0, top + SILL, 'win', false, id);
-    fn(P.wins, top + HEAD, wTop, 'win', showSlabs, id);
-    if (capped) fn(P.slab, ceil - SLAB, ceil, 'cap', false, id);
+    fn(P.slab, base, showSlabs ? top : base, 'slab');  // plan footprint
+    // under a plate (B mode) the wall tops are never visible: don't draw their top edges at all,
+    // so nothing can bleed through the plate at any distance
+    fn(P.walls, w0, wTop, 'wall', showSlabs);          // extruded walls, door gaps stay open
+    fn(P.wins, w0, top + SILL, 'win');                 // window sill
+    fn(P.wins, top + HEAD, wTop, 'win', showSlabs);    // window head
+    if (capped) fn(P.slab, ceil - SLAB, ceil, 'cap');
   }
-  const rTop = n * FH - EPS, tid = b.ids[n-1];
-  if (showSlabs) fn(G[tid].slab, rTop - SLAB, rTop, 'roof', false, tid);
-  else fn(G[tid].slab, rTop, rTop, 'slab', false, tid);
+  // roof: one solid plate over the walls of the top storey (both modes), so the top of every
+  // building reads as a single surface. It lies inside the top storey's height, so the
+  // lift slider always moves it together with that storey (never on its own).
+  // Default mode: nothing on top, just the top storey's outline (open like every other storey).
+  const rTop = n * FH - EPS;
+  if (showSlabs) fn(D[b.ids[n-1]].slab, rTop - SLAB, rTop, 'roof');
+  else fn(D[b.ids[n-1]].slab, rTop, rTop, 'slab');
 }
 function outlineRing(b, ring, y, out) {
   const n = ring.length / 2;
@@ -522,98 +332,75 @@ function outlineRing(b, ring, y, out) {
 
 function streetLines() {
   const L = [], y = 0.02, cy = 0.15;
-  const box = (x0, z0, x1, z1, h) => {
+  const box = (x0, z0, x1, z1, h) => { // curb rectangle with height
     for (const yy of [y, h]) L.push(x0,yy,z0, x1,yy,z0, x1,yy,z0, x1,yy,z1, x1,yy,z1, x0,yy,z1, x0,yy,z1, x0,yy,z0);
     for (const [xx, zz] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]) L.push(xx,y,zz, xx,h,zz);
   };
-  for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) {
-    const cx = colX(i), cz = rowZ(j), e = LOT / 2 + WALK;
-    box(cx - e, cz - e, cx + e, cz + e, cy);
-  }
-  const rw = STREET / 2 - WALK + 3.5;
-  for (let s = 0; s <= NX; s++) {          // streets between the days
-    const m = (s - NX / 2) * PITCH;
-    for (let t = -HALFZ; t < HALFZ; t += 6) { const u = (t + HALFZ) % PITCH; if (u < rw || u + 3 > PITCH - rw) continue; L.push(m, y, t, m, y, t + 3); }
-  }
-  for (let s = 0; s <= NZ; s++) {          // streets between the hours
-    const m = (s - NZ / 2) * PITCH;
-    for (let t = -HALFX; t < HALFX; t += 6) { const u = (t + HALFX) % PITCH; if (u < rw || u + 3 > PITCH - rw) continue; L.push(t, y, m, t + 3, y, m); }
-  }
-  const w = STREET / 2 - WALK;
-  for (let sx = 0; sx <= NX; sx++) for (let sz = 0; sz <= NZ; sz++) {      // crosswalks
-    const m = (sx - NX / 2) * PITCH, c = (sz - NZ / 2) * PITCH;
-    for (let q = -w + 0.4; q < w; q += 0.9) {
-      if (sz > 0) L.push(m + q, y, c - w - 3, m + q, y, c - w - 0.6);
-      if (sz < NZ) L.push(m + q, y, c + w + 0.6, m + q, y, c + w + 3);
-      if (sx > 0) L.push(m - w - 3, y, c + q, m - w - 0.6, y, c + q);
-      if (sx < NX) L.push(m + w + 0.6, y, c + q, m + w + 3, y, c + q);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const cx = lotCenter(i), cz = lotCenter(j), e = LOT / 2 + WALK;
+    box(cx - e, cz - e, cx + e, cz + e, cy);                 // sidewalk curb
+    if (i === PLAZA[0] && j === PLAZA[1]) {                  // plaza paving grid
+      for (let v = -e + 2.5; v < e; v += 2.5) L.push(cx - e, y, cz + v, cx + e, y, cz + v, cx + v, y, cz - e, cx + v, y, cz + e);
     }
   }
-  const R = Math.max(HALFX, HALFZ) + 300;
-  for (let v = -R; v <= R; v += 24) {
-    if (Math.abs(v) > HALFZ) L.push(-R, 0, v, R, 0, v); else L.push(-R, 0, v, -HALFX, 0, v, HALFX, 0, v, R, 0, v);
-    if (Math.abs(v) > HALFX) L.push(v, 0, -R, v, 0, R); else L.push(v, 0, -R, v, 0, -HALFZ, v, 0, HALFZ, v, 0, R);
+  // centre-line dashes and crosswalks
+  for (let s = 0; s <= N; s++) {
+    const m = (s - N / 2) * PITCH;  // street centre
+    for (let t = -HALF; t < HALF; t += 6) {
+      const rw = STREET / 2 - WALK + 3.5, u = (t + HALF) % PITCH;
+      const inX = u < rw || u + 3 > PITCH - rw;
+      if (inX) continue;
+      L.push(m, y, t, m, y, t + 3, t, y, m, t + 3, y, m);
+    }
+    for (let k = 0; k <= N; k++) {
+      const c = (k - N / 2) * PITCH, w = STREET / 2 - WALK, z0 = c - w - 0.6, z1 = c + w + 0.6;
+      for (let q = -w + 0.4; q < w; q += 0.9) {
+        if (k > 0) L.push(m + q, y, z0 - 2.4, m + q, y, z0);
+        if (k < N) L.push(m + q, y, z1, m + q, y, z1 + 2.4);
+        if (k > 0) L.push(z0 - 2.4, y, m + q, z0, y, m + q);
+        if (k < N) L.push(z1, y, m + q, z1 + 2.4, y, m + q);
+      }
+    }
   }
+  // outer ground survey grid
+  const R = 420;
+  for (let v = -R; v <= R; v += 24) { L.push(-R,0,v, -HALF,0,v, HALF,0,v, R,0,v, v,0,-R, v,0,-HALF, v,0,HALF, v,0,R); }
   return L;
-}
-// day / hour names painted on the ground along the edges of the grid
-const labelGroup = new THREE.Group(); scene.add(labelGroup);
-function groundLabel(text, w, h, x, z, align, accent) {
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = Math.round(512 * h / w);
-  const g = cv.getContext('2d');
-  g.fillStyle = accent ? '#b8402e' : '#111312';
-  g.font = `900 ${Math.round(cv.height * 0.72)}px "Inter Tight","Helvetica Neue",Arial,sans-serif`;
-  g.textBaseline = 'middle'; g.textAlign = align;
-  g.fillText(text, align === 'left' ? 4 : align === 'right' ? cv.width - 4 : cv.width / 2, cv.height * 0.54);
-  const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, fog:true }));
-  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.03, z); m.renderOrder = 1;
-  labelGroup.add(m);
-}
-function buildLabels() {
-  labelGroup.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); labelGroup.clear();
-  const today = DATES[DATES.length - 1];
-  DATES.forEach((d, i) => { groundLabel(shortDate(d), 20, 5, colX(i), HALFZ + 6, 'center', d === today); groundLabel(shortDate(d), 20, 5, colX(i), -HALFZ - 6, 'center', d === today); });
-  for (let j = 0; j < NZ; j++) {
-    const t = String(j).padStart(2, '0') + ':00';
-    groundLabel(t, 16, 4.4, -HALFX - 9, rowZ(j), 'right');
-    groundLabel(t, 16, 4.4, HALFX + 9, rowZ(j), 'left');
-  }
 }
 
 // ---------- build ----------
 const world = new THREE.Group(); scene.add(world);
-let xray = false, solidMesh = null, segCount = 0, buildingLines = null;
+let xray = false, solidMesh = null, segCount = 0, buildingLines = null;   // city reads best with hidden lines; V = x-ray
 function rebuild() {
   world.traverse(o => o.geometry?.dispose()); world.clear(); solidMesh = null;
-  const lines = [], fresh = [];
-  for (const b of city) forEachBlock(b, (polys, y0, y1, kind, noTop, id) => {
-    const out = NEWSET.has(id) ? fresh : lines;
+  const lines = []; silSink = []; silLines = null; silCam = null;
+  for (const b of city) forEachBlock(b, (polys, y0, y1, kind, noTop) => {
     for (const poly of polys) for (const ring of poly) {
-      if (kind === 'cap') { ringEdges(b, ring, y0, y1, out); continue; }
-      if (kind === 'slab' && !showSlabs) outlineRing(b, ring, y0, out);
-      else ringEdges(b, ring, y0, y1, out, noTop);
+      if (kind === 'cap') { ringEdges(b, ring, y0, y1, lines); continue; }   // ceiling plate: a slab like the floor one
+      if (kind === 'skin') { outlineRing(b, ring, y1, lines); continue; }    // top skin: outline only
+      if (kind === 'slab' && !showSlabs) outlineRing(b, ring, y0, lines);
+      else ringEdges(b, ring, y0, y1, lines, noTop);
     }
   });
-  segCount = (lines.length + fresh.length) / 6;
-  buildingLines = new LineSegments2(new LineSegmentsGeometry().setPositions(lines.length ? lines : [0,0,0,0,0,0]), lineMat);
+  silData = new Float32Array(silSink); silSink = null;
+  segCount = lines.length / 6;
+  buildingLines = new LineSegments2(new LineSegmentsGeometry().setPositions(lines), lineMat);
   world.add(buildingLines);
-  if (fresh.length) world.add(new LineSegments2(new LineSegmentsGeometry().setPositions(fresh), newMat));
   world.add(new LineSegments2(new LineSegmentsGeometry().setPositions(streetLines()), streetMat));
   if (!xray) buildSolids();
   drawMapBase(); writeCode(); lastHud = '';
   if (typeof clearCover === 'function') clearCover();
   if (typeof clearHighlightCache === 'function') clearHighlightCache();
-  openShownKey = null;
 }
 function buildSolids() {
   const solids = [], plates = [];
   for (const b of city) forEachBlock(b, (polys, y0, y1, kind) => {
     if (kind === 'slab' && !showSlabs) return;
+    // roof / ceiling plates get their own material: barely any slope-based depth push,
+    // so seen flat from far away they still cover the wall lines under them
     const out = (kind === 'cap' || kind === 'roof') ? plates : solids;
     for (const poly of polys) solidOf(b, poly, y0, y1, out);
   });
-  if (!solids.length) return;
   solidMesh = new THREE.Mesh(mergeGeometries(solids, false), solidMat);
   solids.forEach(g => g.dispose());
   if (plates.length) {
@@ -630,14 +417,14 @@ function setXray(v) {
   } else applyView();
 }
 function applyView() {
-  for (const m of [lineMat, newMat]) { m.depthTest = !xray; m.opacity = xray ? 0.5 : 0.92; m.needsUpdate = true; }
+  lineMat.depthTest = !xray; lineMat.opacity = xray ? 0.55 : 1; lineMat.needsUpdate = true;
   if (solidMesh) solidMesh.visible = !xray;
-  document.getElementById('bView').textContent = xray ? 'Hidden line [V]' : 'X-ray [V]';
+  document.getElementById('bView').textContent = xray ? 'X-ray [V]' : 'Hidden line [V]';
 }
 
 // ---------- collision / standing ----------
 function buildingAt(x, z) {
-  const i = Math.round(x / PITCH + (NX - 1) / 2), j = Math.round(z / PITCH + (NZ - 1) / 2);
+  const i = Math.round(x / PITCH + (N - 1) / 2), j = Math.round(z / PITCH + (N - 1) / 2);
   const b = lotMap.get(i + ',' + j);
   if (!b || Math.abs(x - b.cx) > LOT / 2 + 1 || Math.abs(z - b.cz) > LOT / 2 + 1) return null;
   return b;
@@ -651,7 +438,7 @@ const floorOf = feet => Math.max(0, Math.floor((feet - SLAB + 0.05) / FH));
 function blockedAt(x, z, feet) {
   const b = buildingAt(x, z); if (!b) return false;
   const f = floorOf(feet); if (f >= floorsOf(b)) return false;
-  const P = G[b.ids[f]], [cx, cy] = worldToPx(b, x, z), r = RAD * S;
+  const P = D[b.ids[f]], [cx, cy] = worldToPx(b, x, z), r = RAD * S;
   if (occ(P, cx, cy)) return true;
   for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (occ(P, cx + Math.cos(a) * r, cy + Math.sin(a) * r)) return true; }
   return false;
@@ -668,16 +455,17 @@ function pip(polys, px, py) {
   return inside;
 }
 function supportAt(x, z, feet) {
+  // sidewalks are 0.15 high, streets 0
   let best = 0;
-  const lx = ((x + HALFX) % PITCH + PITCH) % PITCH, lz = ((z + HALFZ) % PITCH + PITCH) % PITCH;
+  const lx = ((x + HALF) % PITCH + PITCH) % PITCH, lz = ((z + HALF) % PITCH + PITCH) % PITCH;
   const inLot = v => v > STREET / 2 - WALK && v < PITCH - STREET / 2 + WALK;
-  if (Math.abs(x) < HALFX && Math.abs(z) < HALFZ && inLot(lx) && inLot(lz)) best = 0.15;
+  if (Math.abs(x) < HALF && Math.abs(z) < HALF && inLot(lx) && inLot(lz)) best = 0.15;
   const b = buildingAt(x, z); if (!b) return best;
   const n = floorsOf(b), [cx, cy] = worldToPx(b, x, z);
   for (let f = 0; f <= n; f++) {
     const top = f * FH + SLAB;
     if (top > feet + 0.4) break;
-    if (pip(G[b.ids[Math.min(f, n - 1)]].slab, cx, cy)) best = top;
+    if (pip(D[b.ids[Math.min(f, n - 1)]].slab, cx, cy)) best = top;
   }
   return best;
 }
@@ -687,54 +475,42 @@ const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true;
 let mode = 'orbit';
 const player = { pos:new THREE.Vector3(), vy:0, yaw:0, pitch:0, fly:false };
-const latestBuilding = () => { const id = PLANS.filter(p => G[p.id]).slice(-1)[0]?.id; return id ? locate(id) : null; };
-function toPlaza() {   // the street in front of the newest building
-  const L = latestBuilding(), b = L ? L.b : null;
-  player.pos.set(b ? b.cx : 0, 0.15, (b ? b.cz : 0) + LOT / 2 + WALK + 1.5);
-  player.yaw = 0; player.pitch = 0.18; player.vy = 0;
+function toPlaza() {
+  player.pos.set(lotCenter(PLAZA[0]), 0.15, lotCenter(PLAZA[1]) + LOT / 2);
+  player.yaw = 0; player.pitch = 0.12; player.vy = 0;
 }
-function overviewPose() {   // frame the built part of the calendar from the south-east
-  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-  for (const b of city) { x0 = Math.min(x0, b.cx); x1 = Math.max(x1, b.cx); z0 = Math.min(z0, b.cz); z1 = Math.max(z1, b.cz); }
-  if (!city.length) { x0 = z0 = -PITCH; x1 = z1 = PITCH; }
-  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ext = Math.max(x1 - x0, z1 - z0) + LOT * 2;
-  const dist = ext * 0.62 + MAXH * FH;
-  orbit.target.set(cx, MAXH * FH * 0.3, cz);
-  camera.position.set(cx + dist * 0.55, dist * 0.5, cz + dist * 0.5);
-}
-function setFog(near) { scene.fog.near = near; scene.fog.far = near + Math.max(420, Math.max(HALFX, HALFZ) * 2.2); }
 function enterOrbit() {
   mode = 'orbit'; document.exitPointerLock?.();
-  overviewPose(); orbit.enabled = true; orbit.update();
-  splitBox.style.display = ''; setFog(260);
+  camera.position.set(120, 110, 200); orbit.target.set(0, 18, 0); orbit.enabled = true; orbit.update();
+  splitBox.style.display = '';
+  scene.fog.near = 220; scene.fog.far = 650;
   document.getElementById('cross').style.display = 'none';
 }
+// split slider (like a volume fader): top = closed; pull it down and every floor above the
+// chosen one lifts up, opening that floor to view. Overview only: walking uses the closed city.
 const splitBox = document.getElementById('split'), splitHandleBox = document.getElementById('splitBoxHandle');
-const SPLIT_H = 210, SPLIT_PAD = 18, SPLIT_GAP = 0;
-const splitY = v => SPLIT_PAD + (SPLIT_TOP - v) / Math.max(1, SPLIT_TOP - 1) * (SPLIT_H - 2 * SPLIT_PAD);
-let splitTicks = [];
-function buildSplitTicks() {
-  splitTicks.forEach(t => t && t.remove()); splitTicks = [];
-  for (let v = 1; v <= SPLIT_TOP; v++) {
-    const t = document.createElement('div'); t.className = 'tk' + (v === 1 || v % 4 === 0 ? ' mj' : '');
-    splitBox.insertBefore(t, splitHandleBox); splitTicks[v] = t;
-  }
-  setSplit(SPLIT_TOP); splitU.value = SPLIT_TOP;
+// floor v -> y on the line (top = 16F = closed)
+const SPLIT_H = 210, SPLIT_PAD = 18, SPLIT_GAP = 0;    // the line stays in one piece
+const splitY = v => SPLIT_PAD + (SPLIT_TOP - v) / (SPLIT_TOP - 1) * (SPLIT_H - 2 * SPLIT_PAD);
+const splitTicks = [];
+for (let v = 1; v <= SPLIT_TOP; v++) {                 // one tick per floor, longer every 4th
+  const t = document.createElement('div'); t.className = 'tk' + (v === 1 || v % 4 === 0 ? ' mj' : '');
+  splitBox.insertBefore(t, splitHandleBox); splitTicks[v] = t;
 }
 const lnLo = document.getElementById('splitLnLo'), lnHi = document.getElementById('splitLnHi');
 function setSplit(v) {
   splitTarget = Math.max(1, Math.min(SPLIT_TOP, Math.round(v)));
   const L = splitTarget, open = L < SPLIT_TOP, lift = open ? SPLIT_GAP : 0;
   for (let k = 1; k <= SPLIT_TOP; k++) {
-    if (!splitTicks[k]) continue;
     const up = open && k > L;
     splitTicks[k].style.top = (splitY(k) - (up ? lift : 0)) + 'px';
     splitTicks[k].classList.toggle('up', up);
   }
+  // the line breaks above the open floor: lower part stays, upper part rides up with its floors
   const yL = splitY(L);
   lnLo.style.top = (open ? yL : splitY(SPLIT_TOP)) + 'px'; lnLo.style.height = (splitY(1) - (open ? yL : splitY(SPLIT_TOP))) + 'px';
   lnHi.style.display = open ? '' : 'none';
-  if (open) { lnHi.style.top = splitY(SPLIT_TOP) + 'px'; lnHi.style.height = (yL - splitY(SPLIT_TOP)) + 'px'; }
+  if (open) { lnHi.style.top = splitY(SPLIT_TOP) + 'px'; lnHi.style.height = (yL - splitY(SPLIT_TOP)) + 'px'; lnHi.style.background = '#d0d0d0'; }
   splitHandleBox.style.top = yL + 'px';
   splitBox.classList.toggle('open', open);
 }
@@ -743,79 +519,88 @@ const splitFromY = y => { const r = splitBox.getBoundingClientRect();
 splitBox.addEventListener('pointerdown', e => { splitBox.setPointerCapture(e.pointerId); setSplit(splitFromY(e.clientY)); });
 splitBox.addEventListener('pointermove', e => { if (e.buttons & 1) setSplit(splitFromY(e.clientY)); });
 splitBox.addEventListener('wheel', e => { e.preventDefault(); setSplit(splitTarget + (e.deltaY > 0 ? -1 : 1)); }, { passive:false });
+setSplit(SPLIT_TOP);
 function closeSplitNow() { setSplit(SPLIT_TOP); splitU.value = SPLIT_TOP; }
-const openLine = new LineMaterial({ color:COL.accent, linewidth:2.4, fog:false });
+// the open floor's plan lines, drawn bright at its floor and its cut (ceiling) level
+const openLine = new LineMaterial({ color:0xffffff, linewidth:2.4, fog:false });
 openLine.resolution.set(innerWidth, innerHeight); mats.push(openLine);
 let openObj = null, openKey = '';
 function updateOpenFloor() {
-  const key = splitU.value < SPLIT_TOP && mode !== 'anim' ? `${splitU.value},${maxFloors},${city.length},${segCount}` : '';
+  const key = splitU.value < SPLIT_TOP ? `${splitU.value},${maxFloors},${seed}` : '';
   if (key === openKey) return;
   openKey = key;
   if (openObj) { scene.remove(openObj); openObj.geometry.dispose(); openObj = null; }
   if (!key) return;
+  // the open floor's plan, drawn at the TOP of that floor (its cut line, where the walls end)
   const f = splitU.value - 1, lines = [];
   for (const b of city) {
     if (f >= floorsOf(b)) continue;
-    const P = G[b.ids[f]], yC = (f + 1) * FH - 0.02;
+    const P = D[b.ids[f]], yC = (f + 1) * FH - 0.02;
     for (const grp of [P.walls, P.wins, P.slab]) for (const poly of grp) for (const ring of poly) outlineRing(b, ring, yC, lines);
   }
-  if (!lines.length) return;
   openObj = new LineSegments2(new LineSegmentsGeometry().setPositions(lines), openLine);
   openObj.renderOrder = 7; scene.add(openObj);
 }
+// the floors jump straight to their place: no easing
+// keep the slider just under the top-right panel (whatever its height), never on top of it
 const panelEl = document.getElementById('panel');
 function placeSplit() {
   const top = Math.round(panelEl.getBoundingClientRect().bottom + 18);
   if (splitBox.style.top !== top + 'px') splitBox.style.top = top + 'px';
 }
 function updateSplit() {
-  if (splitU.value !== splitTarget && mode !== 'anim') { splitU.value = splitTarget; hoverDirty = true; }
+  if (splitU.value !== splitTarget) { splitU.value = splitTarget; hoverDirty = true; }
   if (splitBox.style.display !== 'none') placeSplit();
-  const vis = coverKey || mode === 'anim' ? 'hidden' : '';
+  // inside a space (floor / ceiling plates on): no slider
+  const vis = coverKey ? 'hidden' : '';
   if (splitBox.style.visibility !== vis) splitBox.style.visibility = vis;
   updateOpenFloor();
 }
 function enterWalk() {
   closeSplitNow(); splitBox.style.display = 'none';
   if (mode !== 'walk') { mode = 'walk'; orbit.enabled = false; }
-  setFog(60);
+  scene.fog.near = 60; scene.fog.far = 260;
   document.getElementById('start').style.display = 'none';
   document.getElementById('cross').style.display = 'block';
 }
+// overview from exactly where the walker stands (no jump): the pivot goes a few metres ahead of the eye
 function orbitFromHere() {
   const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(player.pitch, player.yaw, 0, 'YXZ'));
   orbit.target.copy(camera.position).addScaledVector(dir, 8);
   mode = 'orbit'; orbit.enabled = true; orbit.update();
-  setFog(260); splitBox.style.display = '';
+  scene.fog.near = 220; scene.fog.far = 650; splitBox.style.display = '';
   document.getElementById('cross').style.display = 'none';
   focusAnim = null; lastHud = '';
 }
+// wheel while walking: hand over to the overview camera on the spot, so scrolling
+// carries on zooming in / out of the building as before (capture: runs before OrbitControls)
 renderer.domElement.addEventListener('wheel', () => { if (mode === 'walk') orbitFromHere(); }, { capture:true, passive:true });
-document.getElementById('bWalk').onclick = () => { if (mode === 'anim') return; if (mode !== 'walk') toPlaza(); enterWalk(); };
-document.getElementById('bOrbit').onclick = () => { if (mode !== 'anim') enterOrbit(); };
+document.getElementById('bWalk').onclick = () => { if (mode !== 'walk') toPlaza(); enterWalk(); };
+document.getElementById('bOrbit').onclick = enterOrbit;
 document.getElementById('bView').onclick = () => setXray(!xray);
-document.getElementById('bNew').onclick = () => goLatest();
+document.getElementById('bNew').onclick = () => { seed = (Math.random() * 1e9) | 0; makeCity(); rebuild(); };
 const fr = document.getElementById('floors');
 fr.oninput = () => { maxFloors = +fr.value; document.getElementById('nf').textContent = maxFloors; rebuild(); };
 
+// mouse: LEFT drag = look around (turn the head in place) · MIDDLE (wheel) drag = orbit · RIGHT drag = pan · wheel = zoom
 orbit.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
 let dragOnCanvas = false, lastX = 0, lastY = 0;
 renderer.domElement.addEventListener('pointerdown', e => {
   dragOnCanvas = true; lastX = e.clientX; lastY = e.clientY;
-  if (e.button === 1) e.preventDefault();
+  if (e.button === 1) e.preventDefault();              // no browser autoscroll on wheel-click
 });
 renderer.domElement.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
 addEventListener('pointerup', () => { dragOnCanvas = false; });
 addEventListener('pointermove', e => {
-  if (!dragOnCanvas || mode === 'anim') return;
+  if (!dragOnCanvas) return;
   const dx = e.clientX - lastX, dy = e.clientY - lastY;
   lastX = e.clientX; lastY = e.clientY;
   if (mode === 'walk') {
-    if (!(e.buttons & 5)) return;
+    if (!(e.buttons & 5)) return;                       // left or middle: look
     player.yaw -= dx * 0.0022;
     player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch - dy * 0.0022));
     focusAnim = null;
-  } else if (e.buttons & 1) {
+  } else if (e.buttons & 1) {                           // overview, left: look around from where the camera is
     const dir = orbit.target.clone().sub(camera.position);
     const sph = new THREE.Spherical().setFromVector3(dir);
     sph.theta -= dx * 0.0025;
@@ -828,21 +613,20 @@ const keys = {};
 let speedMul = 1;
 addEventListener('keydown', e => {
   keys[e.code] = true;
-  if (mode === 'anim') return;
   if (e.code === 'KeyV') setXray(!xray);
   if (e.code === 'KeyC') { const c = document.getElementById('code'); c.style.display = c.style.display === 'none' ? '' : 'none'; }
   if (e.code === 'KeyO') enterOrbit();
   if (e.code === 'KeyB') { showSlabs = !showSlabs; rebuild(); }
-  if (e.code === 'KeyL' || e.code === 'KeyN') goLatest();
+  if (e.code === 'KeyN') document.getElementById('bNew').onclick();
   if (e.code === 'KeyR') { toPlaza(); enterWalk(); }
   if (e.code === 'KeyF' && mode === 'walk') { player.fly = !player.fly; player.vy = 0; }
-  if (mode === 'walk' && ['PageUp','PageDown'].includes(e.code)) {
+  if (mode === 'walk' && ['PageUp','PageDown'].includes(e.code)) {   // jump a whole storey
     const b = buildingAt(player.pos.x, player.pos.z); if (!b) return;
     const up = e.code === 'PageUp';
     const f = Math.max(0, Math.min(floorsOf(b), floorOf(player.pos.y) + (up ? 1 : -1)));
     player.pos.y = f * FH + SLAB; player.vy = 0;
   }
-  if (e.code === 'Enter' && openId) openSheet();
+  // [ / ] : slower / faster
   if (e.code === 'BracketLeft') { speedMul = Math.max(0.2, speedMul / 1.4); lastHud = ''; }
   if (e.code === 'BracketRight') { speedMul = Math.min(5, speedMul * 1.4); lastHud = ''; }
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
@@ -851,26 +635,22 @@ addEventListener('keyup', e => keys[e.code] = false);
 
 // ---------- minimap ----------
 const map = document.getElementById('map'), mctx = map.getContext('2d');
-const mapBase = document.createElement('canvas');
-let MS = 1;
-const toMap = (x, z) => [(x + HALFX) * MS, (z + HALFZ) * MS];
+const mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = 360;
+const MS = 360 / (N * PITCH);
+const toMap = (x, z) => [(x + HALF) * MS, (z + HALF) * MS];
 function drawMapBase() {
-  const span = Math.max(NX, NZ) * PITCH; MS = 360 / span;
-  const W = Math.max(48, Math.round(NX * PITCH * MS)), H = Math.max(48, Math.round(NZ * PITCH * MS));
-  if (map.width !== W || map.height !== H || mapBase.width !== W) { map.width = mapBase.width = W; map.height = mapBase.height = H; }
-  map.style.width = W / 2 + 'px'; map.style.height = H / 2 + 'px';
-  document.getElementById('plan').style.bottom = (40 + H / 2 + 12) + 'px';
   const g = mapBase.getContext('2d');
-  g.clearRect(0, 0, W, H);
-  g.strokeStyle = 'rgba(17,19,18,.18)'; g.lineWidth = 1;
-  for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) {
-    const [x, y] = toMap(colX(i) - LOT / 2 - WALK, rowZ(j) - LOT / 2 - WALK);
+  g.fillStyle = '#000'; g.fillRect(0, 0, 360, 360);
+  g.strokeStyle = '#2c2c2c'; g.lineWidth = 1;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const [x, y] = toMap(lotCenter(i) - LOT / 2 - WALK, lotCenter(j) - LOT / 2 - WALK);
     g.strokeRect(x, y, (LOT + 2 * WALK) * MS, (LOT + 2 * WALK) * MS);
   }
+  // building footprints (ground floor slab outline)
   for (const b of city) {
-    const k = Math.min(1, floorsOf(b) / Math.max(1, MAXH)), v = Math.round(150 - k * 130);
-    g.fillStyle = b.ids.some(id => NEWSET.has(id)) ? '#b8402e' : `rgb(${v},${v + 6},${v + 4})`;
-    for (const poly of G[b.ids[0]].slab) {
+    const v = 70 + floorsOf(b) * 20;
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    for (const poly of D[b.ids[0]].slab) {
       g.beginPath();
       for (const ring of poly) ring.forEach((_, k) => { if (k % 2) return;
         const [wx, wz] = pxToWorld(b, ring[k], ring[k + 1]); const [x, y] = toMap(wx, wz);
@@ -880,22 +660,22 @@ function drawMapBase() {
   }
 }
 function drawMap() {
-  mctx.clearRect(0, 0, map.width, map.height);
   mctx.drawImage(mapBase, 0, 0);
   const p = mode === 'walk' ? player.pos : camera.position;
   const yaw = mode === 'walk' ? player.yaw : Math.atan2(camera.position.x - orbit.target.x, camera.position.z - orbit.target.z);
   const [x, y] = toMap(p.x, p.z);
   mctx.save(); mctx.translate(x, y); mctx.rotate(-yaw);
-  mctx.fillStyle = '#b8402e'; mctx.beginPath(); mctx.moveTo(0, -9); mctx.lineTo(5, 6); mctx.lineTo(-5, 6); mctx.fill();
+  mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.moveTo(0, -9); mctx.lineTo(5, 6); mctx.lineTo(-5, 6); mctx.fill();
   mctx.restore();
 }
 map.addEventListener('click', e => {
-  if (mode === 'anim') return;
   const r = map.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width * map.width / MS - HALFX, z = (e.clientY - r.top) / r.height * map.height / MS - HALFZ;
+  const x = (e.clientX - r.left) / r.width * 360 / MS - HALF, z = (e.clientY - r.top) / r.height * 360 / MS - HALF;
   player.pos.set(x, 0, z); player.vy = 0;
   player.pos.y = supportAt(x, z, 0.2);
-  if (blockedAt(x, z, player.pos.y)) { const b = buildingAt(x, z); if (b) player.pos.set(b.cx, 0, b.cz + LOT / 2 + WALK + 1); }
+  if (blockedAt(x, z, player.pos.y)) { // landed in a wall: drop on the street to the south of the lot
+    const b = buildingAt(x, z); if (b) player.pos.set(b.cx, 0, b.cz + LOT / 2 + WALK + 1);
+  }
   enterWalk();
 });
 
@@ -909,12 +689,14 @@ function step(dt) {
   if (keys.KeyS) { mx -= fx; mz -= fz; }
   if (keys.KeyD) { mx += rx; mz += rz; }
   if (keys.KeyA) { mx -= rx; mz -= rz; }
+  // arrow keys: look around (turn / tilt the head)
   const turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0);
   const tilt = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
   p.yaw += turn * 1.6 * dt;
   p.pitch = Math.max(-1.5, Math.min(1.5, p.pitch + tilt * 1.2 * dt));
   if (turn || tilt) focusAnim = null;
   const l = Math.hypot(mx, mz); if (l) { mx = mx / l * sp; mz = mz / l * sp; }
+  // E / Q: straight up / down (switches to fly so gravity doesn't pull you back)
   const vUp = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
   if (vUp && !p.fly) { p.fly = true; p.vy = 0; }
   if (p.fly) {
@@ -932,10 +714,12 @@ function step(dt) {
   camera.position.set(p.pos.x, p.pos.y + EYE, p.pos.z);
   camera.rotation.set(p.pitch, p.yaw, 0, 'YXZ');
 }
+// overview: WASD pans the camera + pivot over the ground, E/Q raise / lower them
 const _v = new THREE.Vector3();
 function orbitMove(dt) {
   const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), r = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
   const u = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
+  // arrow keys: look around = orbit the camera about the pivot
   const turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0);
   const tilt = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
   if (turn || tilt) {
@@ -948,7 +732,8 @@ function orbitMove(dt) {
   }
   if (!f && !r && !u) return;
   const dist = camera.position.distanceTo(orbit.target);
-  const base = coverKey ? 1.4 : Math.min(18, Math.max(1.4, dist * 0.04));
+  // inside a building: walking pace; outside: grows gently with distance, capped
+  const base = coverKey ? 1.4 : Math.min(12, Math.max(1.4, dist * 0.04));
   const sp = base * (keys.ShiftLeft || keys.ShiftRight ? 2.5 : 1) * speedMul * dt;
   camera.getWorldDirection(_v); _v.y = 0;
   if (_v.lengthSq() < 1e-6) _v.set(0, 0, -1);
@@ -960,29 +745,32 @@ function orbitMove(dt) {
   focusAnim = null;
 }
 
-// ---------- room enclosure: floor + ceiling for the storey the camera is in ----------
+// ---------- room enclosure: floor + ceiling only for the room the camera is in ----------
 const coverGroup = new THREE.Group(); scene.add(coverGroup);
-const coverLine = new LineMaterial({ color:COL.ink, linewidth:1.4, fog:true });
+const coverLine = new LineMaterial({ color:0xd0d0d0, linewidth:1.4, fog:true });
 coverLine.resolution.set(innerWidth, innerHeight); mats.push(coverLine);
-const coverFill = new THREE.MeshBasicMaterial({ color:COL.paper, side:THREE.DoubleSide,
+const coverFill = new THREE.MeshBasicMaterial({ color:0x000000, side:THREE.DoubleSide,
   polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 });
 let coverKey = '';
 function roomAt(b, f, x, z) {
-  const rooms = G[b.ids[f]].rooms || [], [px, py] = worldToPx(b, x, z);
+  const rooms = D[b.ids[f]].rooms || [], [px, py] = worldToPx(b, x, z);
   for (let i = 0; i < rooms.length; i++) if (pip([rooms[i]], px, py)) return i;
   return -1;
 }
 function clearCover() {
   coverGroup.traverse(o => o.geometry?.dispose()); coverGroup.clear(); coverKey = '';
 }
+// whole storey: once the camera is inside a building's footprint on a storey,
+// that storey's full plan gets a floor and a ceiling (every room, through every door)
 function updateRoomCover() {
   const c = camera.position, b = buildingAt(c.x, c.z);
   let key = '', f = -1;
-  if (b && !exploded() && mode !== 'anim') {
+  if (b && !exploded()) {     // no floor / ceiling plates while floors are lifted apart
     f = Math.floor(c.y / FH);
     if (f >= 0 && f < floorsOf(b)) {
       const [px, py] = worldToPx(b, c.x, c.z);
-      if (pip(G[b.ids[f]].slab, px, py)) key = `${b.i},${b.j},${f}`;
+      if (pip(D[b.ids[f]].slab, px, py)) key = `${b.i},${b.j},${f}`;
+      // in a door gap on the outline: keep the storey we came from
       else if (coverKey === `${b.i},${b.j},${f}`) key = coverKey;
     }
   }
@@ -990,20 +778,23 @@ function updateRoomCover() {
   clearCover();
   if (!key) return;
   coverKey = key;
-  const P = G[b.ids[f]], base = f * FH, ceil = base + FH;
+  const P = D[b.ids[f]], base = f * FH, ceil = base + FH;
+  // ceiling junction lines sit just under whatever ceiling is there:
+  // B mode's 25 cm ceiling plate, or the thin cover plate otherwise
   const yF = base + SLAB + 0.01, yC = ceil - (showSlabs ? SLAB : 0.15) - 0.02;
   const lines = [], solids = [];
+  // junction lines where floor / ceiling meet every wall face, window and the slab edge
   for (const group of [P.walls, P.wins, P.slab]) for (const poly of group) for (const ring of poly) {
     outlineRing(b, ring, yF, lines); outlineRing(b, ring, yC, lines);
   }
   for (const poly of P.slab) { solidOf(b, poly, base, base + SLAB, solids); solidOf(b, poly, ceil - 0.15, ceil, solids); }
-  if (solids.length) coverGroup.add(new THREE.Mesh(mergeGeometries(solids, false), coverFill));
+  coverGroup.add(new THREE.Mesh(mergeGeometries(solids, false), coverFill));
   solids.forEach(g => g.dispose());
   const cl = new LineSegments2(new LineSegmentsGeometry().setPositions(lines), coverLine);
   cl.renderOrder = 5;
   coverGroup.add(cl);
 }
-// ---------- plan inset ----------
+// ---------- plan inset: the storey you are standing in, with the current room and your heading ----------
 const planCv = document.getElementById('plan'), pctx = planCv.getContext('2d');
 const planBase = document.createElement('canvas'); planBase.width = planBase.height = 440;
 let planKey = '', planView = null;
@@ -1015,7 +806,7 @@ function planPath(g, poly, T) {
   g.closePath();
 }
 function drawPlanBase(b, f) {
-  const P = G[b.ids[f]], g = planBase.getContext('2d');
+  const P = D[b.ids[f]], g = planBase.getContext('2d');
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (const grp of [P.slab, P.walls]) for (const poly of grp) for (const r of poly) for (let k = 0; k < r.length; k += 2) {
     const [x, z] = pxToWorld(b, r[k], r[k + 1]);
@@ -1025,11 +816,11 @@ function drawPlanBase(b, f) {
   const W = (x, z) => [(x - ox) * sc + 220, (z - oz) * sc + 220];
   const T = (px, py) => { const [x, z] = pxToWorld(b, px, py); return W(x, z); };
   planView = { b, f, T, W };
-  g.clearRect(0, 0, 440, 440);
-  g.fillStyle = 'rgba(17,19,18,.06)'; for (const poly of P.slab) { planPath(g, poly, T); g.fill('evenodd'); }
-  g.strokeStyle = 'rgba(17,19,18,.4)'; g.lineWidth = 1.5; for (const poly of P.slab) { planPath(g, poly, T); g.stroke(); }
-  g.fillStyle = '#111312'; for (const poly of P.walls) { planPath(g, poly, T); g.fill('evenodd'); }
-  g.fillStyle = '#6f827d'; for (const poly of P.wins) { planPath(g, poly, T); g.fill('evenodd'); }
+  g.fillStyle = '#000'; g.fillRect(0, 0, 440, 440);
+  g.fillStyle = '#141414'; for (const poly of P.slab) { planPath(g, poly, T); g.fill('evenodd'); }
+  g.strokeStyle = '#555'; g.lineWidth = 1.5; for (const poly of P.slab) { planPath(g, poly, T); g.stroke(); }
+  g.fillStyle = '#d8d8d8'; for (const poly of P.walls) { planPath(g, poly, T); g.fill('evenodd'); }
+  g.fillStyle = '#777'; for (const poly of P.wins) { planPath(g, poly, T); g.fill('evenodd'); }
 }
 function drawPlanInset() {
   if (!coverKey) { if (planKey) { planCv.style.display = 'none'; planKey = ''; } return; }
@@ -1040,78 +831,28 @@ function drawPlanInset() {
     drawPlanBase(b, f); planKey = coverKey; planCv.style.display = 'block';
   }
   const { b, f, T, W } = planView, c = camera.position;
-  pctx.clearRect(0, 0, 440, 440);
   pctx.drawImage(planBase, 0, 0);
   const ri = roomAt(b, f, c.x, c.z);
-  if (ri >= 0) {
-    const room = G[b.ids[f]].rooms[ri];
-    pctx.fillStyle = 'rgba(184,64,46,.18)'; planPath(pctx, room, T); pctx.fill('evenodd');
-    pctx.strokeStyle = '#b8402e'; pctx.lineWidth = 2; pctx.stroke();
+  if (ri >= 0) {   // current room
+    const room = D[b.ids[f]].rooms[ri];
+    pctx.fillStyle = 'rgba(255,255,255,.22)'; planPath(pctx, room, T); pctx.fill('evenodd');
+    pctx.strokeStyle = '#fff'; pctx.lineWidth = 2; pctx.stroke();
   }
   const yaw = mode === 'walk' ? player.yaw : Math.atan2(c.x - orbit.target.x, c.z - orbit.target.z);
   const [x, y] = W(c.x, c.z);
   pctx.save(); pctx.translate(x, y); pctx.rotate(-yaw);
-  pctx.fillStyle = 'rgba(184,64,46,.16)'; pctx.beginPath(); pctx.moveTo(0, 0);
-  pctx.arc(0, 0, 60, -Math.PI / 2 - 0.5, -Math.PI / 2 + 0.5); pctx.fill();
-  pctx.fillStyle = '#b8402e'; pctx.beginPath(); pctx.moveTo(0, -12); pctx.lineTo(7, 8); pctx.lineTo(-7, 8); pctx.fill();
+  pctx.fillStyle = 'rgba(255,255,255,.12)'; pctx.beginPath(); pctx.moveTo(0, 0);
+  pctx.arc(0, 0, 60, -Math.PI / 2 - 0.5, -Math.PI / 2 + 0.5); pctx.fill();   // view cone
+  pctx.fillStyle = '#fff'; pctx.beginPath(); pctx.moveTo(0, -12); pctx.lineTo(7, 8); pctx.lineTo(-7, 8); pctx.fill();
   pctx.restore();
 }
+function ringEdgesPoly(b, poly, y0, y1, out) { for (const ring of poly) ringEdges(b, ring, y0, y1, out); }
 
-// ---------- the plan sheet card: always up while you stand in a storey ----------
-const cardEl = document.getElementById('card');
-let openId = null, openShownKey = null;
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-const hostOpen = () => { try { return host && host.__cityOpen; } catch (e) { return null; } };
-const lotName = b => `${shortDate(b.date)} ${String(b.hour).padStart(2, '0')}:00`;
-function metaOf(id) {
-  const r = META[id], p = (r && r.raw) || {};
-  const mv = l => ((p.meta || []).find(m => m.label === l) || {}).value || '';
-  return { r, p, world: mv('World'), query: p.query || mv('Search') };
-}
-function fillCard(b, f, id) {
-  const { r, p, world, query } = metaOf(id);
-  const total = PLANS.length, idx = PLANS.findIndex(q => q.id === id);
-  cardEl.querySelector('.no').textContent = `Archive ${String(idx + 1).padStart(3, '0')} / ${total}`;
-  cardEl.querySelector('.where').textContent = `${lotName(b)} · ${f + 1}F${NEWSET.has(id) ? ' · NEW' : ''}`;
-  const img = cardEl.querySelector('.img img'); img.src = imageUrl(id); img.alt = 'Floor plan: ' + (p.title || '');
-  cardEl.querySelector('h2').textContent = p.title || (r && r.title) || 'Plan';
-  const rows = [['Search', query], ['Desire', p.desire], ['World', world], ['Time', r ? r.at : '']].filter(x => x[1]);
-  cardEl.querySelector('dl').innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
-  const sc = (p.scenario || []).slice(0, 2);
-  cardEl.querySelector('.sc').innerHTML = sc.map(s => `<p>${esc(s)}</p>`).join('');
-  const fn = hostOpen(), can = !!(fn && fn(id, true));
-  cardEl.querySelector('.go').textContent = can ? 'Click — full sheet ↗' : '';
-  cardEl.style.cursor = can ? 'pointer' : 'default';
-}
-function updateCard() {
-  if (coverKey === openShownKey) return;
-  openShownKey = coverKey; openId = null;
-  if (coverKey && mode !== 'anim') {
-    const [i, j, f] = coverKey.split(',').map(Number), b = city.find(q => q.i === i && q.j === j);
-    const id = b && b.ids[f];
-    if (id) { openId = id; fillCard(b, f, id); }
-  }
-  cardEl.style.display = openId ? 'flex' : 'none';
-  panelEl.style.display = openId ? 'none' : '';
-}
-function openSheet() { const fn = hostOpen(); if (fn && openId) fn(openId); }
-cardEl.addEventListener('click', e => { if (e.target.closest('.out')) { e.stopPropagation(); enterOrbit(); return; } openSheet(); });
-cardEl.addEventListener('keydown', e => { if (e.key === 'Enter') openSheet(); });
-
-// ---------- hover tip ----------
-const tipEl = document.getElementById('tip');
-let tipX = 0, tipY = 0;
-function showTip(h) {
-  if (!h || mode === 'anim') { tipEl.style.display = 'none'; return; }
-  const id = h.b.ids[h.f], t = (META[id] && (META[id].raw.title || META[id].title)) || '';
-  tipEl.innerHTML = `<b>${esc(lotName(h.b))} · ${h.f + 1}F</b>${esc(t)}`;
-  tipEl.style.display = 'block';
-  tipEl.style.transform = `translate(${Math.min(tipX + 14, innerWidth - tipEl.offsetWidth - 8)}px, ${tipY + 16}px)`;
-}
-
+const lotName = b => 'ABCDEFG'[b.i] + (b.j + 1);
 let lastHud = '';
 function hud() {
-  const s = `${mode === 'anim' ? 'ARRIVING' : mode === 'walk' ? (player.fly ? 'FLY' : 'WALK') : 'OVERVIEW'} · ${PLANS.filter(p => G[p.id]).length} PLANS · ${city.length} BUILDINGS · <b>NEW ${LATEST ? LATEST.slice(5) : ''}</b>`;
+  // one quiet line in every mode (no block / floor / title read-outs)
+  const s = `${mode === 'walk' ? (player.fly ? 'FLY' : 'WALK') : 'OVERVIEW'} · ${city.length} BUILDINGS · ${segCount.toLocaleString()} EDGES`;
   if (s !== lastHud) { document.getElementById('hud').innerHTML = s; lastHud = s; }
 }
 function writeCode() {
@@ -1119,48 +860,64 @@ function writeCode() {
   document.getElementById('code').textContent =
 `/*
 THE DESIRE CITY
-A CALENDAR OF PLANS
 */
 ////////////////////////////////////////
+//NAME ALL THE VARIABLES:
 //PIXELS PER METER IN THE DRAWINGS
 FLOAT S = ${S};
 //FLOOR TO FLOOR, SLAB, SILL, HEAD
 FLOAT FH = ${FH}, SLAB = ${SLAB};
 FLOAT SILL = ${SILL}, HEAD = ${HEAD};
-//ONE COLUMN PER DAY, ONE ROW PER HOUR
-INT COLS = ${NX}; //${DATES.map(shortDate).join(' ')}
-INT ROWS = ${NZ}; //00:00 … 23:00
+//NUMBER OF BLOCKS IN THE GRID
+INT COLS = ${N};
+INT ROWS = ${N};
 //LOT, STREET AND SIDEWALK
 FLOAT LOT = ${LOT}, STREET = ${STREET}, WALK = ${WALK};
-INT PLANS = ${PLANS.filter(p => G[p.id]).length};
+//MAX NUMBER OF PLANS STACKED UP
+INT MAXFLOORS = ${maxFloors}; //NEVER MORE THAN ${MAXH}
+//THE CITY TODAY
+INT SEED = ${seed};
 INT BUILDINGS = ${city.length};
-INT FLOORS = ${floors}; //TALLEST ${MAXH}
-STRING NEWEST = "${LATEST}";
+INT FLOORS = ${floors};
 ////////////////////////////////////////
 //READ EACH DRAWING
 MASK BLK = PLAN < 140;
 //OPEN WITH A 5PX DISC: THIN LINES DIE
 MASK WALL = OPEN(BLK, DISC(5));
+//CLOSE THE FRAMES OF THE WINDOWS
+MASK WIN = CLOSE(BLK - WALL, 15);
 //DOORS STAY AS HOLES: FULL HEIGHT
 ////////////////////////////////////////
-VOID ON_NEW_PLAN(PLAN P) {
-//DRIVE 04_PLAN -> SITE -> CITY
-INT COL = DAY(P.AT);
-INT ROW = HOUR(P.AT);
-//THE OLDEST STAY ON THE GROUND,
-//EACH NEW PLAN IS ONE STOREY UP
-LOT(COL,ROW).STACK(P);
+VOID SETUP() {
+FOR (INT I = 0; I < COLS; I++) {
+FOR (INT J = 0; J < ROWS; J++) {
+IF (PLAZA(I,J) || RANDOM(1) < 0.12) CONTINUE;
+//TALLER TOWARDS THE CENTRE
+INT H = ${MAXH}.5 - DIST(I,J,3,3)*2.6 + RANDOM(-3,3);
+//TURN THE LOT, NEVER THE DRAWING
+INT ROT = INT(RANDOM(4))*90;
+FOR (INT F = 0; F < MIN(H,MAXFLOORS); F++) {
+PIMAGE P = DECK.DRAW(); //ALL ${ALL.length} BEFORE REPEATING
+EXTRUDE(SLAB(P), F*FH, F*FH+SLAB);
 EXTRUDE(WALL(P), F*FH+SLAB, (F+1)*FH);
+EXTRUDE(WIN(P), F*FH+SLAB, F*FH+SLAB+SILL);
+EXTRUDE(WIN(P), F*FH+SLAB+HEAD, (F+1)*FH);
+}
+}
+}
 }
 ////////////////////////////////////////
 VOID DRAW() {
-BACKGROUND(PAPER);
-STROKE(INK); //NEWEST IN RED
+BACKGROUND(0);
+STROKE(166);
+NOFILL(); //SEE THROUGH THE WHOLE CITY
 EDGES(); //${segCount.toLocaleString()} SEGMENTS
 }`;
 }
 
 // ---------- double-click focus ----------
+// overview: the orbit pivot glides to the clicked point (and closes in a bit)
+// walk: the view turns to look at the clicked point
 const ray = new THREE.Raycaster();
 const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 function pickPoint(clientX, clientY) {
@@ -1188,22 +945,22 @@ function focusOn(pt) {
   } else {
     const eye = camera.position, d = pt.clone().sub(eye);
     const yaw1 = Math.atan2(-d.x, -d.z), pitch1 = Math.atan2(d.y, Math.hypot(d.x, d.z));
-    let dy = yaw1 - player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    let dy = yaw1 - player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));   // shortest turn
     focusAnim = { kind:'walk', t:0, dur:0.5, y0: player.yaw, y1: player.yaw + dy, p0: player.pitch, p1: pitch1 };
   }
   marker.position.copy(pt); marker.visible = true; markerT = 0;
 }
+// small crosshair marker at the focused point
 const marker = new THREE.Group();
 {
   const g = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(-0.6,0,0), new THREE.Vector3(0.6,0,0), new THREE.Vector3(0,-0.6,0), new THREE.Vector3(0,0.6,0),
     new THREE.Vector3(0,0,-0.6), new THREE.Vector3(0,0,0.6)]);
-  marker.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color:COL.accent, depthTest:false, transparent:true })));
+  marker.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color:0xffffff, depthTest:false, transparent:true })));
   marker.renderOrder = 10; marker.visible = false; scene.add(marker);
 }
 let markerT = 0;
 renderer.domElement.addEventListener('dblclick', e => {
-  if (mode === 'anim') return;
   const locked = document.pointerLockElement === renderer.domElement;
   const r = renderer.domElement.getBoundingClientRect();
   focusOn(locked ? pickPoint(r.left + r.width / 2, r.top + r.height / 2) : pickPoint(e.clientX, e.clientY));
@@ -1229,46 +986,51 @@ function updateFocus(dt) {
 }
 
 // ---------- hover highlight + click to enter a building ----------
-const hiLine = new LineMaterial({ color:COL.accent, linewidth:2.2, fog:false });
+const hiLine = new LineMaterial({ color:0xffffff, linewidth:2.2, fog:false });
 hiLine.resolution.set(innerWidth, innerHeight); mats.push(hiLine);
-const hiFill = new THREE.MeshBasicMaterial({ color:COL.accent, transparent:true, opacity:0.12, depthWrite:false,
+const hiFill = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.16, depthWrite:false,
   side:THREE.DoubleSide, depthFunc:THREE.LessEqualDepth, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 });
 explodeLines(hiLine); explodeMesh(hiFill);
 const hiGroup = new THREE.Group(); hiGroup.renderOrder = 4; scene.add(hiGroup);
 const hiCache = new Map();
 let hovered = null, mouseNdc = null, hoverDirty = false, hoverT = 0;
+// one box per storey (a "block" = one floor of one building)
 function storeyBoxes(b) {
   const n = floorsOf(b);
   if (b.boxes && b.boxes.length === n) return b.boxes;
   b.boxes = [];
   for (let f = 0; f < n; f++) {
     const box = new THREE.Box3();
-    for (const poly of G[b.ids[f]].slab) for (const r of poly) for (let k = 0; k < r.length; k += 2) {
+    for (const poly of D[b.ids[f]].slab) for (const r of poly) for (let k = 0; k < r.length; k += 2) {
       const [x, z] = pxToWorld(b, r[k], r[k + 1]); box.expandByPoint(new THREE.Vector3(x, f * FH, z));
     }
     box.max.y = (f + 1) * FH; b.boxes.push(box);
   }
   return b.boxes;
 }
+// nearest storey under the cursor (the one the camera stands in is skipped)
 function buildingUnder(ndc) {
   ray.setFromCamera(ndc, camera);
   let best = null, bd = 1e9; const p = new THREE.Vector3(), lifted = new THREE.Box3();
   for (const b of city) storeyBoxes(b).forEach((b0, f) => {
-    const box = lifted.copy(b0).translate(new THREE.Vector3(0, liftOf(f), 0));
+    const box = lifted.copy(b0).translate(new THREE.Vector3(0, liftOf(f), 0));   // follow the split view
     if (box.containsPoint(camera.position)) return;
     if (ray.ray.intersectBox(box, p)) { const d = p.distanceTo(camera.position); if (d < bd) { bd = d; best = { b, f, point: p.clone() }; } }
   });
   return best;
 }
+// one storey's walls, windows and slab outlines, the same way forEachBlock draws them
 function forEachStorey(b, f, fn) {
-  const P = G[b.ids[f]], base = f * FH + EPS, top = f * FH + SLAB, ceil = (f + 1) * FH - EPS, w0 = showSlabs ? top : base;
+  const P = D[b.ids[f]], base = f * FH + EPS, top = f * FH + SLAB, ceil = (f + 1) * FH - EPS, w0 = showSlabs ? top : base;
   fn(P.slab, base, showSlabs ? top : base, 'slab');
   fn(P.walls, w0, ceil, 'wall');
   fn(P.wins, w0, top + SILL, 'win');
   fn(P.wins, top + HEAD, ceil, 'win');
-  fn(P.slab, ceil, ceil, 'slab');
+  fn(P.slab, ceil, ceil, 'slab');          // close the storey at its ceiling line
 }
-function storeyGeometry(b, f, lineMatX, fillMatX) {
+function highlightGroup(b, f) {
+  const key = `${b.i},${b.j},${f},${showSlabs}`;
+  if (hiCache.has(key)) return hiCache.get(key);
   const lines = [], solids = [], g = new THREE.Group();
   forEachStorey(b, f, (polys, y0, y1, kind) => {
     for (const poly of polys) {
@@ -1276,15 +1038,9 @@ function storeyGeometry(b, f, lineMatX, fillMatX) {
       if (!(kind === 'slab' && (!showSlabs || y1 === y0))) solidOf(b, poly, y0, y1, solids);
     }
   });
-  if (solids.length) { const m = new THREE.Mesh(mergeGeometries(solids, false), fillMatX); m.renderOrder = 3; g.add(m); }
-  solids.forEach(s => s.dispose());
-  const l = new LineSegments2(new LineSegmentsGeometry().setPositions(lines), lineMatX); l.renderOrder = 6; g.add(l);
-  return g;
-}
-function highlightGroup(b, f) {
-  const key = `${b.i},${b.j},${f},${showSlabs}`;
-  if (hiCache.has(key)) return hiCache.get(key);
-  const g = storeyGeometry(b, f, hiLine, hiFill);
+  const m = new THREE.Mesh(mergeGeometries(solids, false), hiFill); solids.forEach(s => s.dispose());
+  const l = new LineSegments2(new LineSegmentsGeometry().setPositions(lines), hiLine);
+  m.renderOrder = 3; l.renderOrder = 6; g.add(m, l);
   hiCache.set(key, g);
   return g;
 }
@@ -1292,191 +1048,81 @@ function clearHighlightCache() {
   hiGroup.clear(); for (const g of hiCache.values()) g.traverse(o => o.geometry?.dispose()); hiCache.clear(); hovered = null;
 }
 function setHovered(h) {
-  if ((h && hovered && h.b === hovered.b && h.f === hovered.f) || (!h && !hovered)) { if (h) showTip(h); else showTip(null); return; }
+  if ((h && hovered && h.b === hovered.b && h.f === hovered.f) || (!h && !hovered)) return;
   hovered = h ? { b: h.b, f: h.f } : null; hiGroup.clear();
   if (h) hiGroup.add(highlightGroup(h.b, h.f));
   renderer.domElement.style.cursor = h ? 'pointer' : '';
-  showTip(h);
 }
 function updateHover(dt) {
   hoverT += dt;
   if (!hoverDirty || hoverT < 0.06) return;
   hoverT = 0; hoverDirty = false;
-  if (!mouseNdc || dragOnCanvas || mode === 'anim') return setHovered(null);
+  if (!mouseNdc || dragOnCanvas) return setHovered(null);
   setHovered(buildingUnder(mouseNdc));
 }
 renderer.domElement.addEventListener('pointermove', e => {
-  tipX = e.clientX; tipY = e.clientY;
   if (e.buttons) return;
   const r = renderer.domElement.getBoundingClientRect();
   mouseNdc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   hoverDirty = true;
 });
 renderer.domElement.addEventListener('pointerleave', () => { mouseNdc = null; hoverDirty = true; });
+// free standing spot in a room of storey f, closest to the clicked side
 function entrySpot(b, f, near) {
-  const P = G[b.ids[f]], feet = f * FH + SLAB;
+  const P = D[b.ids[f]], feet = f * FH + SLAB;
   const [nx, ny] = worldToPx(b, near.x, near.z);
   const rooms = (P.rooms && P.rooms.length ? P.rooms : P.slab);
   let best = null, bs = 1e18;
   for (const room of rooms) {
     const r = room[0]; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (let k = 0; k < r.length; k += 2) { x0 = Math.min(x0, r[k]); x1 = Math.max(x1, r[k]); y0 = Math.min(y0, r[k+1]); y1 = Math.max(y1, r[k+1]); }
-    const area = (x1 - x0) * (y1 - y0); if (area < 4 * S * S) continue;
+    const area = (x1 - x0) * (y1 - y0); if (area < 4 * S * S) continue;   // skip closets
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, st = Math.max(8, Math.min(x1 - x0, y1 - y0) / 8);
     for (let py = y0 + st / 2; py < y1; py += st) for (let px = x0 + st / 2; px < x1; px += st) {
       if (!pip([room], px, py)) continue;
       const [wx, wz] = pxToWorld(b, px, py);
       if (blockedAt(wx, wz, feet + 0.1)) continue;
+      // prefer the room facing the click, and the middle of that room
       const s = Math.hypot(px - nx, py - ny) + 0.6 * Math.hypot(px - cx, py - cy);
       if (s < bs) { bs = s; best = [wx, wz]; }
     }
   }
   return best && { x: best[0], z: best[1], feet };
 }
-function insidePose(b, f, point) {
-  const n = floorsOf(b);
-  let spot = entrySpot(b, f, point);
-  for (let d = 1; !spot && d < n; d++) spot = entrySpot(b, Math.max(0, f - d), point) || entrySpot(b, Math.min(n - 1, f + d), point);
-  if (!spot) return null;
-  const dx = spot.x - point.x, dz = spot.z - point.z, len = Math.hypot(dx, dz) || 1;
-  return { pos: new THREE.Vector3(spot.x, spot.feet + EYE, spot.z),
-           tgt: new THREE.Vector3(spot.x + dx / len * 4, spot.feet + EYE, spot.z + dz / len * 4) };
-}
 function enterBuilding(b, point, f0) {
   const n = floorsOf(b);
-  const f = f0 ?? Math.max(0, Math.min(n - 1, Math.floor(point.y / FH)));
-  const pose = insidePose(b, f, point); if (!pose) return;
+  let f = f0 ?? Math.max(0, Math.min(n - 1, Math.floor(point.y / FH)));
+  let spot = entrySpot(b, f, point);
+  for (let d = 1; !spot && d < n; d++) spot = entrySpot(b, Math.max(0, f - d), point) || entrySpot(b, Math.min(n - 1, f + d), point);
+  if (!spot) return;
+  // only the view moves in: same free overview camera as before (no gravity, no walls)
   closeSplitNow();
-  camera.position.copy(pose.pos); orbit.target.copy(pose.tgt);
+  const dx = spot.x - point.x, dz = spot.z - point.z, len = Math.hypot(dx, dz) || 1;
+  camera.position.set(spot.x, spot.feet + EYE, spot.z);
+  orbit.target.set(spot.x + dx / len * 4, spot.feet + EYE, spot.z + dz / len * 4);   // look on into the building
   if (mode !== 'orbit') { mode = 'orbit'; document.getElementById('cross').style.display = 'none'; }
   orbit.enabled = true; orbit.update();
-  setFog(260); splitBox.style.display = '';
+  scene.fog.near = 220; scene.fog.far = 650; splitBox.style.display = '';
   focusAnim = null; setHovered(null); lastHud = '';
-}
-function showAllFloors() {
-  if (maxFloors >= MAXH) return;
-  maxFloors = MAXH; fr.value = MAXH; document.getElementById('nf').textContent = MAXH; rebuild();
-}
-function goLatest() {
-  if (mode === 'anim') return;
-  const L = latestBuilding(); if (!L) return;
-  showAllFloors();
-  enterBuilding(L.b, new THREE.Vector3(L.b.cx, L.f * FH + 1, L.b.cz + LOT), L.f);
 }
 let downX = 0, downY = 0, downT = 0, clickTimer = 0;
 renderer.domElement.addEventListener('pointerdown', e => { if (e.button === 0) { downX = e.clientX; downY = e.clientY; downT = performance.now(); } });
 renderer.domElement.addEventListener('pointerup', e => {
-  if (mode === 'anim') return;
   if (e.button !== 0 || Math.hypot(e.clientX - downX, e.clientY - downY) > 5 || performance.now() - downT > 450) return;
   const r = renderer.domElement.getBoundingClientRect();
   const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   clearTimeout(clickTimer);
+  // wait a moment so a double-click (focus) does not also enter the building
   clickTimer = setTimeout(() => { const h = buildingUnder(ndc); if (h) enterBuilding(h.b, h.point, h.f); }, 260);
 });
 renderer.domElement.addEventListener('dblclick', () => clearTimeout(clickTimer));
 
-// ---------- arrival: a searched plan turns 3D and drops into its place in the city ----------
-const tween = (ms, fn) => new Promise(res => {
-  const t0 = performance.now();
-  (function f(now) { const k = Math.min(1, Math.max(0, (now - t0) / ms)); fn(k, ease(k)); if (k < 1) requestAnimationFrame(f); else res(); })(t0);
-});
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-let arriving = false;
-async function arrive(o) {
-  if (arriving) return; arriving = true;
-  let ov = null, cap = null, rise = null;
-  try {
-    const id = String(o.id || '').replace(/^drive-/, '');
-    document.getElementById('start').style.display = 'none';
-    if (!G[id] && META[id]) { await ensureTraced(id); if (G[id]) { makeCity(); rebuild(); buildLabels(); } }
-    showAllFloors();
-    const L = locate(id);
-    // the drawing, where the site left it
-    ov = document.createElement('img'); ov.className = 'arrive'; ov.alt = ''; ov.src = o.src || imageUrl(id);
-    const r0 = o.rect || { x: innerWidth / 2 - 150, y: innerHeight / 2 - 150, s: 300 };
-    Object.assign(ov.style, { left: r0.x + 'px', top: r0.y + 'px', width: r0.s + 'px', height: r0.s + 'px' });
-    document.body.appendChild(ov);
-    cap = document.createElement('div'); cap.className = 'arrive-cap glass';
-    const m = META[id];
-    cap.innerHTML = L ? `<b>${esc(lotName(L.b))} · ${L.f + 1}F</b>${esc((m && (m.raw.title || m.title)) || '')}` : esc((m && m.title) || '');
-    cap.style.opacity = '0'; document.body.appendChild(cap);
-    if (!L) { await sleep(400); ov.style.opacity = '0'; await sleep(1100); return; }
-    const { b, f } = L;
-    mode = 'anim'; orbit.enabled = false; setHovered(null); clearCover(); updateCard();
-    cardEl.style.display = 'none'; panelEl.style.display = ''; panelEl.style.visibility = 'hidden'; map.style.visibility = 'hidden';
-    // camera straight above the storey, turned so the drawing reads exactly as on the sheet
-    const S2 = Math.round(Math.min(innerWidth, innerHeight) * 0.6);
-    const tanH = Math.tan(camera.fov * Math.PI / 360);
-    const d0 = (1254 / S) * innerHeight / (S2 * 2 * tanH);
-    const base = f * FH, T = new THREE.Vector3(b.cx, base, b.cz);
-    const [ox, oz] = rotXZ(0, 1, b.rot);
-    const camAt = (phi, d, th) => {
-      const hx = ox * Math.cos(th) - oz * Math.sin(th), hz = ox * Math.sin(th) + oz * Math.cos(th);
-      return new THREE.Vector3(T.x + hx * Math.sin(phi) * d, T.y + Math.cos(phi) * d, T.z + hz * Math.sin(phi) * d);
-    };
-    liftU.value = Math.max(LIFT_H, d0 + 20);
-    splitU.value = f; splitTarget = f;                 // this storey and everything above it lift out of the way…
-    rise = new THREE.Group();                          // …and a copy of it rises in its place
-    const proto = storeyGeometry(b, f, riseLine, riseFill);
-    proto.position.y = -base; rise.add(proto); rise.position.y = base; rise.scale.y = 0.001;
-    scene.add(rise);
-    camera.position.copy(camAt(0.002, d0, 0)); camera.lookAt(T);
-    setFog(Math.max(260, d0 * 3));
-    // 1. the drawing settles in the middle of the screen
-    await sleep(40);
-    Object.assign(ov.style, { left: (innerWidth - S2) / 2 + 'px', top: (innerHeight - S2) / 2 + 'px', width: S2 + 'px', height: S2 + 'px' });
-    cap.style.top = ((innerHeight + S2) / 2 + 14) + 'px';
-    await sleep(750); cap.style.opacity = '1';
-    // 2. the sheet fades and its walls rise
-    ov.style.opacity = '0';
-    await tween(1300, (k, e) => { rise.scale.y = Math.max(0.001, e); camera.position.copy(camAt(0.002 + 0.25 * e, d0 * (1 + 0.08 * e), 0)); camera.lookAt(T); });
-    // 3. the camera swings out: the plan sits in its building, in its day and hour
-    await tween(2300, (k, e) => { camera.position.copy(camAt(0.252 + 0.83 * e, d0 * (1.08 + 1.35 * e), 0.7 * e)); camera.lookAt(T.x, T.y + 1.6 * e, T.z); });
-    await sleep(350);
-    // 4. into the storey
-    const pose = insidePose(b, f, camera.position.clone().setY(base + 1)) || { pos: camAt(1.2, 8, 0.7), tgt: T.clone() };
-    splitU.value = f + 1; splitTarget = f + 1;          // the storey itself drops back into place
-    scene.remove(rise); rise.traverse(o2 => o2.geometry?.dispose()); rise = null;
-    const p0 = camera.position.clone(), t0 = new THREE.Vector3(T.x, T.y + 1.6, T.z);
-    const mid = p0.clone().lerp(pose.pos, 0.5); mid.y = Math.max(p0.y, pose.pos.y) * 0.75 + 4;
-    cap.style.opacity = '0';
-    await tween(1700, (k, e) => {
-      const a = p0.clone().lerp(mid, e), c = mid.clone().lerp(pose.pos, e);
-      camera.position.copy(a.lerp(c, e));
-      camera.lookAt(t0.clone().lerp(pose.tgt, e));
-      if (k > 0.55 && splitU.value !== SPLIT_TOP) { closeSplitNow(); liftU.value = LIFT_H; }
-    });
-    closeSplitNow(); liftU.value = LIFT_H;
-    camera.position.copy(pose.pos); orbit.target.copy(pose.tgt);
-  } finally {
-    if (ov) ov.remove(); if (cap) cap.remove();
-    if (rise) { scene.remove(rise); rise.traverse(o2 => o2.geometry?.dispose()); }
-    if (mode === 'anim') {
-      closeSplitNow(); liftU.value = LIFT_H;
-      mode = 'orbit'; orbit.enabled = true; orbit.update(); setFog(260); splitBox.style.display = '';
-    }
-    panelEl.style.visibility = ''; map.style.visibility = ''; openShownKey = null; lastHud = '';
-    arriving = false;
-  }
-}
-
-// ---------- live: new plans from the Drive sync stack onto the city ----------
-async function poll() {
-  try {
-    const t = await (await fetch('../assets/drive-plans.js?t=' + Date.now(), { cache: 'no-store' })).text();
-    const a = t.indexOf('window.__extraPlans = '), e = t.indexOf(';\nwindow.__drivePlans');
-    if (a < 0 || e < 0) return;
-    const list = JSON.parse(t.slice(a + 'window.__extraPlans = '.length, e));
-    const fresh = ingest(list);
-    if (!fresh.length) return;
-    await traceMissing();
-    makeCity(); rebuild(); buildLabels();
-  } catch (e) {}
-}
-
+// depth precision: a 5 cm near plane is needed inside rooms, but from far away it makes
+// distant roofs and wall tops fight in the depth buffer. Push the near plane out to half the
+// distance to the closest building (5 cm .. 3 m).
 function updateNear() {
   let d = 1e9; const box = new THREE.Box3(), up = new THREE.Vector3();
-  for (const b of city) storeyBoxes(b).forEach((b0, f) => {
+  for (const b of city) storeyBoxes(b).forEach((b0, f) => {      // every storey, where it is drawn (lifted or not)
     up.set(0, liftOf(f), 0); box.copy(b0).translate(up);
     d = Math.min(d, box.distanceToPoint(camera.position));
   });
@@ -1484,13 +1130,13 @@ function updateNear() {
   if (Math.abs(near - camera.near) > camera.near * 0.15) { camera.near = near; camera.updateProjectionMatrix(); }
 }
 function frame() {
-  if (window.__cityPaused && mode !== 'anim') { clock.getDelta(); requestAnimationFrame(frame); return; }
+  if (window.__cityPaused) { clock.getDelta(); requestAnimationFrame(frame); return; } // hidden behind the cloud
   const dt = Math.min(clock.getDelta(), 0.05);
   updateNear();
   updateFocus(dt); updateSplit(dt); updateHover(dt);
-  if (mode === 'walk') step(dt); else if (mode === 'orbit') { orbitMove(dt); orbit.update(); }
-  updateRoomCover();
-  hud(); drawMap(); drawPlanInset(); updateCard();
+  if (mode === 'walk') step(dt); else { orbitMove(dt); orbit.update(); }
+  updateRoomCover(); updateSil();
+  hud(); drawMap(); drawPlanInset();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -1501,17 +1147,9 @@ addEventListener('resize', () => {
 });
 addEventListener('pointerdown', () => { document.getElementById('start').style.display = 'none'; }, { once:true });
 
-makeCity(); rebuild(); applyView(); enterOrbit(); frame();
-(document.fonts ? document.fonts.load('900 40px "Inter Tight"') : Promise.resolve()).catch(() => {}).then(buildLabels);
-// plans the OpenCV pass has not seen yet are traced here (after the first frames), then the city is rebuilt once
-setTimeout(() => traceMissing().then(n => { if (n && !arriving) { makeCity(); rebuild(); buildLabels(); } }), 2500);
-setInterval(poll, 180000);
-// host page API
-window.__cityReady = true;
-window.__cityArrive = o => arrive(o);
-window.__cityGo = id => { const L = locate(String(id).replace(/^drive-/, '')); if (L) enterBuilding(L.b, new THREE.Vector3(L.b.cx, L.f * FH + 1, L.b.cz + LOT), L.f); };
-window.__dbg = { player, get city() { return city; }, G, META, PLANS: () => PLANS, blockedAt, supportAt, keys, buildingAt, orbit, camera, pickPoint,
-  buildingUnder, enterBuilding, locate, arrive, hovered: () => hovered, mode: () => mode, coverKey: () => coverKey, traceImage, ensureTraced, goLatest };
+makeCity(); rebuild(); applyView(); toPlaza(); enterOrbit(); frame();
+window.__dbg = { player, city, D, blockedAt, supportAt, keys, buildingAt, orbit, camera, pickPoint, coverGroup, coverKey: () => coverKey,
+  buildingUnder, enterBuilding, hovered: () => hovered, mode: () => mode, sil: () => [silData.length / 8, silLines] };
 </script>
 </body>
-</html>
+
