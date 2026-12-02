@@ -23,7 +23,8 @@
     var x = c.getContext('2d');
     var sh = Math.round(rr(214, 230)), paper = 'rgb(' + sh + ',' + sh + ',' + (sh - 2) + ')';
     var ink = 'rgba(26,26,26,.92)', thin = 'rgba(26,26,26,.7)', wall = ink, lab = 'rgba(26,26,26,.75)';
-    if (dark) { paper = '#151515'; wall = '#222221'; ink = 'rgba(205,205,202,.9)'; thin = 'rgba(205,205,202,.8)'; lab = 'rgba(205,205,202,.7)'; }
+    if (dark) { paper = '#141514'; wall = '#3b3d3c'; ink = 'rgba(236,238,234,.97)'; thin = 'rgba(228,230,226,.9)'; lab = 'rgba(228,230,226,.85)'; }
+    var LW = dark ? 1.9 : 1; // dark tiles are seen small: heavier, brighter linework keeps them crisp
     x.fillStyle = paper; x.fillRect(0, 0, S, S);
 
     // room box
@@ -62,7 +63,7 @@
     var dl = rr(20, 28), da = rr(w + 2, Math.max(w + 3, span - dl - w - 2));
     var dr = wallSpan(ds, da, dl);
     x.fillStyle = paper; x.fillRect(dr[0], dr[1], dr[2], dr[3]);
-    x.strokeStyle = thin; x.lineWidth = 1;
+    x.strokeStyle = thin; x.lineWidth = 1 * LW;
     var hx, hy, a0;
     var flip = rnd() < 0.5;
     if (ds === 0) { hx = flip ? dr[0] : dr[0] + dl; hy = it; a0 = Math.PI / 2; }
@@ -73,7 +74,7 @@
     x.beginPath(); x.moveTo(hx, hy); x.lineTo(hx + Math.cos(a0) * dl, hy + Math.sin(a0) * dl); x.stroke();
     x.beginPath(); x.arc(hx, hy, dl, Math.min(a0, dir), Math.max(a0, dir)); 
     if (Math.abs(a0 - dir) > Math.PI) { x.beginPath(); x.arc(hx, hy, dl, Math.max(a0, dir), Math.min(a0, dir) + 2 * Math.PI); }
-    x.lineWidth = 0.6; x.stroke();
+    x.lineWidth = 0.6 * LW; x.stroke();
     // window(s)
     var nw = rnd() < 0.7 ? 1 : 2;
     for (var wi = 0; wi < nw && walls.length; wi++) {
@@ -82,7 +83,7 @@
       var wl = rr(18, Math.min(40, wsp - 12)), wa = rr(6, Math.max(7, wsp - wl - 6));
       var r2 = wallSpan(ws, wa, wl);
       x.fillStyle = paper; x.fillRect(r2[0], r2[1] + (ws % 2 ? 0 : 1), r2[2], r2[3] - (ws % 2 ? 0 : 2));
-      x.strokeStyle = thin; x.lineWidth = 0.7;
+      x.strokeStyle = thin; x.lineWidth = 0.7 * LW;
       for (var f = 0; f < 3; f++) {
         x.beginPath();
         if (ws % 2 === 0) { var yy = r2[1] + 1 + f * (r2[3] - 2) / 2; x.moveTo(r2[0], yy); x.lineTo(r2[0] + r2[2], yy); }
@@ -92,7 +93,7 @@
     }
 
     // furniture
-    x.strokeStyle = ink; x.lineWidth = 1;
+    x.strokeStyle = ink; x.lineWidth = 1 * LW;
     var fw = ir - il, fh = ib - it, pad = 6;
     var types = ['bed', 'dining', 'sofa', 'bath', 'kitchen', 'desk', 'stair', 'closet', 'twin', 'empty'];
     var type = types[Math.floor(rnd() * types.length)];
@@ -158,7 +159,7 @@
       label = 'DRESS';
     } else label = 'ROOM';
     // label
-    x.fillStyle = lab; x.font = '7px monospace';
+    x.fillStyle = lab; x.font = (dark ? 9 : 7) + 'px monospace';
     var area = (rr(6, 22)).toFixed(1);
     var lx = il + fw / 2 - 14 + rr(-6, 6), ly = it + fh / 2 + rr(14, 22);
     if (ly > ib - 4) ly = it + 12;
