@@ -2,7 +2,7 @@
    Behind the searches stands a quiet diagram: three layers — 01 실시간 검색어 · 02 욕망 · 03 도면 —
    threaded by dotted lines. When a dropped search has decoded into its desire, the plan that came
    from it surfaces behind everything as a field of dots, like a preview; the diagram steps back.
-   No result screen: "욕망들 속으로 ↓" (or the search button) takes you to this plan in the cloud. */
+   No result screen: "TO THE DETAILS ↓" (or the search button) takes you to this plan in the cloud. */
 (function () {
   var sec = document.getElementById('essay'); if (!sec) return;
   var sticky = sec.querySelector('.statement-sticky'), field = sec.querySelector('.tr-field'); if (!sticky || !field) return;
@@ -22,12 +22,11 @@
     '.tr-pv-c{position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease}' +
     'html.tr-pv .tr-pv-c{opacity:1}' +
     '.tr-pv-go{position:absolute;left:50%;top:0;transform:translate(-50%,8px);z-index:6;opacity:0;pointer-events:none;' +
-      'padding:7px 14px 6px;border:1px solid rgba(17,19,18,.35);background:rgba(214,226,222,.88);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font:800 13px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.12em;color:var(--ink,#111312);cursor:pointer;' +
-      'transition:opacity .8s ease .6s,transform .8s ease .6s}' +
-    '.tr-pv-go small{font-size:10.5px;font-weight:700;color:var(--muted,#46524f);letter-spacing:.06em;margin-left:8px}' +
-    '.tr-pv-go:hover{background:var(--ink,#111312);color:var(--paper,#c8d6d2)}.tr-pv-go:hover small{color:inherit}' +
+      'padding:7px 14px 6px;border:0;background:none;font:800 13px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.12em;color:var(--ink,#111312);cursor:pointer;' +
+      'transition:opacity .8s ease .6s,transform .8s ease .6s,color .3s ease}' +
+    '.tr-pv-go:hover{color:var(--accent,#b8402e)}' +
     'html.tr-pv .tr-pv-go{opacity:1;transform:translate(-50%,0);pointer-events:auto;animation:tr-pv-b 2.4s ease-in-out 1.6s infinite}' +
-    '@keyframes tr-pv-b{0%,100%{border-color:rgba(17,19,18,.35)}50%{border-color:var(--accent,#b8402e)}}';
+    '@keyframes tr-pv-b{0%,100%{opacity:1}50%{opacity:.55}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* the diagram: three stacked layers, joined by dotted threads */
@@ -53,7 +52,7 @@
   var cv = document.createElement('canvas'); cv.className = 'tr-pv-c'; cv.setAttribute('aria-hidden', 'true');
   sticky.insertBefore(cv, field);   // (the three-layer diagram is not shown)
   var goBtn = document.createElement('button'); goBtn.type = 'button'; goBtn.className = 'tr-pv-go'; goBtn.setAttribute('data-cursor', 'ENTER');
-  goBtn.innerHTML = '욕망들 속으로 ↓<small>DETAILS</small>';
+  goBtn.innerHTML = 'TO THE DETAILS ↓';
   sticky.appendChild(goBtn);
 
   /* the plan as dots */
