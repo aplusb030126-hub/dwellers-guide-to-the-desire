@@ -6,14 +6,14 @@
   var css =
     '.city-door{position:absolute;right:var(--gutter,24px);top:calc(var(--gutter,24px) + 42px);z-index:6;display:flex;align-items:center;gap:8px;' +
       'padding:7px 12px 6px 9px;border:1px solid var(--ink,#111312);background:rgba(200,214,210,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);' +
-      'font:800 11px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--ink,#111312);cursor:pointer;pointer-events:auto}' +
+      'font:800 11px/1 "Inter Tight","S-Core Dream KR","Noto Sans KR",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--ink,#111312);cursor:pointer;pointer-events:auto}' +
     '.city-door:hover{background:var(--ink,#111312);color:var(--paper,#c8d6d2)}' +
     '.city-door svg{width:22px;height:18px;display:block}' +
     '.city-ov{position:fixed;inset:0;z-index:45;background:#000;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}' +
     '.city-ov.is-on{opacity:1;visibility:visible;transition:opacity .5s ease}' +
     '.city-ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}' +
     '.city-ov .city-back{position:absolute;left:14px;bottom:12px;z-index:2;padding:7px 12px 6px;border:1px solid rgba(17,19,18,.35);background:rgba(205,218,214,.62);' +
-      '-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:800 11px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#111312;cursor:pointer}' +
+      '-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:800 11px/1 "Inter Tight","S-Core Dream KR","Noto Sans KR",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#111312;cursor:pointer}' +
     '.city-ov .city-back:hover{background:#111312;color:#c8d6d2}' +
     '.city-ov .city-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 11px/1 "Inter Tight",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#a8a8a8}' +
     'html.city-on .cursor{opacity:0!important}html.city-on .tr-nav,html.city-on .ab-open{visibility:hidden}';
