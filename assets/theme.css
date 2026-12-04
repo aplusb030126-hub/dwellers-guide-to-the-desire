@@ -65,7 +65,7 @@ html .tr-e .no:before{content:"";display:none}
 /* newly risen — the red smudge */
 html .tr-e.is-new{text-shadow:none;animation:none}
 html .tr-e.is-new .kw,html .tr-e.is-new .no,html .tr-e.is-new .sub{color:var(--accent)!important}
-html .tr-e.is-new .kw:after{content:" ●";color:var(--accent);text-shadow:0 0 8px rgba(184,64,46,.6)}
+html .tr-e.is-new .kw:after{content:" NEW";font-family:var(--f-g);font-size:.6em;font-weight:800;letter-spacing:.06em;vertical-align:.35em;color:var(--accent);text-shadow:none;animation:none}
 html .tr-e.is-new .kw:before{background:rgba(184,64,46,.16);border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;filter:blur(6px);left:-.6em;right:-.6em;top:-.3em;bottom:-.3em}
 
 /* layered ghosts = dark motion blur of the chart */
@@ -91,7 +91,7 @@ html .ts-ic svg rect{fill:#111}
 html .tr-search.is-glitch .ts-txt{animation:none}
 html .tr-hud{color:var(--ink);text-shadow:none;font-family:var(--f-g);font-weight:800;font-size:11px;letter-spacing:0}
 html .tr-hud:before,html .tr-hud .c,html .tr-hud .tick,html .tr-hud .hd-b,html .tr-hud .hd-d{display:none}
-html .tr-hud .hd-a b{color:var(--accent);text-shadow:none}
+html .tr-hud .hd-a em{font-style:normal;font-weight:700;color:var(--muted);margin-left:.4em}
 html .tr-hud .hd-c{color:var(--muted)}
 
 /* ── About ── */
@@ -342,13 +342,13 @@ html .tr-field > .tr-e.is-desire .sub{opacity:.35}
 html .tr-field > .tr-e.is-new .kw,html .tr-field > .tr-e.is-new .no{color:var(--ink)!important}
 html .tr-field > .tr-e.is-new .sub{color:var(--muted)!important}
 html .tr-field > .tr-e.is-new .kw:before{content:none!important}
-html .tr-field > .tr-e.is-new:not(.is-desire) .kw:after{content:" ●";color:var(--accent);text-shadow:none}
+html .tr-field > .tr-e.is-new:not(.is-desire) .kw:after{content:" NEW";font-family:var(--f-g);font-size:.6em;font-weight:800;letter-spacing:.06em;vertical-align:.35em;color:var(--accent);text-shadow:none;animation:none}
 html .tr-field > .tr-e[data-plan]:not(.is-new) .kw:after{content:none}
 html .tr-field > .tr-e.is-desire .kw,html .tr-field > .tr-e.is-new.is-desire .kw{color:var(--accent)!important}
 /* newest keywords: the same red dot, only its halo breathes */
-html .tr-field > .tr-e.is-new:not(.is-desire) .kw:after{content:" ●";color:var(--accent);animation:tr-halo 1.8s ease-in-out infinite}
+html .tr-field > .tr-e.is-new:not(.is-desire) .kw:after{content:" NEW";font-family:var(--f-g);font-size:.6em;font-weight:800;letter-spacing:.06em;vertical-align:.35em;color:var(--accent);text-shadow:none;animation:none}
 @keyframes tr-halo{0%,100%{text-shadow:0 0 4px rgba(230,60,40,.9),0 0 10px rgba(230,60,40,.55)}50%{text-shadow:0 0 0 rgba(230,60,40,0),0 0 0 rgba(230,60,40,0)}}
-@media (prefers-reduced-motion:reduce){html .tr-field > .tr-e.is-new:not(.is-desire) .kw:after{animation:none;text-shadow:0 0 6px rgba(230,60,40,.6)}}
+@media (prefers-reduced-motion:reduce){html .tr-field > .tr-e.is-new:not(.is-desire) .kw:after{animation:none;text-shadow:none}}
 
 /* archive: no lede under the headline */
 html .archive-head .archive-intro{display:none}

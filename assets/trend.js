@@ -26,7 +26,7 @@
     // only this year's searches; dates read month-day only (1125)
     var YR = String(new Date().getFullYear()), DPy = DP.filter(function (p) { return String(p.at || '').slice(0, 4) === YR; });
     if (DPy.length) DP = DPy;
-    function md(s) { var m = String(s || '').match(/\d{4}\.(\d{2})\.(\d{2})/); return m ? m[1] + m[2] : s; }
+    function md(s) { var m = String(s || '').match(/\d{4}\.(\d{2})\.(\d{2})/); return m ? m[1] + '.' + m[2] : s; }
     var drive = DP.length > 0, planIdx = [], planNo = [], planDate = [], planBand = [], planRank = [];
     var FULL = 40, FADE = 30; // newest FULL stay solid, the next FADE grow fainter, older ones are not shown
     if (drive) {
@@ -62,11 +62,11 @@
     // older searches — the faded layer underneath the live chart
     var P = ['미니멀 라이프', '자취 꿀팁', '고시원', '반지하', '옥탑방', '원룸 곰팡이', '월세 인상', '청약 당첨', '영끌', '재택근무 책상', '홈오피스', '캠핑카 생활', '타이니하우스', '컨테이너 하우스', '공유주방', '혼밥', '혼술', '무인 편의점', '비대면 계약', '집콕', '홈트', '베란다 텃밭', '캣타워', '호캉스', '루프탑', '다락방', '방공호', '비상식량', '생존 배낭', '정전 대비', '사생활 보호 필름', '암막 커튼', '수면 캡슐', '캡슐 호텔', '투룸 전세', '신축 빌라', '깡통전세', '집주인 연락두절', '이웃 인사', '반상회', '입주민 단톡방', '층간흡연', '택배 도난', '도어락 비밀번호', 'how to live small', 'tiny house', 'van life', 'bunker for sale', 'hikikomori', 'panic room', 'minimalism', 'cozy room ideas', 'room tour', 'aesthetic room', 'work from home', 'quiet quitting', 'social battery', 'third place', 'storage unit near me', 'off the grid'];
     var doy = Math.max(1, Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 1)) / 864e5));
-    var pastDate = P.map(function () { var d = new Date(Date.now() - rr(1, doy) * 864e5); return p2(d.getMonth() + 1) + p2(d.getDate()); }); // this year only
+    var pastDate = P.map(function () { var d = new Date(Date.now() - rr(1, doy) * 864e5); return p2(d.getMonth() + 1) + '.' + p2(d.getDate()); }); // this year only
     var pastNo = P.map(function () { return Math.floor(rr(61, 999)); });
 
     // live queries show the day they started rising (a few days back at most); newly risen ones show today
-    function ymd(d) { return p2(d.getMonth() + 1) + p2(d.getDate()); }
+    function ymd(d) { return p2(d.getMonth() + 1) + '.' + p2(d.getDate()); }
     var liveDate = Q.map(function () { return ymd(new Date(Date.now() - Math.floor(rr(0, 7)) * 864e5)); });
     var entries = [], total = 0, lastV = -1;
 
@@ -367,6 +367,7 @@
     function tick() {
       var d = new Date();
       clockEl.textContent = d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + ' KST';
+      var asofEl = document.querySelector('[data-asof]'); if (asofEl) asofEl.textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' 기준';
       for (var i = 0; i < age.length; i++) age[i]++;
     }
     tick(); setInterval(tick, 1000);
