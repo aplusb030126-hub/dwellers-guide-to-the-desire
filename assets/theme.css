@@ -457,3 +457,5 @@ html .tr-search.is-ready .ts-ic svg:last-of-type{animation:ts-magblink 1s steps(
 html.tr-searched .tr-search .ts-ic svg:last-of-type,html.tr-searched .tr-search .ts-go{animation:none!important}
 @keyframes ts-magblink{0%{opacity:1}50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){html .tr-search.is-ready .ts-ic svg:last-of-type{animation:none!important}}
+/* main cloud screen: Korean back to Noto Sans KR (no Galmuri9) */
+html .cloud-stage,html .cloud-rank,html .cloud-tip,html .cloud-foot,html .cf-l{--f-g:"Inter Tight","Noto Sans KR","Helvetica Neue",Arial,sans-serif}
