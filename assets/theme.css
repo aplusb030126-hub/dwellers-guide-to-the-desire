@@ -452,6 +452,6 @@ html .tdgtd-desc{margin-top:14px;font-family:"Courier Prime","IBM Plex Mono",mon
 html .tdgtd-sub .tdgtd-hint{margin-top:30px;font-family:"IBM Plex Mono","Courier Prime",monospace;font-weight:400;font-size:clamp(10px,.8vw,12px);letter-spacing:.2em;padding-left:.2em;text-transform:uppercase;color:#59605e}
 
 /* desire shown: the magnifier blinks, asking to be clicked */
-html .tr-search.is-ready .ts-ic svg:last-child{animation:ts-magblink 1s steps(1) infinite!important}
+html .tr-search.is-ready .ts-ic svg:last-of-type{animation:ts-magblink 1s steps(1) infinite!important}
 @keyframes ts-magblink{0%{opacity:1}50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){html .tr-search.is-ready .ts-ic svg:last-child{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html .tr-search.is-ready .ts-ic svg:last-of-type{animation:none!important}}
