@@ -242,7 +242,7 @@
     '.dg-v .dg-br.c:before{top:-.084em;left:.05em;border-right-width:max(.5px,.0357em);border-bottom-width:max(.5px,.0357em)}' +
     '.dg-v small{display:block;font-family:"Galmuri9 KR","Noto Sans KR",sans-serif;font-weight:100;line-height:1;color:#99999a}' +
     '.dg-tags{grid-column:1 / -1;display:flex;flex-wrap:wrap}' +
-    '.dg-tags span{display:inline-flex;align-items:center;border-radius:999px;background:#1d1e1e;color:#e8e9e9;font-family:"Galmuri9 KR","Noto Sans KR",sans-serif;font-weight:350;line-height:1;white-space:nowrap}' +
+    '.dg-tags span{display:inline-flex;align-items:center;border-radius:999px;background:#1d1e1e;color:#e8e9e9;font-family:"S-Core Dream KR","Noto Sans KR",sans-serif;font-weight:350;line-height:1;white-space:nowrap}' +
     '.dg-side{color:#494a4a}' +
     '.dg-logo{display:block;color:#0e0f0f}' +
     '.dg-meta{font-family:"Noto Sans",sans-serif;font-stretch:75%;font-weight:400}' +
