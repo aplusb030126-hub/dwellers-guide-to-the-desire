@@ -27,6 +27,11 @@
     'html body .trend .tr-field > .tr-e.tr-e.tr-e .no{order:-1;font-weight:900;font-size:.86em;letter-spacing:0;align-self:center;margin:0}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e .no:before{content:none!important;display:none!important}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e:not(.is-top) .no{display:none!important}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e .no{color:var(--ink,#111312)!important}' +
+    /* the day the slider points at is sharp; every other day steps back */
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e[data-plan] > span{opacity:1!important;filter:none!important}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e.is-dim{opacity:.34!important}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e.is-dim.is-off{opacity:0!important}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e .sub{margin:0!important;padding:0!important;font-size:.78em;font-weight:700;color:var(--muted,#46524f)!important;opacity:.85;letter-spacing:.02em;font-variant-numeric:tabular-nums}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e.is-new .sub:after{content:"NEW";margin-left:.55em;font-family:var(--f-g);font-size:.8em;font-weight:800;letter-spacing:.06em;color:var(--accent,#b8402e)}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e[data-plan]:hover{border-color:var(--ink,#111312)}' +
@@ -63,6 +68,7 @@
     var r = keyOf(el) === cut ? (+el.dataset.drank || 0) : 0, no = el.querySelector('.no');
     if (r) { if (!no) { no = document.createElement('span'); no.className = 'no rk'; el.insertBefore(no, el.firstChild); } no.textContent = r + '위'; }
     el.classList.toggle('is-top', !!r);
+    el.classList.toggle('is-dim', keyOf(el) !== cut);
   }
   function label(k) { return String(Math.floor(k / 100)).padStart(2, '0') + '.' + String(k % 100).padStart(2, '0'); }
 
@@ -125,8 +131,8 @@
     // who is in: the chosen days, newest first, today's ranking leading
     els.forEach(function (el) { setRank(el, cut); });
     var want = els.filter(function (el) { return keyOf(el) >= cut && !el.classList.contains('is-drag'); });
-    // the chosen day's chart leads (1위 first), then newest first
-    want.sort(function (a, b) { var ra = keyOf(a) === cut ? rankOf(a) : 99, rb = keyOf(b) === cut ? rankOf(b) : 99; return (ra - rb) || (keyOf(b) - keyOf(a)); });
+    // the chosen day comes first (its 1–10 leading), then the other days, newest first
+    want.sort(function (a, b) { var da = keyOf(a) === cut ? 0 : 1, db = keyOf(b) === cut ? 0 : 1, ra = da ? 99 : rankOf(a), rb = db ? 99 : rankOf(b); return (da - db) || (ra - rb) || (keyOf(b) - keyOf(a)); });
     // the same search on the same day shows once (the ranked one wins)
     var seen = {};
     want = want.filter(function (el) { var k = el.querySelector('.kw'), t = ((k && (k.dataset.full || k.textContent)) || '').trim() + '|' + keyOf(el); if (seen[t]) return false; seen[t] = 1; return true; });
