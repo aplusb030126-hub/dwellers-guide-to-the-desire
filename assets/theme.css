@@ -106,6 +106,7 @@ html .ab-sec,html .ab-stmt{border-color:rgba(17,19,18,.35)}
 html .cloud-stage{background:var(--tracing)}
 html .cloud-stage canvas{filter:grayscale(1) sepia(.32) hue-rotate(118deg) saturate(.9) contrast(.95)}
 html .cloud-rank,html .cloud-rank .cr-h,html .cloud-rank .cr-c,html .cloud-rank .cr-k,html .cloud-rank li{font-family:var(--f-g);font-weight:800;color:var(--ink);text-shadow:none;letter-spacing:-.01em}
+html .cloud-rank,html .cloud-rank .cr-h,html .cloud-rank .cr-c,html .cloud-rank .cr-k,html .cloud-rank li{font-family:"Inter Tight","Noto Sans KR","Helvetica Neue",Arial,sans-serif}
 html .cloud-rank .cr-c,html .cloud-rank .cr-m{color:var(--muted)}
 html .cloud-rank li.is-hot{background:var(--ink);color:var(--paper)}
 html .cloud-tip{background:var(--paper);border-color:var(--ink)}
