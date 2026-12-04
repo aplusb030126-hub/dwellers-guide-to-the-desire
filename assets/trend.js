@@ -1056,7 +1056,8 @@ document.addEventListener('click', function (e) {
   function put(q, plan) {
     clearTimeout(holdT); clearTimeout(typeT);
     window.__trDropped = true; heldPlan = plan;
-    document.querySelectorAll('.tr-ghost-chip,.tr-ghost-cur').forEach(function (g) { g.remove(); });   // stop an example drag mid-way bar.classList.remove('is-desire'); bar.classList.add('is-held', 'is-typing');
+    document.querySelectorAll('.tr-ghost-chip,.tr-ghost-cur').forEach(function (g) { g.remove(); });   /* stop an example drag mid-way */
+    bar.classList.remove('is-desire'); bar.classList.add('is-held', 'is-typing');
     var st = (window.__tsSteps || function (w) { return [w]; })(q), i = 0;
     out.textContent = '';
     (function type() {
