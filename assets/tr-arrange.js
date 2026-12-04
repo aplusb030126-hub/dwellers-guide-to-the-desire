@@ -67,6 +67,7 @@
     if (bar) { var b = rel(bar); o.push({ x: b.x - 24, y: b.y - 44, w: b.w + 48, h: b.h + 120 }); }   // the bar, its title above and the line / button below
     var go = sec.querySelector('.tr-pv-go'); if (go && document.documentElement.classList.contains('tr-pv')) o.push(grow(rel(go), 12));
     var t = rel(ui); if (t.w) o.push(grow(t, 14));
+    var ab = document.querySelector('.ab-open'); if (ab) { var a = rel(ab); if (a.w) o.push(grow(a, 12)); }
     return o;
   }
 
@@ -87,9 +88,11 @@
     var gx = Math.max(16, Math.min(28, W * 0.016));
     var top = head ? rel(head).y + rel(head).h + 26 : 70;
     var footY = foot ? rel(foot).y : H - 50;
-    // the slider sits just above the footer
-    ui.style.top = Math.round(footY - 46) + 'px';
-    var bot = footY - 58;
+    // the slider sits just above the footer — or above the About button, when narrow screens put it down there
+    var sy = footY - 46, ab = document.querySelector('.ab-open'), abr = ab ? rel(ab) : null;
+    if (abr && abr.w && abr.y > H * 0.6 && abr.y < sy + 30) sy = abr.y - 48;
+    ui.style.top = Math.round(sy) + 'px';
+    var bot = sy - 12;
 
     // dates → slider
     var keys = {}; els.forEach(function (el) { keys[keyOf(el)] = 1; });
