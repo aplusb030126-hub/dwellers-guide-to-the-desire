@@ -450,3 +450,8 @@ html.is-locked .tr-nav{display:none!important}
 html .tdgtd-kicker{font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:clamp(11px,.95vw,14px);letter-spacing:.24em;padding-left:.24em;color:#111312}
 html .tdgtd-desc{margin-top:14px;font-family:"Courier Prime","IBM Plex Mono",monospace;font-weight:400;font-size:clamp(13px,1.12vw,17px);line-height:1.55;color:#3d4442}
 html .tdgtd-sub .tdgtd-hint{margin-top:30px;font-family:"IBM Plex Mono","Courier Prime",monospace;font-weight:400;font-size:clamp(10px,.8vw,12px);letter-spacing:.2em;padding-left:.2em;text-transform:uppercase;color:#59605e}
+
+/* desire shown: the magnifier blinks, asking to be clicked */
+html .tr-search.is-ready .ts-ic svg:last-child{animation:ts-magblink 1s steps(1) infinite!important}
+@keyframes ts-magblink{0%{opacity:1}50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){html .tr-search.is-ready .ts-ic svg:last-child{animation:none!important}}
