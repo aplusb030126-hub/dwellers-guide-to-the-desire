@@ -49,7 +49,12 @@
     '.tr-time input::-moz-range-track{height:1px;background:rgba(17,19,18,.45)}' +
     '.tr-time input::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-5px;background:var(--ink,#111312);border:0;border-radius:0}' +
     '.tr-time input::-moz-range-thumb{width:11px;height:11px;background:var(--ink,#111312);border:0;border-radius:0}' +
-    '.tr-time input:focus-visible{outline:1px dashed var(--accent,#b8402e);outline-offset:4px}';
+    '.tr-time input:focus-visible{outline:1px dashed var(--accent,#b8402e);outline-offset:4px}' +
+    /* until the slider is first moved, its handle blinks to show it can be dragged */
+    '.tr-time.tt-hint input::-webkit-slider-thumb{animation:tt-blink 1.1s steps(1) infinite}' +
+    '.tr-time.tt-hint input::-moz-range-thumb{animation:tt-blink 1.1s steps(1) infinite}' +
+    '@keyframes tt-blink{0%{opacity:1}50%{opacity:.15}}' +
+    '@media (prefers-reduced-motion:reduce){.tr-time.tt-hint input::-webkit-slider-thumb,.tr-time.tt-hint input::-moz-range-thumb{animation:none}}';
   document.head.appendChild(css);
 
   // the slider
@@ -58,7 +63,8 @@
   stage.appendChild(ui);
   var range = ui.querySelector('input'), dateEl = ui.querySelector('.tt-d');
   ['pointerdown', 'mousedown', 'touchstart', 'click'].forEach(function (t) { ui.addEventListener(t, function (e) { e.stopPropagation(); }); });
-  range.addEventListener('input', function () { level = +range.value; seed += 977; arrange(true); });
+  ui.classList.add('tt-hint');
+  range.addEventListener('input', function () { ui.classList.remove('tt-hint'); level = +range.value; seed += 977; arrange(true); });
 
   function chips() { return [].slice.call(field.querySelectorAll(':scope > .tr-e')).filter(function (el) { return !el.classList.contains('is-past'); }); }
   function keyOf(el) { var s = el.querySelector('.sub'), m = s && s.textContent.match(/(\d{1,2})\.(\d{1,2})/); return m ? (+m[1]) * 100 + (+m[2]) : 0; }
