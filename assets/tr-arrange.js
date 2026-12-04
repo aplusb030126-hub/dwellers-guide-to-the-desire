@@ -26,6 +26,7 @@
     'html body .trend .tr-field > .tr-e.tr-e.tr-e.is-top .kw:before{display:none!important}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e .no{order:-1;font-weight:900;font-size:.86em;letter-spacing:0;align-self:center;margin:0}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e .no:before{content:none!important;display:none!important}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e:not(.is-top) .no{display:none!important}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e .sub{margin:0!important;padding:0!important;font-size:.78em;font-weight:700;color:var(--muted,#46524f)!important;opacity:.85;letter-spacing:.02em;font-variant-numeric:tabular-nums}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e.is-new .sub:after{content:"NEW";margin-left:.55em;font-family:var(--f-g);font-size:.8em;font-weight:800;letter-spacing:.06em;color:var(--accent,#b8402e)}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e[data-plan]:hover{border-color:var(--ink,#111312)}' +
@@ -56,7 +57,13 @@
 
   function chips() { return [].slice.call(field.querySelectorAll(':scope > .tr-e')).filter(function (el) { return !el.classList.contains('is-past'); }); }
   function keyOf(el) { var s = el.querySelector('.sub'), m = s && s.textContent.match(/(\d{1,2})\.(\d{1,2})/); return m ? (+m[1]) * 100 + (+m[2]) : 0; }
-  function rankOf(el) { var r = el.querySelector('.rk'); return r ? parseInt(r.textContent, 10) || 99 : 99; }
+  function rankOf(el) { return +el.dataset.drank || 99; }
+  // the 1–10 marks belong to the day the slider points at; every other chip shows the magnifier
+  function setRank(el, cut) {
+    var r = keyOf(el) === cut ? (+el.dataset.drank || 0) : 0, no = el.querySelector('.no');
+    if (r) { if (!no) { no = document.createElement('span'); no.className = 'no rk'; el.insertBefore(no, el.firstChild); } no.textContent = r + '위'; }
+    el.classList.toggle('is-top', !!r);
+  }
   function label(k) { return String(Math.floor(k / 100)).padStart(2, '0') + '.' + String(k % 100).padStart(2, '0'); }
 
   function rel(el) {
@@ -116,8 +123,10 @@
     var cut = dates[level] || 0;
 
     // who is in: the chosen days, newest first, today's ranking leading
+    els.forEach(function (el) { setRank(el, cut); });
     var want = els.filter(function (el) { return keyOf(el) >= cut && !el.classList.contains('is-drag'); });
-    want.sort(function (a, b) { return (keyOf(b) - keyOf(a)) || (rankOf(a) - rankOf(b)); });
+    // the chosen day's chart leads (1위 first), then newest first
+    want.sort(function (a, b) { var ra = keyOf(a) === cut ? rankOf(a) : 99, rb = keyOf(b) === cut ? rankOf(b) : 99; return (ra - rb) || (keyOf(b) - keyOf(a)); });
     // the same search on the same day shows once (the ranked one wins)
     var seen = {};
     want = want.filter(function (el) { var k = el.querySelector('.kw'), t = ((k && (k.dataset.full || k.textContent)) || '').trim() + '|' + keyOf(el); if (seen[t]) return false; seen[t] = 1; return true; });
@@ -143,31 +152,40 @@
       } else {   // narrow: above and below the search box instead
         regions = [{ a: gx, b: W - gx, y0: top, y1: br.y - 52, right: false }, { a: gx, b: W - gx, y0: br.y + br.h + 112, y1: bot, right: false }];
       }
-      regions.forEach(function (g) { g.y = g.y0; g.row = []; });
-      var order = want.map(function (_, i) { return i; });
-      for (var i = order.length - 1; i > 0; i--) { var k = Math.floor(rnd() * (i + 1)); var t = order[i]; order[i] = order[k]; order[k] = t; }
       var rowGap = 4, colGap = 5;
       function rowW(g) { return g.row.reduce(function (n, it) { return n + it.w + colGap; }, 0); }
-      function flush(g) {
-        if (!g.row.length) return;
-        var w = rowW(g) - colGap, x = g.right ? g.b - w : g.a, h = 0;
-        g.row.forEach(function (it) { it.x = x; it.y = g.y; x += it.w + colGap; h = Math.max(h, it.h); placed.push({ x: it.x, y: it.y, w: it.w, h: it.h }); shown.push(it); });
-        g.y += h + rowGap; g.row = [];
-      }
-      order.forEach(function (i) {
-        var it = { el: want[i], w: sz[i].w, h: sz[i].h };
-        // the pile that is lower takes it (with a little chance, so the two differ)
-        var pick = regions.slice().sort(function (p, q) { return ((p.y - p.y0) / (p.y1 - p.y0 || 1) + rnd() * 0.08) - ((q.y - q.y0) / (q.y1 - q.y0 || 1) + rnd() * 0.08); });
-        for (var n = 0; n < pick.length; n++) {
-          var g = pick[n];
-          if (it.w > g.b - g.a) continue;
-          if (rowW(g) + it.w > g.b - g.a) flush(g);
-          var rh = Math.max(it.h, g.row.reduce(function (m, r) { return Math.max(m, r.h); }, 0));
-          if (g.y + rh > g.y1) continue;
-          g.row.push(it); return;
+      // pack chips in the given order; returns what fit, with positions
+      function pack(order) {
+        var out = [];
+        regions.forEach(function (g) { g.y = g.y0; g.row = []; });
+        function flush(g) {
+          if (!g.row.length) return;
+          var w = rowW(g) - colGap, x = g.right ? g.b - w : g.a, h = 0;
+          g.row.forEach(function (it) { it.x = x; it.y = g.y; x += it.w + colGap; h = Math.max(h, it.h); out.push(it); });
+          g.y += h + rowGap; g.row = [];
         }
-      });
-      regions.forEach(flush);
+        order.forEach(function (i) {
+          var it = { i: i, el: want[i], w: sz[i].w, h: sz[i].h };
+          // the pile that is lower takes it (with a little chance, so the two differ)
+          var pick = regions.slice().sort(function (p, q) { return ((p.y - p.y0) / (p.y1 - p.y0 || 1) + rnd() * 0.08) - ((q.y - q.y0) / (q.y1 - q.y0 || 1) + rnd() * 0.08); });
+          for (var n = 0; n < pick.length; n++) {
+            var g = pick[n];
+            if (it.w > g.b - g.a) continue;
+            if (rowW(g) + it.w > g.b - g.a) flush(g);
+            var rh = Math.max(it.h, g.row.reduce(function (m, r) { return Math.max(m, r.h); }, 0));
+            if (g.y + rh > g.y1) continue;
+            g.row.push(it); return;
+          }
+        });
+        regions.forEach(flush);
+        return out;
+      }
+      function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var k = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[k]; a[k] = t; } return a; }
+      // who fits is decided in priority order (the day's 1–10 first, then newest); then those are dealt out at random
+      var prio = want.map(function (_, i) { return i; });
+      var fit = pack(prio), keep = fit.map(function (it) { return it.i; }), res = fit;
+      for (var tr = 0; tr < 8; tr++) { var r2 = pack(shuffled(keep)); if (r2.length === keep.length) { res = r2; break; } }
+      res.forEach(function (it) { placed.push({ x: it.x, y: it.y, w: it.w, h: it.h }); shown.push(it); });
       shown.forEach(function (it) { place(it.el, it.x, it.y, true); });
     } else {
       // scattered: each chip takes the free spot farthest from the others (a few tries each), so the sheet fills evenly

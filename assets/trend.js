@@ -27,7 +27,7 @@
     var YR = String(new Date().getFullYear()), DPy = DP.filter(function (p) { return String(p.at || '').slice(0, 4) === YR; });
     if (DPy.length) DP = DPy;
     function md(s) { var m = String(s || '').match(/\d{4}\.(\d{2})\.(\d{2})/); return m ? m[1] + '.' + m[2] : s; }
-    var drive = DP.length > 0, planIdx = [], planNo = [], planDate = [], planBand = [], planRank = [];
+    var drive = DP.length > 0, planIdx = [], planNo = [], planDate = [], planBand = [], planRank = [], dayRank = [];
     var FULL = 40, FADE = 30; // newest FULL stay solid, the next FADE grow fainter, older ones are not shown
     if (drive) {
       var srt = DP.map(function (p) { return { p: p, i: window.__extraPlans.indexOf(p) }; })
@@ -42,6 +42,14 @@
       var lastB = srt.length ? bOf(srt[0].p) : '', today = srt.filter(function (x) { return bOf(x.p) === lastB; }).map(function (x) { return x.p; })
         .sort(function (a, b) { return a.no < b.no ? -1 : 1; });
       planRank = srt.map(function (x) { var r = today.indexOf(x.p); return r >= 0 && r < 10 ? r + 1 : 0; });
+      // each day's own chart: that day's last full snapshot (10 searches), ranked 1–10 by plan number
+      var byDay = {};
+      srt.forEach(function (x, i) { var d = planDate[i], b = bOf(x.p); (byDay[d] = byDay[d] || {}); (byDay[d][b] = byDay[d][b] || []).push(i); });
+      Object.keys(byDay).forEach(function (d) {
+        var bs = Object.keys(byDay[d]).sort(), pickB = bs[bs.length - 1];
+        for (var j = bs.length - 1; j >= 0; j--) if (byDay[d][bs[j]].length >= 10) { pickB = bs[j]; break; }
+        byDay[d][pickB].slice().sort(function (a, b) { return srt[a].p.no < srt[b].p.no ? -1 : 1; }).slice(0, 10).forEach(function (i, r) { dayRank[i] = r + 1; });
+      });
     }
     function fadeOf(r) { return r < FULL ? 1 : Math.max(0, 1 - (r - FULL + 1) / (FADE + 1)); }
 
@@ -82,6 +90,7 @@
         el.style.setProperty('--fade', f.toFixed(3));
         el.style.setProperty('--fade', (0.35 + 0.65 * f).toFixed(3)); el.style.setProperty('--fblur', ((1 - f) * 0.5).toFixed(2) + 'px');
         el.dataset.plan = planIdx[qi];
+        if (dayRank[qi]) el.dataset.drank = dayRank[qi];
         el.setAttribute('data-cursor', 'READ ↗');
       }
       field.appendChild(el);
