@@ -10,7 +10,7 @@
   var stage = sec.querySelector('.statement-sticky'), field = sec.querySelector('.tr-field');
   if (!stage || !field) return;
 
-  var mode = 'scatter', box = null, level = 0, dates = [], ready = false, seed = (Date.now() % 2147483646) + 1;
+  var mode = 'stack', box = null, level = 0, dates = [], ready = false, seed = (Date.now() % 2147483646) + 1;
   function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
 
   var css = document.createElement('style');
@@ -18,6 +18,20 @@
     'html .trend .tr-field.tr-arr > .tr-e{transition:opacity .5s steps(3) var(--d,0ms),left .8s cubic-bezier(.2,.8,.2,1),top .8s cubic-bezier(.2,.8,.2,1)}' +
     'html .trend .tr-field.tr-arr > .tr-e.is-drag{transition:none!important}' +
     'html .trend .tr-field > .tr-e.is-off{opacity:0!important;pointer-events:none;transition:opacity .35s ease!important}' +
+    /* one pill per search: [rank or magnifier] keyword  date  NEW  × */
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e{display:inline-flex;align-items:center;column-gap:.42em;padding:.3em 1.75em .32em .62em;border:1px solid rgba(17,19,18,.3);border-radius:1.1em;white-space:nowrap;line-height:1.1;' +
+      'background:rgba(255,255,255,.5) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 10%27%3E%3Cpath d=%27M2 2l6 6M8 2l-6 6%27 stroke=%27%236b6f6d%27 stroke-width=%271.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E") no-repeat right .62em center/.56em .56em}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e .kw{border:0!important;background:none!important;padding:0!important;box-shadow:none!important;margin:0;line-height:1.1;display:inline-flex;align-items:center}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e .kw:after{content:none!important}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e.is-top .kw:before{display:none!important}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e .no{order:-1;font-weight:900;font-size:.86em;letter-spacing:0;align-self:center;margin:0}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e .no:before{content:none!important;display:none!important}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e .sub{margin:0!important;padding:0!important;font-size:.78em;font-weight:700;color:var(--muted,#46524f)!important;opacity:.85;letter-spacing:.02em;font-variant-numeric:tabular-nums}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e.is-new .sub:after{content:"NEW";margin-left:.55em;font-family:var(--f-g);font-size:.8em;font-weight:800;letter-spacing:.06em;color:var(--accent,#b8402e)}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e[data-plan]:hover{border-color:var(--ink,#111312)}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e.is-drag{box-shadow:0 8px 22px -8px rgba(17,19,18,.45);border-color:var(--ink,#111312);background-color:rgba(255,255,255,.85)}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e.is-drag .sub,html body .trend .tr-field > .tr-e.tr-e.tr-e.is-drag .no{opacity:1}' +
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e.is-desire{border-color:var(--accent,#b8402e)}' +
     '.tr-time{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:25;display:grid;grid-template-columns:auto auto auto;align-items:center;column-gap:12px;row-gap:7px;' +
       'font:800 10.5px/1 var(--f-g,"Inter Tight",sans-serif);letter-spacing:.08em;color:var(--ink,#111312);opacity:0;transition:opacity .6s ease;pointer-events:none}' +
     '.trend.is-in .tr-time{opacity:1;pointer-events:auto}' +
@@ -119,34 +133,41 @@
     };
 
     if (mode === 'stack') {
-      // both sides of the plan: loose rows, left side flush left, right side flush right, order dealt at random
-      var cx = W / 2, x0 = box ? box.x0 - 28 : W * 0.3, x1 = box ? box.x1 + 28 : W * 0.7;
-      var sides = [{ a: gx, b: Math.max(gx, x0), y: top, row: [], right: false }, { a: Math.min(W - gx, x1), b: W - gx, y: top, row: [], right: true }];
+      // bricks: tight rows piled on both sides of the middle (the search box, or the plan when one shows);
+      // left pile flush left, right pile flush right, the order dealt at random
+      var bar = sec.querySelector('.tr-search'), br = bar ? rel(bar) : { x: W * 0.35, y: H * 0.45, w: W * 0.3, h: 50 };
+      var x0 = box ? Math.min(box.x0, br.x) - 22 : br.x - 22, x1 = box ? Math.max(box.x1, br.x + br.w) + 22 : br.x + br.w + 22;
+      var regions;
+      if (x0 - gx >= 170 && W - gx - x1 >= 170) {
+        regions = [{ a: gx, b: x0, y0: top, y1: bot, right: false }, { a: x1, b: W - gx, y0: top, y1: bot, right: true }];
+      } else {   // narrow: above and below the search box instead
+        regions = [{ a: gx, b: W - gx, y0: top, y1: br.y - 52, right: false }, { a: gx, b: W - gx, y0: br.y + br.h + 112, y1: bot, right: false }];
+      }
+      regions.forEach(function (g) { g.y = g.y0; g.row = []; });
       var order = want.map(function (_, i) { return i; });
       for (var i = order.length - 1; i > 0; i--) { var k = Math.floor(rnd() * (i + 1)); var t = order[i]; order[i] = order[k]; order[k] = t; }
-      var rowGap = 6, colGap = 7;
-      function flush(s) {
-        if (!s.row.length) return;
-        var rowW = s.row.reduce(function (n, it) { return n + it.w; }, 0) + colGap * (s.row.length - 1);
-        var x = s.right ? s.b - rowW : s.a, h = 0;
-        s.row.forEach(function (it) { it.x = x; it.y = s.y; x += it.w + colGap; h = Math.max(h, it.h); placed.push({ x: it.x, y: it.y, w: it.w, h: it.h }); shown.push(it); });
-        s.y += h + rowGap; s.row = [];
+      var rowGap = 4, colGap = 5;
+      function rowW(g) { return g.row.reduce(function (n, it) { return n + it.w + colGap; }, 0); }
+      function flush(g) {
+        if (!g.row.length) return;
+        var w = rowW(g) - colGap, x = g.right ? g.b - w : g.a, h = 0;
+        g.row.forEach(function (it) { it.x = x; it.y = g.y; x += it.w + colGap; h = Math.max(h, it.h); placed.push({ x: it.x, y: it.y, w: it.w, h: it.h }); shown.push(it); });
+        g.y += h + rowGap; g.row = [];
       }
-      function rowW(s) { return s.row.reduce(function (n, it) { return n + it.w + colGap; }, 0); }
       order.forEach(function (i) {
         var it = { el: want[i], w: sz[i].w, h: sz[i].h };
-        // the side with less piled up takes it (a little randomness so the piles differ)
-        var pick = sides.slice().sort(function (p, q) { return (p.y + rowW(p) * 0.04 + rnd() * 30) - (q.y + rowW(q) * 0.04 + rnd() * 30); });
-        for (var n = 0; n < 2; n++) {
-          var s = pick[n], span = s.b - s.a;
-          if (it.w > span) continue;
-          if (rowW(s) + it.w > span) flush(s);
-          var rh = Math.max(it.h, s.row.reduce(function (m, r) { return Math.max(m, r.h); }, 0));
-          if (s.y + rh > bot) continue;
-          s.row.push(it); return;
+        // the pile that is lower takes it (with a little chance, so the two differ)
+        var pick = regions.slice().sort(function (p, q) { return ((p.y - p.y0) / (p.y1 - p.y0 || 1) + rnd() * 0.08) - ((q.y - q.y0) / (q.y1 - q.y0 || 1) + rnd() * 0.08); });
+        for (var n = 0; n < pick.length; n++) {
+          var g = pick[n];
+          if (it.w > g.b - g.a) continue;
+          if (rowW(g) + it.w > g.b - g.a) flush(g);
+          var rh = Math.max(it.h, g.row.reduce(function (m, r) { return Math.max(m, r.h); }, 0));
+          if (g.y + rh > g.y1) continue;
+          g.row.push(it); return;
         }
       });
-      sides.forEach(flush);
+      regions.forEach(flush);
       shown.forEach(function (it) { place(it.el, it.x, it.y, true); });
     } else {
       // scattered: each chip takes the free spot farthest from the others (a few tries each), so the sheet fills evenly
@@ -186,7 +207,7 @@
   window.__trArrange = {
     shuffle: function () { seed += 7919; arrange(true); },
     stack: function (b) { mode = 'stack'; box = b; seed += 104729; arrange(true); },
-    scatter: function () { mode = 'scatter'; box = null; seed += 15485863; arrange(true); },
+    scatter: function () { mode = 'stack'; box = null; seed += 15485863; arrange(true); },
     refresh: function () { arrange(true); }
   };
 })();
