@@ -25,8 +25,8 @@
       'padding:7px 14px 6px;border:0;background:none;font:800 13px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;letter-spacing:.12em;color:var(--ink,#111312);cursor:pointer;' +
       'transition:opacity .8s ease .6s,transform .8s ease .6s,color .3s ease}' +
     '.tr-pv-go:hover{color:var(--accent,#b8402e)}' +
-    'html.tr-pv .tr-pv-go{opacity:1;transform:translate(-50%,0);pointer-events:auto;animation:tr-pv-b 2.4s ease-in-out 1.6s infinite}' +
-    '@keyframes tr-pv-b{0%,100%{opacity:1}50%{opacity:.55}}';
+    'html.tr-pv .tr-pv-go{opacity:1;transform:translate(-50%,0);pointer-events:auto;animation:tr-pv-b 1s steps(1) 1.4s infinite}' +
+    '@keyframes tr-pv-b{0%{opacity:1}50%{opacity:.12}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* the diagram: three stacked layers, joined by dotted threads */
