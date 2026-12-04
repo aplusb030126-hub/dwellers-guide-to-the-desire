@@ -1249,7 +1249,7 @@ document.addEventListener('click', function (e) {
     if (window.__trMode !== 'gate' || demoBusy || window.__trDropped || !atGate() || H.classList.contains('is-locked')) { if (window.__trMode === 'gate' && !atGate()) demoAt = 0; return; }
     var now = performance.now();
     if (!demoAt) { demoAt = now + 1500; return; }
-    if (now >= demoAt) { demoAt = now + 14000; demo(); }
+    if (now >= demoAt) { demoAt = now + 6000; demo(); }
   }, 300);
   function sheetRect(i) {
     var S = window.__cloud; if (!S || !S.positions || !S.positions[i] || !S.camera) return null;
