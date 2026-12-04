@@ -439,7 +439,7 @@
       }
       function held() { return bar.classList.contains('is-held'); }
       function run() {
-        if (held()) return setTimeout(run, 500);
+        if (held() || window.__trDropped) return setTimeout(run, 500);   // after the first real drop, no more example typing
         var q = next(), st = steps(q), i = 0;
         bar.classList.add('is-typing');
         (function type() {
@@ -1055,7 +1055,8 @@ document.addEventListener('click', function (e) {
   }
   function put(q, plan) {
     clearTimeout(holdT); clearTimeout(typeT);
-    window.__trDropped = true; heldPlan = plan; bar.classList.remove('is-desire'); bar.classList.add('is-held', 'is-typing');
+    window.__trDropped = true; heldPlan = plan;
+    document.querySelectorAll('.tr-ghost-chip,.tr-ghost-cur').forEach(function (g) { g.remove(); });   // stop an example drag mid-way bar.classList.remove('is-desire'); bar.classList.add('is-held', 'is-typing');
     var st = (window.__tsSteps || function (w) { return [w]; })(q), i = 0;
     out.textContent = '';
     (function type() {
@@ -1086,7 +1087,7 @@ document.addEventListener('click', function (e) {
     clearTimeout(holdT); clearTimeout(typeT); heldPlan = -1;
     bar.classList.remove('is-filled', 'is-desire', 'is-ready'); out.textContent = '';
     if (typeof window.__trPreviewHide === 'function') window.__trPreviewHide();
-    if (hint && !window.__trUnlocked) hint0();
+    if (hint && !window.__trUnlocked && !window.__trDropped) hint0();
     bar.classList.remove('is-held');
   }
   function go() {
