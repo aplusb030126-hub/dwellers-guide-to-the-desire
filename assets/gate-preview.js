@@ -84,23 +84,24 @@
 
   /* while a plan shows: searches sitting over the middle of the plan step a little toward the edges */
   var spreadCss = document.createElement('style');
-  spreadCss.textContent = '.tr-field > .tr-e{transition:translate .9s cubic-bezier(.2,.7,.2,1)}.tr-field > .tr-e.is-drag{transition:none}';
+  spreadCss.textContent = 'html .trend .tr-field > .tr-e{transition:opacity .5s steps(3) var(--d,0ms),translate .75s cubic-bezier(.2,.8,.2,1) 0s}' +
+    'html .trend.is-in .tr-field > .tr-e.is-gone{transition:opacity .5s steps(3) 0s,translate .75s cubic-bezier(.2,.8,.2,1) 0s}html .tr-field > .tr-e.is-drag{transition:none!important}';
   document.head.appendChild(spreadCss);
   function spread() {
     if (!dots.length) return;
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (var i = 0; i < dots.length; i++) { var o = dots[i]; if (o.x < x0) x0 = o.x; if (o.x > x1) x1 = o.x; if (o.y < y0) y0 = o.y; if (o.y > y1) y1 = o.y; }
-    var srr = sticky.getBoundingClientRect(), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = (x1 - x0) / 2, hh = (y1 - y0) / 2;
-    var MAX = Math.min(120, srr.width * 0.075);
-    field.querySelectorAll(':scope > .tr-e').forEach(function (el) {
-      if (el.classList.contains('is-drag')) return;
-      el.style.translate = '';
+    var srr = sticky.getBoundingClientRect(), cx = (x0 + x1) / 2, PAD = 18, MAXP = Math.min(320, srr.width * 0.2);
+    var els = [].slice.call(field.querySelectorAll(':scope > .tr-e')).filter(function (el) { return !el.classList.contains('is-drag'); });
+    els.forEach(function (el) {
       var r = el.getBoundingClientRect(); if (!r.width) return;
-      var ex = r.left + r.width / 2 - srr.left, ey = r.top + r.height / 2 - srr.top;
-      var nx = (ex - cx) / hw, ny = (ey - cy) / hh, d = Math.max(Math.abs(nx), Math.abs(ny));
-      if (d >= 1) return;                                   // already outside the plan
-      var k = MAX * (1 - d * 0.5), sx = nx >= 0 ? 1 : -1;
-      el.style.translate = Math.round(sx * k) + 'px ' + Math.round(ny * k * 0.25) + 'px';   // mostly sideways, a touch up/down
+      var cur0 = parseFloat(el.style.translate) || 0;                     // measure from its own place, not where it was pushed
+      var l = r.left - srr.left - cur0, t = r.top - srr.top, w = r.width, h = r.height;
+      if (l + w < x0 || l > x1 || t + h < y0 || t > y1) { el.style.translate = ''; return; }   // not over the plan
+      var right = l + w / 2 >= cx;
+      var dx = right ? (x1 + PAD - l) : (x0 - PAD - (l + w));             // clear the plan, all at once
+      dx = Math.max(-MAXP, Math.min(MAXP, dx));
+      el.style.translate = Math.round(dx) + 'px 0px';
     });
   }
   function unspread() { field.querySelectorAll(':scope > .tr-e').forEach(function (el) { el.style.translate = ''; }); }
