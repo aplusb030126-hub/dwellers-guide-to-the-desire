@@ -130,6 +130,15 @@
       var laneW = cols >= 14 ? 5 : cols >= 10 ? 5 : 6;
       var lanes = [];
       for (var c0 = 0; c0 < cols; c0 += laneW) lanes.push([c0, Math.min(cols, c0 + laneW)]);
+      // with the arranger on, every search is made up front; tr-arrange.js places them (no overlaps, date slider, side stacks)
+      if (drive && window.__trArrangeOn !== false) {
+        for (var qq = 0; qq < Q.length; qq++) {
+          var aqi = order[qq], ael = make(aqi, false), aat = rr(0.25, 0.97);
+          ael.style.setProperty('--d', Math.round(rr(0, 1300)) + 'ms'); ael.dataset.at = aat.toFixed(4);
+          entries.push({ el: ael, qi: aqi, past: false, at: aat, gone: false, sub: ael.querySelector('.sub') });
+        }
+        lanes = [];
+      }
       lanes.forEach(function (ln) {
         var y = y0 + lh * Math.round(rr(0, 3)), ind = 0;
         while (y < y1) {
@@ -1018,6 +1027,7 @@ document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('.tr-e[data-plan]');
     if (el && (coarse || e.pointerType === 'touch') && !el.classList.contains('is-gone')) {
       e.stopPropagation(); e.preventDefault(); put(kwOf(el), +el.dataset.plan); if (hint) hint.classList.add('is-done');
+      if (window.__trArrange) window.__trArrange.shuffle();
     }
   }, true);
 
@@ -1028,7 +1038,7 @@ document.addEventListener('click', function (e) {
     field.classList.add('has-sink'); el.classList.add('is-sink'); el.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(.55)';
     setTimeout(function () {
       el.classList.remove('is-sink', 'is-drag'); el.style.transform = ''; field.classList.remove('has-sink');
-      el.style.left = d.l0 + 'px'; el.style.top = d.t0 + 'px';
+      if (window.__trArrange) { el._jump = true; window.__trArrange.shuffle(); } else { el.style.left = d.l0 + 'px'; el.style.top = d.t0 + 'px'; }
       el.classList.add('is-back'); setTimeout(function () { el.classList.remove('is-back'); }, 600);
     }, 380);
     put(kwOf(el), +el.dataset.plan);

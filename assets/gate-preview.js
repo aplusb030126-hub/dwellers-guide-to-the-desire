@@ -82,30 +82,14 @@
     if (k < 1) raf = requestAnimationFrame(draw);
   }
 
-  /* while a plan shows: searches sitting over the middle of the plan step a little toward the edges */
-  var spreadCss = document.createElement('style');
-  spreadCss.textContent = 'html .trend .tr-field > .tr-e{transition:opacity .5s steps(3) var(--d,0ms),translate .75s cubic-bezier(.2,.8,.2,1) 0s}' +
-    'html .trend.is-in .tr-field > .tr-e.is-gone{transition:opacity .5s steps(3) 0s,translate .75s cubic-bezier(.2,.8,.2,1) 0s}html .tr-field > .tr-e.is-drag{transition:none!important}';
-  document.head.appendChild(spreadCss);
+  /* while a plan shows: the searches leave the middle and pile up on both sides (tr-arrange.js) */
   function spread() {
-    if (!dots.length) return;
+    if (!dots.length || !window.__trArrange) return;
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (var i = 0; i < dots.length; i++) { var o = dots[i]; if (o.x < x0) x0 = o.x; if (o.x > x1) x1 = o.x; if (o.y < y0) y0 = o.y; if (o.y > y1) y1 = o.y; }
-    var srr = sticky.getBoundingClientRect(), cx = (x0 + x1) / 2, PAD = 18, MAXP = Math.min(320, srr.width * 0.2);
-    var els = [].slice.call(field.querySelectorAll(':scope > .tr-e')).filter(function (el) { return !el.classList.contains('is-drag'); });
-    els.forEach(function (el) {
-      var r = el.getBoundingClientRect(); if (!r.width) return;
-      var cur0 = parseFloat(el.style.translate) || 0;                     // measure from its own place, not where it was pushed
-      var l = r.left - srr.left - cur0, t = r.top - srr.top, w = r.width, h = r.height;
-      if (l + w < x0 || l > x1 || t + h < y0 || t > y1) { el.style.translate = ''; return; }   // not over the plan
-      var right = l + w / 2 >= cx;
-      var dx = right ? (x1 + PAD - l) : (x0 - PAD - (l + w));             // clear the plan, all at once
-      dx = Math.max(-MAXP, Math.min(MAXP, dx));
-      el.style.translate = Math.round(dx) + 'px 0px';
-    });
+    window.__trArrange.stack({ x0: x0, x1: x1, y0: y0, y1: y1 });
   }
-  function unspread() { field.querySelectorAll(':scope > .tr-e').forEach(function (el) { el.style.translate = ''; }); }
-  field.addEventListener('pointerdown', function (e) { var el = e.target.closest && e.target.closest('.tr-e'); if (el) { el.style.transition = 'none'; el.style.translate = ''; requestAnimationFrame(function () { el.style.transition = ''; }); } }, true);
+  function unspread() { if (window.__trArrange) window.__trArrange.scatter(); }
   function show(i) {
     var p = (window.__extraPlans || [])[i]; if (!p || !p.image) return;
     if (cur === i && document.documentElement.classList.contains('tr-pv')) return;   // already showing
