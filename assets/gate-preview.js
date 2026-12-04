@@ -81,6 +81,30 @@
     for (var i = 0; i < dots.length; i++) { var o = dots[i]; if (o.d > k) continue; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 6.2832); ctx.fill(); }
     if (k < 1) raf = requestAnimationFrame(draw);
   }
+
+  /* while a plan shows: searches sitting over the middle of the plan step a little toward the edges */
+  var spreadCss = document.createElement('style');
+  spreadCss.textContent = '.tr-field > .tr-e{transition:translate .9s cubic-bezier(.2,.7,.2,1)}.tr-field > .tr-e.is-drag{transition:none}';
+  document.head.appendChild(spreadCss);
+  function spread() {
+    if (!dots.length) return;
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (var i = 0; i < dots.length; i++) { var o = dots[i]; if (o.x < x0) x0 = o.x; if (o.x > x1) x1 = o.x; if (o.y < y0) y0 = o.y; if (o.y > y1) y1 = o.y; }
+    var srr = sticky.getBoundingClientRect(), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = (x1 - x0) / 2, hh = (y1 - y0) / 2;
+    var MAX = Math.min(120, srr.width * 0.075);
+    field.querySelectorAll(':scope > .tr-e').forEach(function (el) {
+      if (el.classList.contains('is-drag')) return;
+      el.style.translate = '';
+      var r = el.getBoundingClientRect(); if (!r.width) return;
+      var ex = r.left + r.width / 2 - srr.left, ey = r.top + r.height / 2 - srr.top;
+      var nx = (ex - cx) / hw, ny = (ey - cy) / hh, d = Math.max(Math.abs(nx), Math.abs(ny));
+      if (d >= 1) return;                                   // already outside the plan
+      var k = MAX * (1 - d * 0.5), sx = nx >= 0 ? 1 : -1;
+      el.style.translate = Math.round(sx * k) + 'px ' + Math.round(ny * k * 0.25) + 'px';   // mostly sideways, a touch up/down
+    });
+  }
+  function unspread() { field.querySelectorAll(':scope > .tr-e').forEach(function (el) { el.style.translate = ''; }); }
+  field.addEventListener('pointerdown', function (e) { var el = e.target.closest && e.target.closest('.tr-e'); if (el) { el.style.transition = 'none'; el.style.translate = ''; requestAnimationFrame(function () { el.style.transition = ''; }); } }, true);
   function show(i) {
     var p = (window.__extraPlans || [])[i]; if (!p || !p.image) return;
     if (cur === i && document.documentElement.classList.contains('tr-pv')) return;   // already showing
@@ -91,10 +115,11 @@
       var sb = sec.querySelector('.tr-search'), srr = sticky.getBoundingClientRect();
       if (sb) { var b = sb.getBoundingClientRect(); goBtn.style.top = (b.bottom - srr.top + 18) + 'px'; }   // right under the bar, where the hint was
       document.documentElement.classList.add('tr-pv');
+      spread();
     };
     img.src = p.image;
   }
-  function hide() { cur = -1; document.documentElement.classList.remove('tr-pv'); setTimeout(function () { if (cur < 0) { cancelAnimationFrame(raf); ctx.clearRect(0, 0, cv.width, cv.height); } }, 1500); }
+  function hide() { cur = -1; document.documentElement.classList.remove('tr-pv'); unspread(); setTimeout(function () { if (cur < 0) { cancelAnimationFrame(raf); ctx.clearRect(0, 0, cv.width, cv.height); } }, 1500); }
   // into the cloud, framing this plan
   function toCloud(i) {
     if (i == null || i < 0) i = cur; if (i < 0) return;
