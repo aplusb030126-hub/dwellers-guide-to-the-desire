@@ -30,21 +30,21 @@
   var specks = [], lines = [], pulse = 0, nextPulse = 3 + Math.random() * 5, last = 0;
   function speck(x, y) {
     var dark = Math.random() < 0.22;
-    specks.push({ x: x, y: y, s: Math.random() < 0.8 ? 1.2 : 2, life: 0.25 + Math.random() * 1.6, age: 0,
-      c: dark ? '38,56,52' : '240,247,244', a: dark ? 0.45 : 0.55 + Math.random() * 0.45, fl: Math.random() < 0.5 });
+    specks.push({ x: x, y: y, s: Math.random() < 0.7 ? 1.6 : 2.4, life: 0.25 + Math.random() * 1.6, age: 0,
+      c: dark ? '38,56,52' : '240,247,244', a: dark ? 0.55 : 0.7 + Math.random() * 0.3, fl: Math.random() < 0.5 });
   }
   function step(dt) {
     // specks: a few new ones every moment, now and then a small cluster
-    var n = dt * 14; while (n > 0) { if (Math.random() < n) speck(Math.random() * W, Math.random() * H); n -= 1; }
-    if (Math.random() < dt * 0.35) {
+    var n = dt * 22; while (n > 0) { if (Math.random() < n) speck(Math.random() * W, Math.random() * H); n -= 1; }
+    if (Math.random() < dt * 0.5) {
       var cx = Math.random() * W, cy = Math.random() * H, k = 5 + (Math.random() * 9 | 0);
       for (var i = 0; i < k; i++) speck(cx + (Math.random() - .5) * 140, cy + (Math.random() - .5) * 90);
     }
     // a hairline scan line, sometimes two
-    if (Math.random() < dt * 0.8) {
+    if (Math.random() < dt * 1.1) {
       var x = Math.random() * W, m = Math.random() < 0.25 ? 2 : 1;
       for (var j = 0; j < m; j++) lines.push({ x: x + j * (20 + Math.random() * 120), life: 0.08 + Math.random() * 0.5, age: 0,
-        a: 0.25 + Math.random() * 0.45, v: (Math.random() - .5) * 30, dark: Math.random() < 0.2 });
+        a: 0.4 + Math.random() * 0.4, v: (Math.random() - .5) * 30, dark: Math.random() < 0.2 });
     }
     // the field breathes: a faint brightening every few seconds
     nextPulse -= dt; if (nextPulse < 0) { pulse = 1; nextPulse = 4 + Math.random() * 7; }
@@ -56,7 +56,7 @@
   function draw() {
     size();
     ctx.clearRect(0, 0, W, H);
-    if (pulse > 0) { ctx.fillStyle = 'rgba(232,242,238,' + (0.09 * pulse).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+    if (pulse > 0) { ctx.fillStyle = 'rgba(232,242,238,' + (0.12 * pulse).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
     for (var i = 0; i < specks.length; i++) {
       var p = specks[i], t = p.age / p.life, a = p.a * Math.sin(Math.PI * t);
       if (p.fl && Math.random() < 0.3) a *= 0.2;                       // a flicker
