@@ -359,7 +359,7 @@
         if (!g) left++;
       });
       glow.style.opacity = String(0.9 * (1 - clamp((v - 0.7) / 0.28)));
-      leftEl.textContent = String(left).padStart(3, '0') + ' / ' + String(total).padStart(3, '0') + ' QUERIES';
+      if (leftEl) leftEl.textContent = String(left).padStart(3, '0') + ' / ' + String(total).padStart(3, '0') + ' QUERIES';
       if (numLeft) numLeft.textContent = String(left).padStart(3, '0');
     }
 
