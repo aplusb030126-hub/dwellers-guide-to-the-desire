@@ -1093,6 +1093,7 @@ document.addEventListener('click', function (e) {
   }
   function go() {
     if (heldPlan < 0 || !bar.classList.contains('is-ready')) return;
+    document.documentElement.classList.add('tr-searched');   // the magnifier has been found: it stops blinking for good
     // the search button brings up the plan behind the searches, as a preview (no result screen)
     if (typeof window.__trPreview === 'function') { clearTimeout(holdT); holdT = setTimeout(release, 60000); window.__trPreview(heldPlan); return; }
     var i = heldPlan; heldPlan = -1; clearTimeout(holdT); bar.classList.remove('is-ready'); if (hint) hint.classList.add('is-done');

@@ -453,5 +453,6 @@ html .tdgtd-sub .tdgtd-hint{margin-top:30px;font-family:"IBM Plex Mono","Courier
 
 /* desire shown: the magnifier blinks, asking to be clicked */
 html .tr-search.is-ready .ts-ic svg:last-of-type{animation:ts-magblink 1s steps(1) infinite!important}
+html.tr-searched .tr-search .ts-ic svg:last-of-type,html.tr-searched .tr-search .ts-go{animation:none!important}
 @keyframes ts-magblink{0%{opacity:1}50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){html .tr-search.is-ready .ts-ic svg:last-of-type{animation:none!important}}
