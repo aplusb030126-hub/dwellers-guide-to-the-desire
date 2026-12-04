@@ -1094,8 +1094,10 @@ document.addEventListener('click', function (e) {
   window.addEventListener('keydown', function (e) { if (e.key === 'Enter' && bar.classList.contains('is-filled')) go(); else if (e.key === 'Escape' && bar.classList.contains('is-held')) release(); });
 })();
 
-/* ───────── real-time sheet: chips drift slowly, and part around the cursor ───────── */
+/* ───────── real-time sheet: chips drift slowly, and part around the cursor ─────────
+   (switched off: the chips hold still and only move when the arrangement changes — see tr-arrange.js) */
 (function () {
+  return;
   var sec = document.getElementById('essay'); if (!sec) return;
   var field = sec.querySelector('.tr-field'); if (!field) return;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
