@@ -998,7 +998,7 @@ document.addEventListener('click', function (e) {
   var HINT0H = '<b class="hd-lead">실시간 검색어를 욕망으로 바꿔 보세요</b><span class="hd-how">' + HINT0 + '</span>';
   function hint0() { if (!hint) return; hint.innerHTML = HINT0H; hint.classList.remove('is-done'); }
   if (hint) { hint0(); hint.classList.add('hd-hint'); }
-  if (ic && !bar.querySelector('.ts-go')) { var tg = document.createElement('span'); tg.className = 'ts-go'; tg.textContent = 'SEARCH!'; ic.appendChild(tg); }
+  /* (the red SEARCH! label under the magnifier was removed — the blinking magnifier asks on its own) */
   function setHint(t) { if (!hint) return; hint.textContent = t; hint.classList.remove('is-done'); }
   field.addEventListener('pointerover', function (e) { var el = e.target.closest && e.target.closest('.tr-e[data-plan]'); if (el && !coarse) el.dataset.cursor = 'DRAG ✥'; });
   function kwOf(el) { var k = el.querySelector('.kw'); return (el.dataset.kw0 || (k && k.textContent) || '').trim(); }
