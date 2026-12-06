@@ -232,6 +232,12 @@
     clearTimeout(rt); rt = setTimeout(function () { ready = false; field.classList.remove('tr-arr'); arrange(false); }, 40);
   }).observe(field, { childList: true });
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { arrange(false); }, 220); });
+  // the pixel font arrives late and makes chips wider: lay them out again once fonts are in
+  if (document.fonts) {
+    var refit = function () { clearTimeout(rt); rt = setTimeout(function () { arrange(true); }, 60); };
+    if (document.fonts.ready) document.fonts.ready.then(refit);
+    document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', refit);
+  }
   if (field.querySelector('.tr-e')) arrange(false);
 
   window.__trArrange = {
