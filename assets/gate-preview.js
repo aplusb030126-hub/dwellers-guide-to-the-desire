@@ -13,7 +13,7 @@
     '.tr-dia .e{fill:none;stroke:rgba(17,19,18,.32);stroke-width:1}' +
     '.tr-dia .k{fill:none;stroke:rgba(17,19,18,.28);stroke-width:.8;stroke-dasharray:2 4}' +
     '.tr-dia .n{fill:var(--paper,#c8d6d2);stroke:rgba(17,19,18,.45);stroke-width:.8}' +
-    '.tr-dia .lb{font:800 10.5px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;letter-spacing:.08em;fill:rgba(17,19,18,.42)}' +
+    '.tr-dia .lb{font:800 10.5px/1 "Inter Tight","Kkakdugi KR","Noto Sans KR",sans-serif;letter-spacing:.08em;fill:rgba(17,19,18,.42)}' +
     '.tr-dia .ld{stroke:rgba(17,19,18,.3);stroke-width:.8}' +
     '.tr-dia .k{animation:tr-dash 14s linear infinite}@keyframes tr-dash{to{stroke-dashoffset:-120}}' +
     /* while the plan shows: the drifting, blurred layers behind go quiet — only the paper texture stays */
@@ -22,7 +22,7 @@
     '.tr-pv-c{position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease}' +
     'html.tr-pv .tr-pv-c{opacity:1}' +
     '.tr-pv-go{position:absolute;left:50%;top:0;transform:translate(-50%,8px);z-index:6;opacity:0;pointer-events:none;' +
-      'padding:7px 14px 6px;border:0;background:none;font:800 13px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;letter-spacing:.12em;color:var(--ink,#111312);cursor:pointer;' +
+      'padding:7px 14px 6px;border:0;background:none;font:800 13px/1 "Inter Tight","Kkakdugi KR","Noto Sans KR",sans-serif;letter-spacing:.12em;color:var(--ink,#111312);cursor:pointer;' +
       'transition:opacity .8s ease .6s,transform .8s ease .6s,color .3s ease}' +
     '.tr-pv-go:hover{color:var(--accent,#b8402e)}' +
     'html.tr-pv .tr-pv-go{opacity:1;transform:translate(-50%,0);pointer-events:auto;animation:tr-pv-b 1s steps(1) 1.4s infinite}' +

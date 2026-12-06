@@ -495,7 +495,7 @@
     '.tdgtd-cell{transition:height 1.1s cubic-bezier(.45,0,.2,1)}' +
     '.tdgtd-tiles{transition:opacity .8s ease}.tdgtd-logo.is-plan .tdgtd-tiles{opacity:0}' +
     '.tdgtd-logo.is-plan .tdgtd-frame{opacity:0!important;transition:opacity .5s}' +
-    '.tdgtd-hint{margin-top:22px;font-family:"Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;font-weight:800;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#46524f);opacity:0;transition:opacity .8s ease}' +
+    '.tdgtd-hint{margin-top:22px;font-family:"Inter Tight","Kkakdugi KR","Noto Sans KR",sans-serif;font-weight:800;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#46524f);opacity:0;transition:opacity .8s ease}' +
     '.tdgtd-hint.is-on{opacity:1;animation:tdgtd-blink 2.4s ease-in-out 1s infinite}' +
     '@keyframes tdgtd-blink{0%,100%{opacity:1}50%{opacity:.35}}' +
     '.tdgtd-lead .tdgtd-hint{margin-top:26px}' +
