@@ -1435,10 +1435,16 @@ document.addEventListener('click', function (e) {
       hd = aw.distanceTo(cam); var ap = S.project(aw); ax = ap.x; ay = ap.y;
       ah = 0.5 * (S.scales[a] || 1) * 1.25 / (Math.max(hd, 0.5) * tan) * (S.h / 2);   // half-width of the hero on screen
     }
+    // zooming in, the whole cloud opens out around the point you're heading for (like a map of pictures
+    // spreading apart), so you can steer between sheets instead of through a pile of them
+    var sp = Math.max(0, Math.min(1, (36 - C.D) / 26)); sp = sp * sp * (3 - 2 * sp);
+    var SPR = 1.6 * sp, tl = null;
+    if (SPR > 0.001) { if (!C.mi) C.mi = mw.clone(); C.mi.copy(mw).invert(); tl = C.pv.copy(C.T).applyMatrix4(C.mi).clone(); }
     for (var i = 0; i < C.base.length; i++) {
       var ox = 0, oy = 0, oz = 0;
+      if (tl) { ox = (C.base[i].x - tl.x) * SPR; oy = (C.base[i].y - tl.y) * SPR; oz = (C.base[i].z - tl.z) * SPR * 0.6; }
       if (st > 0) {
-        if (i === a) oz = 2.5 * st;
+        if (i === a) { ox = oy = 0; oz = 2.5 * st; }
         else {
           var w = C.pv.copy(C.base[i]).applyMatrix4(mw), dist = w.distanceTo(cam);
           if (dist < hd + 6 && dist > 0.3) {                                   // sheets in front of the hero, and the ones just behind it
@@ -1450,7 +1456,7 @@ document.addEventListener('click', function (e) {
             if (dd < req) {
               if (dd < 1) { vx = (i % 2 ? 1 : -1); vy = (i % 3 ? .5 : -.5); dd = Math.sqrt(vx * vx + vy * vy); }
               var f = (req - dd) * st, wpp = dist * 2 * tan / S.h;
-              ox = vx / dd * f * wpp; oy = -vy / dd * f * wpp;
+              ox += vx / dd * f * wpp; oy += -vy / dd * f * wpp;
             }
           }
         }
