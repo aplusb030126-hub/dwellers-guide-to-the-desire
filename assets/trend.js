@@ -1397,7 +1397,7 @@ document.addEventListener('click', function (e) {
     S.step = function (e) {
       this.yaw += this.yawV; this.pitch += this.pitchV;
       this.yawV *= Math.exp(-e * 6); this.pitchV *= Math.exp(-e * 6);
-      if (!this.pointer.down) { this.yaw *= Math.exp(-e * .06); this.pitch *= Math.exp(-e * .12); }
+      if (!this.pointer.down) { this.yaw *= Math.exp(-e * .02); this.pitch *= Math.exp(-e * .04); }
       this.pitch = Math.max(-.5, Math.min(.5, this.pitch));
       this.group.rotation.set(this.pitch, this.yaw + Math.sin(performance.now() * 5e-5) * .05, 0);
       this.group.updateMatrixWorld();
