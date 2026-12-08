@@ -522,7 +522,7 @@
 
   // the page does not scroll while the intro is up
   function hold(on) { H.classList.toggle('tdgtd-hold', on); }
-  function blockScroll(e) { if (state !== 'gone') { e.preventDefault(); } }
+  function blockScroll(e) { if (e.target && e.target.closest && e.target.closest('.rm, .ab')) return; if (state !== 'gone') { e.preventDefault(); } }
   window.addEventListener('wheel', blockScroll, { passive: false });
   window.addEventListener('touchmove', blockScroll, { passive: false });
   window.addEventListener('keydown', function (e) {

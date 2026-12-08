@@ -1181,7 +1181,7 @@ document.addEventListener('click', function (e) {
     if (m === 'archive') return !down && window.scrollY <= archY() + 2;      // the archive doesn't scroll back up into the cloud
     return false;
   }
-  function inBox(e) { return e.target && e.target.closest && e.target.closest('.sr-panel'); } // the result panel scrolls on its own
+  function inBox(e) { return e.target && e.target.closest && e.target.closest('.sr-panel, .rm, .ab'); } // the result panel scrolls on its own
   window.addEventListener('wheel', function (e) { if (inBox(e)) return; if (blocked(e.deltaY > 0)) e.preventDefault(); }, { passive: false });
   var ty = 0;
   window.addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { passive: true });
