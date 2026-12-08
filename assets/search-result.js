@@ -549,10 +549,10 @@
   (function () {
     var st = document.createElement('style');
     st.textContent =
-      'html body .detail .detail-sheet > .dg-json{position:absolute;inset:0;z-index:30;display:none;overflow:auto;margin:0;padding:28px 34px 40px;' +
-        'background:#f6f2e9;color:#1d1d1b;font-size:13px;line-height:1.55;font-family:"Courier New",GulimChe,DotumChe,"Nanum Gothic Coding",monospace!important;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
-      'html body .detail .detail-sheet > .dg-json.is-on{display:block;animation:dgj-in .35s ease}' +
-      '@keyframes dgj-in{from{opacity:0}to{opacity:1}}' +
+      'html body .detail .detail-sheet > .dg-json{position:absolute;top:0;right:0;bottom:0;left:var(--jl,0px);z-index:30;overflow:auto;margin:0;padding:28px 34px 40px;' +
+        'opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility 0s linear .7s;' +
+        'background:#f2f1ed;color:#1d1d1b;font-size:13px;line-height:1.55;font-family:"Courier New",GulimChe,DotumChe,"Nanum Gothic Coding",monospace!important;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
+      'html body .detail .detail-sheet > .dg-json.is-on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility 0s}' +
       'html body .detail .detail-sheet .detail-plan{cursor:pointer}';
     document.head.appendChild(st);
     function keyOf(p) {
@@ -570,7 +570,11 @@
         var jv = sheet.querySelector(':scope > .dg-json');
         if (!jv) { jv = document.createElement('pre'); jv.className = 'dg-json'; jv.setAttribute('data-cursor', 'BACK'); sheet.appendChild(jv); }
         jv.textContent = JSON.stringify(out, null, 2);
-        jv.dataset.k = p.id; jv.scrollTop = 0; jv.classList.add('is-on');
+        // only the part right of the dark side strip (the strip stays as it is)
+        var side = sheet.querySelector(':scope > .dg-side'), sr = sheet.getBoundingClientRect();
+        var jl = side && side.offsetWidth ? Math.round(side.getBoundingClientRect().right - sr.left) : 0;
+        jv.style.setProperty('--jl', jl + 'px');
+        jv.dataset.k = p.id; jv.scrollTop = 0; void jv.offsetWidth; jv.classList.add('is-on');
       });
     }
     document.addEventListener('click', function (e) {
