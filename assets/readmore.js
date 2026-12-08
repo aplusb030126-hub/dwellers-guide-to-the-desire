@@ -136,7 +136,7 @@
     fetch('./assets/process.json').then(function (r) { return r.json(); }).catch(function () { return {}; })
       .then(function (j) { book.innerHTML = build(j || {}); built = true; });
   }
-  function close() { document.documentElement.classList.remove('rm-on'); var ab = document.getElementById('about'); if (ab) { document.documentElement.classList.add('ab-on'); ab.setAttribute('aria-hidden', 'false'); } }   // back to About
+  function close() { document.documentElement.classList.remove('rm-on'); }   // straight back to the main page
   rm.addEventListener('click', function (e) { if (e.target === rm || e.target.closest('.rm-x')) close(); });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.documentElement.classList.contains('rm-on')) { e.stopImmediatePropagation(); close(); } }, true);
   window.__readMore = open;
