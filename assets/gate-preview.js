@@ -2,7 +2,7 @@
    Behind the searches stands a quiet diagram: three layers — 01 실시간 검색어 · 02 욕망 · 03 도면 —
    threaded by dotted lines. When a dropped search has decoded into its desire, the plan that came
    from it surfaces behind everything as a field of dots, like a preview; the diagram steps back.
-   No result screen: "TO THE DETAILS ↓" (or the search button) takes you to this plan in the cloud. */
+   No result screen: "TO THE ARCHIVES ↓" (or the search button) takes you to this plan in the cloud. */
 (function () {
   var sec = document.getElementById('essay'); if (!sec) return;
   var sticky = sec.querySelector('.statement-sticky'), field = sec.querySelector('.tr-field'); if (!sticky || !field) return;
@@ -52,7 +52,7 @@
   var cv = document.createElement('canvas'); cv.className = 'tr-pv-c'; cv.setAttribute('aria-hidden', 'true');
   sticky.insertBefore(cv, field);   // (the three-layer diagram is not shown)
   var goBtn = document.createElement('button'); goBtn.type = 'button'; goBtn.className = 'tr-pv-go'; goBtn.setAttribute('data-cursor', 'ENTER');
-  goBtn.innerHTML = 'TO THE DETAILS ↓';
+  goBtn.innerHTML = 'TO THE ARCHIVES ↓';
   sticky.appendChild(goBtn);
 
   /* the plan as dots */
