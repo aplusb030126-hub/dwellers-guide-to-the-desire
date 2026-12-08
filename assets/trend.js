@@ -1340,12 +1340,24 @@ document.addEventListener('click', function (e) {
 /* ───────── plan cloud: one even, cloud-shaped field — no scroll path; wheel zooms toward the cursor ───────── */
 (function () {
   var P = window.__extraPlans; if (!P || !P.length) return;
-  // seeded layout: dense in the middle, thinning toward the edges of a wide ellipsoid
-  var seed = 7919; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-  var RX = 25, RY = 7.5, RZ = 9, pts = [];
+  // seeded layout: a cumulus — six puffs on a flat base, taller toward the middle, a few loose sheets
+  var seed = 123; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function g() { return (rnd() + rnd() + rnd() - 1.5) * 2; }
+  var B = -6, PF = [], NP = 6, pts = [];
+  for (var k = 0; k < NP; k++) {
+    var px = -19 + 38 * k / (NP - 1) + g() * 1.2, dm = Math.max(0, 1 - (px / 22) * (px / 22));
+    var pr = 3 + dm * 4.6 + (k % 2 ? rnd() * 2.4 : 0);
+    PF.push({ x: px, y: B + pr * 0.95 + dm * 3.5 + (k % 2 ? 3.5 : 0) * dm, z: g() * 1.2, r: pr });
+  }
+  var PW = PF.map(function (q) { return Math.pow(q.r, 2.4); }), PT = PW.reduce(function (m, v) { return m + v; }, 0);
   for (var i = 0; i < P.length; i++) {
-    var u = rnd(), r = Math.pow(u, 0.95), th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1);
-    pts.push([Math.sin(ph) * Math.cos(th) * r * RX, Math.cos(ph) * r * RY, Math.sin(ph) * Math.sin(th) * r * RZ]);
+    var u = rnd() * PT, q = PF[PF.length - 1];
+    for (var c = 0; c < PF.length; c++) { u -= PW[c]; if (u <= 0) { q = PF[c]; break; } }
+    var rr = q.r * (rnd() < 0.05 ? 1.6 : 1);
+    var th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1), sr = rr * Math.pow(rnd(), 0.45);
+    var x = q.x + Math.sin(ph) * Math.cos(th) * sr, y = q.y + Math.cos(ph) * sr * 0.85, z = q.z + Math.sin(ph) * Math.sin(th) * sr * 0.8;
+    if (y < B) y = B - (B - y) * 0.15;
+    pts.push([x, y, z]);
   }
   for (var it = 0; it < 8; it++) {                       // nudge apart sheets that would sit on top of each other
     for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++) {
