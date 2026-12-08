@@ -551,7 +551,7 @@
     st.textContent =
       'html body .detail .detail-sheet > .dg-json{position:absolute;top:0;right:0;bottom:0;left:var(--jl,0px);z-index:30;overflow:auto;margin:0;padding:28px 34px 40px;' +
         'opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility 0s linear .7s;' +
-        'background:rgba(238,239,238,.86);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#1d1d1b;font-size:11.5px;line-height:1.55;font-family:"Courier New",GulimChe,DotumChe,"Nanum Gothic Coding",monospace!important;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
+        'background:rgba(238,239,238,.86);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#1d1d1b;font-size:12px;line-height:1.55;font-family:monospace!important;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
       'html body .detail .detail-sheet > .dg-json.is-on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility 0s}' +
       'html body .detail .detail-sheet .detail-plan{cursor:pointer}' +
       /* the side strip turns light with it (its inversion is undone), fading the same way */
