@@ -550,7 +550,7 @@
     var st = document.createElement('style');
     st.textContent =
       'html body .detail .detail-sheet > .dg-json{position:absolute;inset:0;z-index:30;display:none;overflow:auto;margin:0;padding:28px 34px 40px;' +
-        'background:#f6f2e9;color:#1d1d1b;font:13px/1.55 monospace;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
+        'background:#f6f2e9;color:#1d1d1b;font-size:13px;line-height:1.55;font-family:"Courier New",GulimChe,DotumChe,"Nanum Gothic Coding",monospace!important;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
       'html body .detail .detail-sheet > .dg-json.is-on{display:block;animation:dgj-in .35s ease}' +
       '@keyframes dgj-in{from{opacity:0}to{opacity:1}}' +
       'html body .detail .detail-sheet .detail-plan{cursor:pointer}';
