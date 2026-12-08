@@ -14,22 +14,23 @@
   var css =
     /* a black window (not the whole screen); the page behind stays dimly visible — click it to close */
     'html body .ab{z-index:2147483000!important;padding:clamp(14px,4vw,56px);background:rgba(170,190,185,.45)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}' +
-    'html body .ab .ab-win{width:min(1040px,100%);height:min(88vh,920px);border:1px solid #2a2d2c;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);background:#0f1110;color:#e9ebea;cursor:auto}' +
+    'html body .ab .ab-win{width:min(860px,100%);height:auto;max-height:88vh;border:1px solid #2a2d2c;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);background:#0f1110;color:#e9ebea;cursor:auto}' +
     'html body .ab .ab-bar{border-bottom:1px solid rgba(233,235,234,.18);background:none;color:#e9ebea}' +
     'html body .ab .ab-bar *{color:#e9ebea}' +
     'html body .ab .ab-dots i{background:#e9ebea!important;border-color:#e9ebea!important}' +
-    'html body .ab .ab-body{padding:0 clamp(18px,4vw,56px) 60px;color:#e9ebea}' +
+    'html body .ab .ab-body{flex:0 1 auto;padding:0 clamp(18px,3.4vw,44px) 8px;color:#e9ebea}' +
     /* front page */
     '.ab2{display:flex;flex-direction:column;padding:clamp(20px,4vh,40px) 0 clamp(16px,3vh,28px)}' +
     '.ab2-k{font:600 11px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:rgba(233,235,234,.6)}' +
     '.ab2-t{font:800 clamp(24px,3.2vw,44px)/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.035em;margin:0;color:#f3f4f3}' +
     '.ab2-ko{font:500 clamp(13px,1.1vw,15px)/1.4 "Noto Sans KR",sans-serif;letter-spacing:-.01em;margin:8px 0 clamp(16px,3vh,26px);color:#e9ebea}' +
-    '.ab2-abs{max-width:760px}' +
+    '.ab2-abs{max-width:none}' +
     '.ab2-l{font:700 11px/1 "Inter Tight",sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px;color:rgba(233,235,234,.6)}' +
     '.ab2-abs p:not(.ab2-l){font:400 13px/1.7 "Noto Sans KR",sans-serif;letter-spacing:-.005em;word-break:keep-all;margin:0 0 .8em;color:#dfe2e0}' +
-    '.ab2-more{margin-top:8px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:9px 14px 8px;border:1px solid #e9ebea;background:none;' +
-      'font:700 12px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9ebea;cursor:pointer;border-radius:0}' +
-    '.ab2-more:hover{background:#e9ebea;color:#0f1110}' +
+    /* read more: a plain word with one thin line under it, in the middle */
+    '.ab2-more{margin:10px auto 0;align-self:center;display:inline-flex;align-items:center;gap:7px;padding:2px 2px 6px;border:0;border-bottom:1px solid rgba(233,235,234,.75);background:none;' +
+      'font:800 13px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9ebea;cursor:pointer;border-radius:0}' +
+    '.ab2-more:hover{color:#fff;border-bottom-color:#fff}' +
     /* the older notes wait under "Read more", in the same white-on-black */
     'html body .ab .ab-hero{display:none}' +
     '.ab-more{display:none;border-top:1px solid rgba(233,235,234,.18);padding:8px 0 20px}' +
