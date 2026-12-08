@@ -557,7 +557,7 @@
       /* the whole window turns: its own colour goes from dark to a light, see-through paper (the page shows through),
          the drawing and text fade away, and the side strip's ink flips with it — all at once */
       'html body .detail .detail-sheet{transition:background-color .7s cubic-bezier(.4,0,.2,1)}' +
-      'html body .detail .detail-sheet.dg-jx{background-color:rgba(238,239,238,.72)!important}' +
+      'html body .detail .detail-sheet.dg-jx{background-color:rgba(238,239,238,.86)!important}' +
       'html body .detail .detail-sheet > .detail-plan,html body .detail .detail-sheet > .detail-text,html body .detail .detail-sheet > .detail-bar{transition:opacity .7s cubic-bezier(.4,0,.2,1)}' +
       'html body .detail .detail-sheet.dg-jx > .detail-plan,html body .detail .detail-sheet.dg-jx > .detail-text,html body .detail .detail-sheet.dg-jx > .detail-bar{opacity:0}' +
       'html body .detail .detail-sheet > .dg-side{transition:filter .7s cubic-bezier(.4,0,.2,1)}' +
