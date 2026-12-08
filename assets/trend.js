@@ -1405,8 +1405,8 @@ document.addEventListener('click', function (e) {
     S.step = function (e) {
       // inside the cloud (zoomed all the way in), a drag turns YOUR gaze; outside, it turns the whole cloud
       var inside = C.tD < 16;
-      if (inside) { C.ly = Math.max(-1.4, Math.min(1.4, (C.ly || 0) + this.yawV)); C.lp = Math.max(-0.7, Math.min(0.7, (C.lp || 0) + this.pitchV)); }
-      else { this.yaw += this.yawV * 0.95; this.pitch += this.pitchV * 0.95; var lk = Math.exp(-e * 2); C.ly = (C.ly || 0) * lk; C.lp = (C.lp || 0) * lk; }        // drag turns the cloud a little slower than the raw drag
+      if (inside) { C.ly = (C.ly || 0) + this.yawV * 0.55; C.lp = Math.max(-0.7, Math.min(0.7, (C.lp || 0) + this.pitchV * 0.55)); }   // free all the way round left–right; up–down limited; slower than the cloud turn
+      else { this.yaw += this.yawV * 0.95; this.pitch += this.pitchV * 0.95; var lk = Math.exp(-e * 2); C.ly = Math.atan2(Math.sin(C.ly || 0), Math.cos(C.ly || 0)) * lk; C.lp = (C.lp || 0) * lk; }        // drag turns the cloud a little slower than the raw drag
       this.yawV *= Math.exp(-e * 6); this.pitchV *= Math.exp(-e * 6);
       if (!this.pointer.down) { this.yaw *= Math.exp(-e * .004); this.pitch *= Math.exp(-e * .008); }
       this.pitch = Math.max(-.5, Math.min(.5, this.pitch));
