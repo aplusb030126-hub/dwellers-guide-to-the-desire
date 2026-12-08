@@ -1405,7 +1405,7 @@ document.addEventListener('click', function (e) {
     S.step = function (e) {
       // inside the cloud (zoomed all the way in), a drag turns YOUR gaze; outside, it turns the whole cloud
       var inside = C.tD < 17.5;
-      if (inside) { C.ly = (C.ly || 0) + this.yawV * 0.55; C.lp = Math.max(-0.7, Math.min(0.7, (C.lp || 0) + this.pitchV * 0.55)); }   // free all the way round left–right; up–down limited; slower than the cloud turn
+      if (inside) { C.ly = (C.ly || 0) + this.yawV * 0.22; C.lp = Math.max(-0.7, Math.min(0.7, (C.lp || 0) + this.pitchV * 0.22)); }   // free all the way round left–right; up–down limited; slower than the cloud turn
       else { this.yaw += this.yawV * 0.95; this.pitch += this.pitchV * 0.95; var lk = Math.exp(-e * 2); C.ly = Math.atan2(Math.sin(C.ly || 0), Math.cos(C.ly || 0)) * lk; C.lp = (C.lp || 0) * lk; }        // drag turns the cloud a little slower than the raw drag
       this.yawV *= Math.exp(-e * 6); this.pitchV *= Math.exp(-e * 6);
       if (!this.pointer.down) { this.yaw *= Math.exp(-e * .004); this.pitch *= Math.exp(-e * .008); }
@@ -1420,7 +1420,7 @@ document.addEventListener('click', function (e) {
       this.par.x += (px - this.par.x) * (1 - Math.exp(-e * 1.6)); this.par.y += (py - this.par.y) * (1 - Math.exp(-e * 1.6));   // the view follows the cursor slowly
       this.camera.position.set(C.T.x, C.T.y, C.T.z + C.D); this.camera.lookAt(C.T);
       this.camera.translateX(this.par.x * .35 * C.D / 20); this.camera.translateY(-this.par.y * .25 * C.D / 20);
-      this.camera.rotateY(-this.par.x * 0.11 - (C.ly || 0)); this.camera.rotateX(-this.par.y * 0.075 - (C.lp || 0));   // the gaze turns a little toward the mouse
+      this.camera.rotateY(-this.par.x * 0.05 - (C.ly || 0)); this.camera.rotateX(-this.par.y * 0.035 - (C.lp || 0));   // the gaze turns a little toward the mouse
       var U = this.uniforms;
       U.uFocus.value = C.D; U.uDepth.value = Math.max(16, C.D * 0.9); U.uFogNear.value = C.D + 22; U.uFogFar.value = C.D + 75;
       this.scene.updateMatrixWorld();
