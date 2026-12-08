@@ -3925,6 +3925,7 @@ varying float vFog;
 varying float vNear;
 varying float vLoaded;
 varying float vHot;
+varying float vDist;
 
 void main() {
   vec4 world = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
@@ -3941,6 +3942,7 @@ void main() {
   vNear = smoothstep(0.35, 2.4, d);
   vLoaded = aLoaded;
   vHot = hot;
+  vDist = d;
   vLocal = uv;
 
   vec2 q = mix(vec2(0.006), vec2(0.994), uv);
@@ -3961,6 +3963,7 @@ varying float vFog;
 varying float vNear;
 varying float vLoaded;
 varying float vHot;
+varying float vDist;
 
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 
@@ -3981,7 +3984,7 @@ void main() {
   c -= edge * (0.16 + vHot * 0.5) * (1.0 - vBlur);
 
   // the back of the cloud turns to halftone: a rotated dot screen, dot size from the tone (paper gets a fine stipple)
-  float far = smoothstep(0.22, 0.8, vBlur) * (1.0 - vHot);
+  float far = smoothstep(47.0, 60.0, vDist) * (1.0 - vHot);   // by real distance only: zooming in brings sheets back to lines
   if (far > 0.001) {
     vec2 hp = mat2(0.7071, -0.7071, 0.7071, 0.7071) * gl_FragCoord.xy / 3.2;
     float hd = length(fract(hp) - 0.5);
