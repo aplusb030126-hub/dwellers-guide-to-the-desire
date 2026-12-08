@@ -33,7 +33,7 @@
     '.rm-row{grid-column:1 / -1;display:grid;grid-template-columns:subgrid}.rm-row > .rm-p,.rm-row > .rm-ol{grid-column:2}' +
     /* figures: plans read as white line on black */
     '.rm-fig{margin:clamp(18px,4vh,34px) 0 clamp(26px,5vh,44px)}.rm-fig.wide{grid-column:1 / -1}' +
-    '.rm-fig .rm-im img{display:block;width:100%;height:100%;object-fit:contain;filter:grayscale(1) invert(1) contrast(1.1);mix-blend-mode:screen}' +
+    '.rm-grid img,.rm-fig .rm-im img{display:block;width:100%;height:100%;object-fit:contain;filter:grayscale(1) invert(1) contrast(1.1);mix-blend-mode:screen}' +
     '.rm-cap{font:600 10.5px/1.45 "Inter Tight","Noto Sans KR",sans-serif;color:rgba(233,235,234,.7);margin-top:10px}' +
     '.rm-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid rgba(233,235,234,.14);border-left:1px solid rgba(233,235,234,.14)}' +
     '.rm-grid div{aspect-ratio:1;border-right:1px solid rgba(233,235,234,.14);border-bottom:1px solid rgba(233,235,234,.14);padding:14%}' +
