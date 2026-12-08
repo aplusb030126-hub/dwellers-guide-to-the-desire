@@ -551,9 +551,12 @@
     st.textContent =
       'html body .detail .detail-sheet > .dg-json{position:absolute;top:0;right:0;bottom:0;left:var(--jl,0px);z-index:30;overflow:auto;margin:0;padding:28px 34px 40px;' +
         'opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility 0s linear .7s;' +
-        'background:#f2f1ed;color:#1d1d1b;font-size:13px;line-height:1.55;font-family:"Courier New",GulimChe,DotumChe,"Nanum Gothic Coding",monospace!important;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
+        'background:rgba(238,239,238,.86);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#1d1d1b;font-size:11.5px;line-height:1.55;font-family:"Courier New",GulimChe,DotumChe,"Nanum Gothic Coding",monospace!important;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
       'html body .detail .detail-sheet > .dg-json.is-on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility 0s}' +
-      'html body .detail .detail-sheet .detail-plan{cursor:pointer}';
+      'html body .detail .detail-sheet .detail-plan{cursor:pointer}' +
+      /* the side strip turns light with it (its inversion is undone), fading the same way */
+      'html body .detail .detail-sheet > .dg-side{transition:filter .7s cubic-bezier(.4,0,.2,1),background-color .7s cubic-bezier(.4,0,.2,1)}' +
+      'html body .detail .detail-sheet.dg-jx > .dg-side{filter:invert(0)!important;background-color:rgba(238,239,238,.86)}';
     document.head.appendChild(st);
     function keyOf(p) {
       if (!proc || !p) return '';
@@ -574,24 +577,24 @@
         var side = sheet.querySelector(':scope > .dg-side'), sr = sheet.getBoundingClientRect();
         var jl = side && side.offsetWidth ? Math.round(side.getBoundingClientRect().right - sr.left) : 0;
         jv.style.setProperty('--jl', jl + 'px');
-        jv.dataset.k = p.id; jv.scrollTop = 0; void jv.offsetWidth; jv.classList.add('is-on');
+        jv.dataset.k = p.id; jv.scrollTop = 0; void jv.offsetWidth; jv.classList.add('is-on'); sheet.classList.add('dg-jx');
       });
     }
     document.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var jv = t.closest('.dg-json');
-      if (jv) { e.stopPropagation(); e.preventDefault(); jv.classList.remove('is-on'); return; }
+      if (jv) { e.stopPropagation(); e.preventDefault(); jv.classList.remove('is-on'); jv.parentNode.classList.remove('dg-jx'); return; }
       var pl = t.closest('.detail .detail-sheet .detail-plan');
       if (pl) { e.stopPropagation(); open(pl.closest('.detail-sheet')); }
     }, true);
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      var jv = document.querySelector('.detail .dg-json.is-on'); if (jv) { e.stopPropagation(); jv.classList.remove('is-on'); }
+      var jv = document.querySelector('.detail .dg-json.is-on'); if (jv) { e.stopPropagation(); jv.classList.remove('is-on'); jv.parentNode.classList.remove('dg-jx'); }
     }, true);
     // a different plan (prev / next / back): close the JSON view
     new MutationObserver(function () { document.querySelectorAll('.detail .dg-json.is-on').forEach(function (jv) {
       var box = jv.parentNode.querySelector('.detail-text'), p = box && planOf(box);
-      if (!p || jv.dataset.k && jv.dataset.k !== p.id) jv.classList.remove('is-on');
+      if (!p || jv.dataset.k && jv.dataset.k !== p.id) { jv.classList.remove('is-on'); jv.parentNode.classList.remove('dg-jx'); }
     }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
   })();
   document.addEventListener('click', function (e) {
