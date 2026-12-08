@@ -1277,7 +1277,7 @@ document.addEventListener('click', function (e) {
   function land(fly, i) {
     var b = fly.getBoundingClientRect(), cur = { x: b.left, y: b.top, s: b.width };
     fly.classList.remove('is-up', 'is-dive'); fly.classList.add('is-land'); fly.style.transform = 'none'; setRect(fly, cur);
-    var cam = window.__cam; if (cam) { cam.focus = i; cam.aim = i; cam.tD = 3.6; cam.keepHover = true; }
+    var cam = window.__cam; if (cam) { cam.focus = -1; cam.aim = -1; cam.tD = 41.8; if (cam.tT) cam.tT.set(0, 0, 0); cam.keepHover = true; }   // arrive at the whole cloud (zoomed out); the plan is only highlighted
     var S = window.__cloud; if (S && S.setHover) S.setHover(i);
     var t0 = performance.now();
     (function f(now) {

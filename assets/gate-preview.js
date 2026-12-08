@@ -114,7 +114,7 @@
     (function wait() {
       if (window.__trMode !== 'cloud') { if (Date.now() - tA < 6000) return setTimeout(wait, 80); return; }
       var cam = window.__cam, S = window.__cloud;
-      if (cam) { cam.focus = i; cam.aim = i; cam.tD = 3.6; cam.keepHover = true; }
+      if (cam) { cam.focus = -1; cam.aim = -1; cam.tD = 41.8; if (cam.tT) cam.tT.set(0, 0, 0); cam.keepHover = true; }   // arrive at the whole cloud (zoomed out); the plan is only highlighted
       if (S && S.setHover) S.setHover(i);
       setTimeout(function () { if (cam) cam.keepHover = false; }, 3500);
     })();
