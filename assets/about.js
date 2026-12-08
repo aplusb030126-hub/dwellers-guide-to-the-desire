@@ -14,7 +14,7 @@
   var css =
     /* a black window (not the whole screen); the page behind stays dimly visible — click it to close */
     'html body .ab{z-index:2147483000!important;padding:clamp(14px,4vw,56px);background:rgba(170,190,185,.45)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}' +
-    'html body .ab .ab-win{width:min(1060px,100%);height:auto;max-height:88vh;border:1px solid #2a2d2c;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);background:#0f1110;color:#e9ebea;cursor:auto}' +
+    'html body .ab .ab-win{width:min(1060px,100%);height:auto;max-height:88vh;border:1px solid #2a2d2c;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);background:rgba(15,17,16,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:#e9ebea;cursor:auto}' +
     'html body .ab .ab-bar{border-bottom:1px solid rgba(233,235,234,.18);background:none;color:#e9ebea}' +
     'html body .ab .ab-bar *{color:#e9ebea}' +
     'html body .ab .ab-dots i{background:#e9ebea!important;border-color:#e9ebea!important}' +
