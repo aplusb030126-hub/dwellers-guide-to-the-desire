@@ -1403,7 +1403,7 @@ document.addEventListener('click', function (e) {
       if (n && S.centers[0]) S.centers[0].copy(m.multiplyScalar(1 / n));
     } catch (e) {}
     S.step = function (e) {
-      this.yaw += this.yawV; this.pitch += this.pitchV;
+      this.yaw += this.yawV * 0.5; this.pitch += this.pitchV * 0.5;          // drag turns the cloud at half speed
       this.yawV *= Math.exp(-e * 6); this.pitchV *= Math.exp(-e * 6);
       if (!this.pointer.down) { this.yaw *= Math.exp(-e * .004); this.pitch *= Math.exp(-e * .008); }
       this.pitch = Math.max(-.5, Math.min(.5, this.pitch));
@@ -1414,7 +1414,7 @@ document.addEventListener('click', function (e) {
       C.T.lerp(C.tT, k); C.D += (C.tD - C.D) * k;
       var px = 0, py = 0;
       if (C.focus < 0 && this.pointer.inside) { px = (this.pointer.x / this.w - .5) * 2; py = (this.pointer.y / this.h - .5) * 2; }
-      this.par.x += (px - this.par.x) * (1 - Math.exp(-e * 2.5)); this.par.y += (py - this.par.y) * (1 - Math.exp(-e * 2.5));
+      this.par.x += (px - this.par.x) * (1 - Math.exp(-e * 0.9)); this.par.y += (py - this.par.y) * (1 - Math.exp(-e * 0.9));   // the view follows the cursor slowly
       this.camera.position.set(C.T.x, C.T.y, C.T.z + C.D); this.camera.lookAt(C.T);
       this.camera.translateX(this.par.x * .35 * C.D / 20); this.camera.translateY(-this.par.y * .25 * C.D / 20);
       var U = this.uniforms;
