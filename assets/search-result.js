@@ -313,6 +313,11 @@
     /* phones: one scrolling column */
     '@media (max-width:760px){' +
       'html body .detail{padding:8px;background:rgba(30,34,32,.1);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}' +
+      'html body .detail .detail-sheet,html body .detail .detail-sheet > .dg-json{scrollbar-width:thin;scrollbar-color:rgba(17,19,18,.22) transparent}' +
+      'html body .detail .detail-sheet::-webkit-scrollbar,html body .detail .detail-sheet > .dg-json::-webkit-scrollbar{width:6px;height:6px;background:transparent}' +
+      'html body .detail .detail-sheet::-webkit-scrollbar-track,html body .detail .detail-sheet > .dg-json::-webkit-scrollbar-track{background:transparent}' +
+      'html body .detail .detail-sheet::-webkit-scrollbar-thumb,html body .detail .detail-sheet > .dg-json::-webkit-scrollbar-thumb{background:rgba(17,19,18,.22);border-radius:3px}' +
+      'html body .detail .detail-sheet::-webkit-scrollbar-button,html body .detail .detail-sheet > .dg-json::-webkit-scrollbar-button{display:none;height:0}' +
       'html body .detail .detail-sheet{display:flex;flex-direction:column;height:100%;overflow-y:auto;background:' + NOISE + ',rgba(251,252,252,.86);-webkit-backdrop-filter:blur(10px) saturate(115%);backdrop-filter:blur(10px) saturate(115%);grid-template-rows:none}' +
       '.dg-side{order:0;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:16px 16px 12px;border-bottom:1px solid #565757}' +
       '.dg-logo{width:112px;height:26px}.dg-meta{width:120px;font-size:9.5px;line-height:1.3}' +
