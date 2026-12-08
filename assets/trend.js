@@ -1403,7 +1403,7 @@ document.addEventListener('click', function (e) {
       if (n && S.centers[0]) S.centers[0].copy(m.multiplyScalar(1 / n));
     } catch (e) {}
     S.step = function (e) {
-      this.yaw += this.yawV * 0.75; this.pitch += this.pitchV * 0.75;        // drag turns the cloud a little slower than the raw drag
+      this.yaw += this.yawV * 0.87; this.pitch += this.pitchV * 0.87;        // drag turns the cloud a little slower than the raw drag
       this.yawV *= Math.exp(-e * 6); this.pitchV *= Math.exp(-e * 6);
       if (!this.pointer.down) { this.yaw *= Math.exp(-e * .004); this.pitch *= Math.exp(-e * .008); }
       this.pitch = Math.max(-.5, Math.min(.5, this.pitch));
