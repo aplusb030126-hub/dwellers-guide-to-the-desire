@@ -1365,6 +1365,11 @@ document.addEventListener('click', function (e) {
       if (d < 1.9 && d > 1e-4) { var k = (1.9 - d) / d * 0.5; pts[a][0] -= dx * k; pts[a][1] -= dy * k / 1.25; pts[b][0] += dx * k; pts[b][1] += dy * k / 1.25; }
     }
   }
+  // centre the cloud on the camera target (its middle, not its base)
+  var mnY = 1e9, mxY = -1e9, mnX = 1e9, mxX = -1e9;
+  pts.forEach(function (p) { mnY = Math.min(mnY, p[1]); mxY = Math.max(mxY, p[1]); mnX = Math.min(mnX, p[0]); mxX = Math.max(mxX, p[0]); });
+  var cy = (mnY + mxY) / 2, cx = (mnX + mxX) / 2;
+  pts.forEach(function (p) { p[0] -= cx; p[1] -= cy; });
   P.forEach(function (row, i) { row.position = pts[i]; });
 
   var css = document.createElement('style');
