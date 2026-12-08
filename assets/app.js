@@ -3980,6 +3980,18 @@ void main() {
   float edge = 1.0 - smoothstep(0.0, 0.01, min(e.x, e.y));
   c -= edge * (0.16 + vHot * 0.5) * (1.0 - vBlur);
 
+  // the back of the cloud turns to halftone: a rotated dot screen, dot size from the tone (paper gets a fine stipple)
+  float far = smoothstep(0.22, 0.8, vBlur) * (1.0 - vHot);
+  if (far > 0.001) {
+    vec2 hp = mat2(0.7071, -0.7071, 0.7071, 0.7071) * gl_FragCoord.xy / 3.2;
+    float hd = length(fract(hp) - 0.5);
+    float tone = clamp((0.97 - dot(c, vec3(0.299, 0.587, 0.114))) * 1.25 + 0.13, 0.0, 1.0);
+    float rad = sqrt(tone) * 0.5;
+    float dotm = 1.0 - smoothstep(rad - 0.07, rad + 0.07, hd);
+    vec3 ht = mix(vec3(0.93, 0.935, 0.93), vec3(0.16), dotm);
+    c = mix(c, ht, far);
+  }
+
   c = mix(c, uBg, vFog * 0.75);
   gl_FragColor = vec4(c, 1.0);
 }
