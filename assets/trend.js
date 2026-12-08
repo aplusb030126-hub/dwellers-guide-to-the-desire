@@ -1491,21 +1491,7 @@ document.addEventListener('click', function (e) {
     C.aim = -1;   // the wheel never picks a sheet: it only flies toward the mouse (a click opens a sheet)
     if (zin) { C.ax = e.clientX; C.ay = e.clientY; }
     var nD = Math.min(C.MAX, Math.max(C.MIN, C.tD * Math.exp(e.deltaY * 0.0015)));
-    // once zoomed in, the wheel stops zooming and MOVES you: forward along the line toward the mouse, or back out
-    var MOVE_D = 16.8;
-    if (C.tD <= MOVE_D + 0.01 && (zin || C.tT.z < -0.05)) {
-      var rr = S.renderer.domElement.getBoundingClientRect();
-      var mx = ((e.clientX - rr.left) / rr.width) * 2 - 1, my = -(((e.clientY - rr.top) / rr.height) * 2 - 1);
-      // the line from the eye through the mouse, as the camera actually looks (gaze turns included)
-      var dv = C.pv.set(mx, my, 0.5).unproject(S.camera).sub(S.camera.position).normalize();
-      var dx = dv.x, dy = dv.y, dz = dv.z, dl = 1;
-      var stp = Math.min(4, Math.abs(e.deltaY) * 0.02) * (zin ? 1 : -1);
-      if (zin) { C.tT.x += dx / dl * stp; C.tT.y += dy / dl * stp; C.tT.z += dz / dl * stp; }
-      else { C.tT.z = Math.min(0, C.tT.z - stp); C.tT.x *= 0.96; C.tT.y *= 0.96; }   // backing out drifts back toward the middle
-      C.tT.x = Math.max(-32, Math.min(32, C.tT.x)); C.tT.y = Math.max(-14, Math.min(14, C.tT.y)); C.tT.z = Math.max(-26, Math.min(0, C.tT.z));
-      C.focus = -1; C.tD = MOVE_D; return;
-    }
-    if (zin) nD = Math.max(MOVE_D, nD);
+    // (max zoom is final: scrolling further in does nothing — the sheets keep this size)
     C.acc = 0;
     if (Math.abs(nD - C.tD) < 1e-3) { if (!zin) { C.focus = -1; C.tT.x *= 0.7; C.tT.y *= 0.7; C.tT.z *= 0.7; } return; }   // fully out: settle in the middle
     C.focus = -1;
