@@ -53,10 +53,8 @@
   var more = document.createElement('div'); more.className = 'ab-more';
   Array.prototype.slice.call(body.children).forEach(function (el) { if (!el.classList.contains('ab-hero')) more.appendChild(el); });
   body.insertBefore(front, body.firstChild); body.appendChild(more);
-  front.querySelector('.ab2-more').addEventListener('click', function () {
-    more.classList.add('is-on'); this.style.display = 'none';
-    try { more.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { body.scrollTop = more.offsetTop; }
-  });
+  // "Read more" opens the essay as its own window (readmore.js)
+  front.querySelector('.ab2-more').addEventListener('click', function (e) { e.stopPropagation(); if (window.__readMore) window.__readMore(); });
 
   // (no backdrop images: the page is plain paper)
 })();
