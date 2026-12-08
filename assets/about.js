@@ -17,7 +17,6 @@
     'html body .ab .ab-win{width:100%;height:100%;max-width:none;border:0;box-shadow:none;background:none;transform:none!important;position:relative;z-index:1}' +
     'html body .ab .ab-bar{border:0;background:none;position:relative;z-index:2}' +
     'html body .ab .ab-body{position:relative;z-index:2;padding:0 clamp(18px,4vw,56px) 80px}' +
-    '.ab-ht{position:absolute;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}' +
     /* front page */
     '.ab2{min-height:calc(100vh - 60px);display:flex;flex-direction:column;justify-content:flex-end;padding:40px 0 clamp(28px,6vh,64px)}' +
     '.ab2-k{font:600 11px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 18px;color:var(--ink,#111312)}' +
@@ -53,50 +52,5 @@
     try { more.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { body.scrollTop = more.offsetTop; }
   });
 
-  // backdrop: 30 monotone images of the project (the cloud, the city, plans, trends, articles, JSON…),
-  // swapped about three times every two seconds; every fourth one is drawn as a halftone instead
-  var N = 30, SRC = []; for (var q = 1; q <= N; q++) SRC.push('./assets/about/' + (q < 10 ? '0' : '') + q + '.jpg');
-  var bg = document.createElement('div'); bg.className = 'ab-bgw'; bg.setAttribute('aria-hidden', 'true');
-  bg.innerHTML = '<img class="ab-im" alt=""><canvas class="ab-ht"></canvas>';
-  ab.insertBefore(bg, ab.firstChild);
-  var st2 = document.createElement('style');
-  st2.textContent = '.ab-bgw{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}' +
-    '.ab-im{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;opacity:.34;mix-blend-mode:multiply;filter:grayscale(1) blur(.7px)}' +
-    '.ab-bgw.is-ht .ab-im{opacity:0}.ab-ht{position:absolute;inset:0;width:100%;height:100%;opacity:0}.ab-bgw.is-ht .ab-ht{opacity:1}';
-  document.head.appendChild(st2);
-  var imEl = bg.querySelector('.ab-im'), cv = bg.querySelector('.ab-ht'), ctx = cv.getContext('2d');
-  var imgs = [], idx = 0, timer = 0, W = 0, H = 0, DPR = 1, PITCH = 7, ht = {};
-  function size() { DPR = Math.min(2, window.devicePixelRatio || 1); W = ab.clientWidth; H = ab.clientHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ht = {}; }
-  function halftone(i) {
-    var im = imgs[i]; if (!im || !im.complete || !im.naturalWidth) return false;
-    var cols = Math.ceil(W / PITCH), rows = Math.ceil(H / PITCH);
-    if (!ht[i]) {
-      var c = document.createElement('canvas'); c.width = cols; c.height = rows; var g = c.getContext('2d');
-      var s = Math.max(cols / im.naturalWidth, rows / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;   // cover, like the photos
-      g.drawImage(im, (cols - dw) / 2, (rows - dh) / 2, dw, dh);
-      var px; try { px = g.getImageData(0, 0, cols, rows).data; } catch (e) { return false; }
-      var dots = []; for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) { var k = (y * cols + x) * 4, d = 1 - (px[k] + px[k + 1] + px[k + 2]) / 765; if (d > 0.12) dots.push(x, y, Math.sqrt(d)); }
-      ht[i] = dots;
-    }
-    var f = ht[i]; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(17,19,18,.26)';
-    for (var j = 0; j < f.length; j += 3) { var r = f[j + 2] * PITCH * 0.5; ctx.beginPath(); ctx.arc((f[j] + .5) * PITCH, (f[j + 1] + .5) * PITCH, r, 0, 6.2832); ctx.fill(); }
-    return true;
-  }
-  function show(i) {
-    if (i % 4 === 3 && halftone(i)) { bg.classList.add('is-ht'); return; }
-    bg.classList.remove('is-ht'); imEl.src = SRC[i];
-  }
-  function load() { if (imgs.length) return; SRC.forEach(function (u, i) { var im = new Image(); im.src = u; imgs[i] = im; }); }
-  function start() {
-    load(); size(); show(idx); clearInterval(timer);
-    timer = setInterval(function () {
-      for (var t = 0; t < N; t++) { idx = (idx + 1) % N; if (imgs[idx] && imgs[idx].complete && imgs[idx].naturalWidth) break; }
-      show(idx);
-    }, 667);
-  }
-  function stop() { clearInterval(timer); timer = 0; }
-  new MutationObserver(function () {
-    if (document.documentElement.classList.contains('ab-on')) { if (!timer) start(); } else if (timer) stop();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('resize', function () { if (timer) { size(); show(idx); } });
+  // (no backdrop images: the page is plain paper)
 })();
