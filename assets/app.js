@@ -3939,7 +3939,7 @@ void main() {
 
   vBlur = clamp((d - uFocus + uDepth * 0.35) / (uDepth * 1.1), 0.0, 1.0) * (1.0 - hot); // near = sharp, haze grows with distance
   vFog = smoothstep(uFogNear, uFogFar, d) * (1.0 - hot);
-  vNear = smoothstep(0.35, 2.4, d);
+  vNear = smoothstep(3.0, 7.5, d);   // sheets dissolve as you pass them, so nothing gets bigger than the max-zoom look
   vLoaded = aLoaded;
   vHot = hot;
   vDist = d;
