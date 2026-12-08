@@ -1383,13 +1383,14 @@ document.addEventListener('click', function (e) {
   document.head.appendChild(css);
   window.addEventListener('load', function () { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 300); });
 
-  var C = { T: null, tT: null, D: 41.8, tD: 41.8, focus: -1, aim: -1, MIN: 16.8, MAX: 50, acc: 0 };
+  var C = { Y0: -0.05, P0: 0.14, T: null, tT: null, D: 41.8, tD: 41.8, focus: -1, aim: -1, MIN: 16.8, MAX: 50, acc: 0 };
   window.__cam = C;
   function patch(S) {
     if (S.__patched) return; S.__patched = true;
     var V = S.camera.position.constructor;
     C.T = new V(0, 0, 0); C.tT = new V(0, 0, 0); C.wp = new V();
     S.setProgress = function () {};
+    S.yaw = C.Y0; S.pitch = C.P0;   // the cloud starts at its resting angle (slightly from above, turned a touch)
     var M4 = S.pages[0].mesh.matrix.constructor, Q = S.group.quaternion.constructor;
     C.m4 = new M4(); C.q = new Q(); C.sv = new V(); C.base = S.positions.map(function (v) { return v.clone(); });
     C.off = S.positions.map(function () { return [0, 0, 0]; }); C.pv = new V();
@@ -1408,7 +1409,7 @@ document.addEventListener('click', function (e) {
       if (inside) { C.ly = (C.ly || 0) + this.yawV * 0.15; C.lp = Math.max(-0.7, Math.min(0.7, (C.lp || 0) + this.pitchV * 0.15)); }   // free all the way round left–right; up–down limited; slower than the cloud turn
       else { this.yaw += this.yawV * 0.95; this.pitch += this.pitchV * 0.95; var lk = Math.exp(-e * 2); C.ly = Math.atan2(Math.sin(C.ly || 0), Math.cos(C.ly || 0)) * lk; C.lp = (C.lp || 0) * lk; }        // drag turns the cloud a little slower than the raw drag
       this.yawV *= Math.exp(-e * 6); this.pitchV *= Math.exp(-e * 6);
-      if (!this.pointer.down) { this.yaw *= Math.exp(-e * .004); this.pitch *= Math.exp(-e * .008); }
+      if (!this.pointer.down) { this.yaw = C.Y0 + (this.yaw - C.Y0) * Math.exp(-e * .004); this.pitch = C.P0 + (this.pitch - C.P0) * Math.exp(-e * .008); }   // drifts back to the resting angle
       this.pitch = Math.max(-.5, Math.min(.5, this.pitch));
       this.group.rotation.set(this.pitch, this.yaw + Math.sin(performance.now() * 5e-5) * .05, 0);
       this.group.updateMatrixWorld();
