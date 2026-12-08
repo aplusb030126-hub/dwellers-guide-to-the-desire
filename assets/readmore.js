@@ -14,7 +14,7 @@
     '.rm-win{position:relative;width:min(1060px,100%);height:min(90vh,980px);display:flex;flex-direction:column;background:rgba(15,17,16,.9);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid #2a2d2c;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);color:#e9ebea;cursor:auto}' +
     '.rm-bar{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px clamp(18px,3.4vw,44px);border-bottom:1px solid rgba(233,235,234,.18);font:700 11px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}' +
     '.rm-x{font:800 11px/1 "Inter Tight",sans-serif;letter-spacing:.12em;color:#e9ebea;background:none;border:0;cursor:pointer}' +
-    '.rm-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:clamp(30px,6vh,64px) clamp(18px,3.4vw,44px) 80px}' +
+    '.rm-body{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:clamp(30px,6vh,64px) clamp(18px,3.4vw,44px) 80px}' +
     '.rm-doc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px) minmax(0,1fr);column-gap:clamp(16px,3vw,36px)}' +
     '.rm-doc > *{grid-column:2}' +
     /* title block */
