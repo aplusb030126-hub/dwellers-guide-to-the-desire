@@ -26,7 +26,9 @@
       'transition:opacity .8s ease .6s,transform .8s ease .6s,color .3s ease}' +
     '.tr-pv-go:hover{color:var(--accent,#b8402e)}' +
     'html.tr-pv .tr-pv-go{opacity:1;transform:translate(-50%,0);pointer-events:auto;animation:tr-pv-b 1s steps(1) 1.4s infinite}' +
-    '@keyframes tr-pv-b{0%{opacity:1}50%{opacity:.12}}';
+    '@keyframes tr-pv-b{0%{opacity:1}50%{opacity:.12}}' +
+    /* arriving in the cloud from a search: the cloud fades in instead of cutting */
+    '.cloud-stage canvas{transition:opacity 1.4s ease}html.cl-fade .cloud-stage canvas{opacity:0!important;transition:none}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* the diagram: three stacked layers, joined by dotted threads */
@@ -109,12 +111,14 @@
   function toCloud(i) {
     if (i == null || i < 0) i = cur; if (i < 0) return;
     hide();
+    document.documentElement.classList.add('cl-fade');
     var b = document.querySelector('.tr-nav-b[data-go="cloud"]'); if (b) b.click();
     var tA = Date.now();
     (function wait() {
-      if (window.__trMode !== 'cloud') { if (Date.now() - tA < 6000) return setTimeout(wait, 80); return; }
+      if (window.__trMode !== 'cloud') { if (Date.now() - tA < 6000) return setTimeout(wait, 80); document.documentElement.classList.remove('cl-fade'); return; }
+      setTimeout(function () { document.documentElement.classList.remove('cl-fade'); }, 120);
       var cam = window.__cam, S = window.__cloud;
-      if (cam) { cam.focus = -1; cam.aim = -1; cam.tD = 41.8; if (cam.tT) cam.tT.set(0, 0, 0); cam.keepHover = true; }   // arrive at the whole cloud (zoomed out); the plan is only highlighted
+      if (cam) { cam.focus = -1; cam.aim = -1; cam.tD = cam.D = 41.8; if (cam.tT) cam.tT.set(0, 0, 0); if (cam.T) cam.T.set(0, 0, 0); cam.keepHover = true; }   // arrive at the whole cloud (zoomed out); the plan is only highlighted
       if (S && S.setHover) S.setHover(i);
       setTimeout(function () { if (cam) cam.keepHover = false; }, 3500);
     })();
