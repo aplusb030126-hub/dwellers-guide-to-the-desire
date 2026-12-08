@@ -1383,7 +1383,7 @@ document.addEventListener('click', function (e) {
   document.head.appendChild(css);
   window.addEventListener('load', function () { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 300); });
 
-  var C = { T: null, tT: null, D: 41.8, tD: 41.8, focus: -1, aim: -1, MIN: 14, MAX: 50, acc: 0 };
+  var C = { T: null, tT: null, D: 41.8, tD: 41.8, focus: -1, aim: -1, MIN: 16.8, MAX: 50, acc: 0 };
   window.__cam = C;
   function patch(S) {
     if (S.__patched) return; S.__patched = true;
@@ -1404,7 +1404,7 @@ document.addEventListener('click', function (e) {
     } catch (e) {}
     S.step = function (e) {
       // inside the cloud (zoomed all the way in), a drag turns YOUR gaze; outside, it turns the whole cloud
-      var inside = C.tD < 16;
+      var inside = C.tD < 17.5;
       if (inside) { C.ly = (C.ly || 0) + this.yawV * 0.55; C.lp = Math.max(-0.7, Math.min(0.7, (C.lp || 0) + this.pitchV * 0.55)); }   // free all the way round left–right; up–down limited; slower than the cloud turn
       else { this.yaw += this.yawV * 0.95; this.pitch += this.pitchV * 0.95; var lk = Math.exp(-e * 2); C.ly = Math.atan2(Math.sin(C.ly || 0), Math.cos(C.ly || 0)) * lk; C.lp = (C.lp || 0) * lk; }        // drag turns the cloud a little slower than the raw drag
       this.yawV *= Math.exp(-e * 6); this.pitchV *= Math.exp(-e * 6);
@@ -1492,7 +1492,7 @@ document.addEventListener('click', function (e) {
     if (zin) { C.ax = e.clientX; C.ay = e.clientY; }
     var nD = Math.min(C.MAX, Math.max(C.MIN, C.tD * Math.exp(e.deltaY * 0.0015)));
     // once zoomed in, the wheel stops zooming and MOVES you: forward along the line toward the mouse, or back out
-    var MOVE_D = 14;
+    var MOVE_D = 16.8;
     if (C.tD <= MOVE_D + 0.01 && (zin || C.tT.z < -0.05)) {
       var rr = S.renderer.domElement.getBoundingClientRect();
       var mx = ((e.clientX - rr.left) / rr.width) * 2 - 1, my = -(((e.clientY - rr.top) / rr.height) * 2 - 1);
