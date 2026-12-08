@@ -18,13 +18,13 @@
     'html body .ab .ab-bar{border-bottom:1px solid rgba(233,235,234,.18);background:none;color:#e9ebea}' +
     'html body .ab .ab-bar *{color:#e9ebea}' +
     'html body .ab .ab-dots i{background:#e9ebea!important;border-color:#e9ebea!important}' +
-    'html body .ab .ab-body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(18px,3.4vw,44px) 8px;color:#e9ebea}' +
+    'html body .ab .ab-body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;padding:0 clamp(18px,3.4vw,44px) 8px;color:#e9ebea}' +
     /* front page */
-    '.ab2{display:flex;flex-direction:column;padding:clamp(20px,4vh,40px) 0 clamp(16px,3vh,28px)}' +
+    '.ab2{flex:1 0 auto;display:flex;flex-direction:column;padding:clamp(20px,4vh,40px) 0 clamp(16px,3vh,28px)}' +
     '.ab2-k{font:600 11px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:rgba(233,235,234,.6)}' +
     '.ab2-t{font:800 clamp(30px,3.9vw,56px)/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.035em;margin:0;color:#f3f4f3}' +
     '.ab2-ko{font:500 clamp(14px,1.25vw,17px)/1.4 "Noto Sans KR",sans-serif;letter-spacing:-.01em;margin:8px 0 clamp(16px,3vh,26px);color:#e9ebea}' +
-    '.ab2-abs{max-width:none}' +
+    '.ab2-abs{max-width:none;margin-top:auto}' +
     '.ab2-l{font:700 11px/1 "Inter Tight",sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px;color:rgba(233,235,234,.6)}' +
     '.ab2-abs p:not(.ab2-l){font:400 15px/1.75 "Noto Sans KR",sans-serif;letter-spacing:-.005em;word-break:keep-all;margin:0 0 .8em;color:#dfe2e0}' +
     /* read more: a plain word with one thin line under it, in the middle */
