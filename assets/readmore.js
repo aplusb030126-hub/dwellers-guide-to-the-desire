@@ -8,10 +8,10 @@
 
   var css =
     /* same family as the About window: a black, slightly see-through window — one column you scroll down */
-    '.rm{position:fixed;inset:0;z-index:2147483100;display:none;align-items:center;justify-content:center;padding:clamp(14px,4vw,56px);background:none}' +
+    '.rm{position:fixed;inset:0;z-index:2147483100;display:none;align-items:center;justify-content:center;padding:clamp(14px,4vw,56px);background:rgba(10,12,11,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
     'html.rm-on .rm{display:flex}html.rm-on,html.rm-on body{overflow:hidden}' +
     'html.rm-on .cursor{z-index:2147483647!important;--ink:#e9ebea;--muted:#c9ccca}' +
-    '.rm-win{position:relative;width:min(1060px,100%);height:min(88vh,920px);display:flex;flex-direction:column;background:rgba(15,17,16,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid #2a2d2c;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);color:#e9ebea;cursor:auto}' +
+    '.rm-win{position:relative;width:min(1060px,100%);height:min(90vh,980px);display:flex;flex-direction:column;background:rgba(15,17,16,.9);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid #2a2d2c;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);color:#e9ebea;cursor:auto}' +
     '.rm-bar{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px clamp(18px,3.4vw,44px);border-bottom:1px solid rgba(233,235,234,.18);font:700 11px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}' +
     '.rm-x{font:800 11px/1 "Inter Tight",sans-serif;letter-spacing:.12em;color:#e9ebea;background:none;border:0;cursor:pointer}' +
     '.rm-body{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:clamp(30px,6vh,64px) clamp(18px,3.4vw,44px) 80px}' +
@@ -131,10 +131,6 @@
   document.body.appendChild(rm);
   var book = rm.querySelector('.rm-body'), built = false;
   function open() {
-    // same size and place as the About window behind it, so it reads as that window turning its page
-    var aw = document.querySelector('#about .ab-win'), rw = rm.querySelector('.rm-win');
-    if (aw && document.documentElement.classList.contains('ab-on')) { var r = aw.getBoundingClientRect(); if (r.width > 100) { rw.style.width = r.width + 'px'; rw.style.height = r.height + 'px'; } }
-    else { rw.style.width = ''; rw.style.height = ''; }
     document.documentElement.classList.add('rm-on'); book.scrollTop = 0;
     if (built) return;
     fetch('./assets/process.json').then(function (r) { return r.json(); }).catch(function () { return {}; })
