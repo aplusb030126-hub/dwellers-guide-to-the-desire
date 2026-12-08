@@ -1383,7 +1383,7 @@ document.addEventListener('click', function (e) {
   document.head.appendChild(css);
   window.addEventListener('load', function () { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 300); });
 
-  var C = { T: null, tT: null, D: 41.8, tD: 41.8, focus: -1, aim: -1, MIN: 2.7, MAX: 50, acc: 0 };
+  var C = { T: null, tT: null, D: 41.8, tD: 41.8, focus: -1, aim: -1, MIN: 14, MAX: 50, acc: 0 };
   window.__cam = C;
   function patch(S) {
     if (S.__patched) return; S.__patched = true;
