@@ -19,6 +19,9 @@
     'html .trend .tr-field.tr-arr > .tr-e.is-drag{transition:none!important}' +
     'html .trend .tr-field > .tr-e.is-off{opacity:0!important;pointer-events:none;transition:opacity .35s ease!important}' +
     /* one pill per search: [rank or magnifier] keyword  date  NEW  × */
+    '@font-face{font-family:"S-Core Dream";src:url("./assets/fonts/S-CoreDream-4Regular.woff") format("woff");font-weight:100 900;font-style:normal;font-display:swap}' +
+    /* everything inside a pill — Korean, Latin and numbers — in S-Core Dream 400 */
+    'html body .trend .tr-field > .tr-e.tr-e.tr-e,html body .trend .tr-field > .tr-e.tr-e.tr-e .kw,html body .trend .tr-field > .tr-e.tr-e.tr-e .sub,html body .trend .tr-field > .tr-e.tr-e.tr-e .no,html body .trend .tr-field > .tr-e.tr-e.tr-e.is-new .sub:after{font-family:"S-Core Dream",sans-serif!important;font-weight:400!important}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e{font-size:calc(var(--fs,14px) * .9);display:inline-flex;align-items:center;column-gap:.42em;padding:.3em 1.75em .32em .62em;border:1px solid rgba(17,19,18,.3);border-radius:1.1em;white-space:nowrap;line-height:1.1;' +
       'background:rgba(255,255,255,.5) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 10%27%3E%3Cpath d=%27M2 2l6 6M8 2l-6 6%27 stroke=%27%236b6f6d%27 stroke-width=%271.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E") no-repeat right .62em center/.56em .56em}' +
     'html body .trend .tr-field > .tr-e.tr-e.tr-e .kw{border:0!important;background:none!important;padding:0!important;box-shadow:none!important;margin:0;line-height:1.1;display:inline-flex;align-items:center}' +
