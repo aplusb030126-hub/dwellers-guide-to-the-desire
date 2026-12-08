@@ -13,7 +13,7 @@
 
   var css =
     /* the window becomes the whole screen; the paper is the site's own */
-    'html body .ab{padding:0;background:var(--paper,#c8d6d2);-webkit-backdrop-filter:none;backdrop-filter:none}' +
+    'html body .ab{z-index:300!important;padding:0;background:var(--paper,#c8d6d2)!important;-webkit-backdrop-filter:none;backdrop-filter:none}' +
     'html body .ab .ab-win{width:100%;height:100%;max-width:none;border:0;box-shadow:none;background:none;transform:none!important;position:relative;z-index:1}' +
     'html body .ab .ab-bar{border:0;background:none;position:relative;z-index:2}' +
     'html body .ab .ab-body{position:relative;z-index:2;padding:0 clamp(18px,4vw,56px) 80px}' +
