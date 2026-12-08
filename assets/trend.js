@@ -1106,8 +1106,7 @@ document.addEventListener('click', function (e) {
   // a click on empty paper while a query is held (or its plan shows) clears it: back to before the pick, ready for another
   // (listens on the document: the background canvases sit outside the section and take the clicks)
   document.addEventListener('click', function (e) {
-    if (justDragged || !bar.classList.contains('is-held') || window.__trMode === 'cloud') return;
-    var sr = sec.getBoundingClientRect(); if (sr.bottom < window.innerHeight * 0.5 || sr.top > window.innerHeight * 0.5) return;
+    if (justDragged || !bar.classList.contains('is-held') || (window.__trMode && window.__trMode !== 'gate')) return;
     var t = e.target; if (!t || !t.closest) return;
     if (t.closest('.tr-search,.tr-e,.tr-pv-go,.tr-time,.tr-nav,.tr-card,.tr-fly,button,a,input,label,select,[role="slider"]')) return;
     release();
