@@ -1404,6 +1404,9 @@ document.addEventListener('click', function (e) {
       if (n && S.centers[0]) S.centers[0].copy(m.multiplyScalar(1 / n));
     } catch (e) {}
     S.step = function (e) {
+      // the cloud turns around the point you are looking at (not its own middle): remember that point in cloud space
+      if (!C.pvL) { C.pvL = C.T.clone(); C.pvN = C.T.clone(); C.mI = this.group.matrixWorld.clone(); }
+      C.mI.copy(this.group.matrixWorld).invert(); C.pvL.copy(C.T).applyMatrix4(C.mI);
       // a drag always turns the cloud; zoomed all the way in, it turns it much more gently (no dizziness)
       var inside = C.tD < 17.5, rs = inside ? 0.3 : 0.95;
       this.yaw += this.yawV * rs; this.pitch += this.pitchV * rs;
@@ -1413,6 +1416,9 @@ document.addEventListener('click', function (e) {
       this.pitch = Math.max(-.5, Math.min(.5, this.pitch));
       this.group.rotation.set(this.pitch, this.yaw + Math.sin(performance.now() * 5e-5) * .05, 0);
       this.group.updateMatrixWorld();
+      // …and keep that point where it was: the view stays on it while the cloud turns about it
+      C.pvN.copy(C.pvL).applyMatrix4(this.group.matrixWorld).sub(C.T);
+      if (C.pvN.lengthSq() > 1e-10) { C.T.add(C.pvN); C.tT.add(C.pvN); }
       if (C.focus >= 0 && this.positions[C.focus]) C.tT.copy(this.positions[C.focus]).applyMatrix4(this.group.matrixWorld);
       var k = 1 - Math.exp(-e * (C.focus >= 0 ? 2.6 : 5));
       C.T.lerp(C.tT, k); C.D += (C.tD - C.D) * k;
