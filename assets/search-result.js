@@ -545,6 +545,51 @@
       if (!proc) load().then(function () { fl.dataset.ok = '0'; sync(); });
     });
   }
+  /* click the drawing: the sheet turns to pale paper and shows this plan's raw stage 1 · 2 · 3 JSON; click again to come back */
+  (function () {
+    var st = document.createElement('style');
+    st.textContent =
+      'html body .detail .detail-sheet > .dg-json{position:absolute;inset:0;z-index:30;display:none;overflow:auto;margin:0;padding:28px 34px 40px;' +
+        'background:#f6f2e9;color:#1d1d1b;font:13px/1.55 monospace;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
+      'html body .detail .detail-sheet > .dg-json.is-on{display:block;animation:dgj-in .35s ease}' +
+      '@keyframes dgj-in{from{opacity:0}to{opacity:1}}' +
+      'html body .detail .detail-sheet .detail-plan{cursor:pointer}';
+    document.head.appendChild(st);
+    function keyOf(p) {
+      if (!proc || !p) return '';
+      var b = meta(p, 'Batch'), hit = '';
+      Object.keys(proc).forEach(function (k) { var e = proc[k]; if (!hit && k.indexOf(b + '_') === 0 && e.s1 && e.s1.keyword === p.query && (!e.s3 || e.s3.title === p.title)) hit = k; });
+      if (!hit) Object.keys(proc).forEach(function (k) { var e = proc[k]; if (!hit && k.indexOf(b + '_') === 0 && e.s1 && e.s1.keyword === p.query) hit = k; });
+      return hit;
+    }
+    function open(sheet) {
+      var box = sheet.querySelector('.detail-text'), p = box && planOf(box); if (!p) return;
+      load().then(function () {
+        var k = keyOf(p), e = k ? proc[k] : null;
+        var out = e ? { id: k, '1_search': e.s1 || null, '2_world': e.s2 || null, '3_plan': e.s3 || null } : { id: p.id, note: '이 도면의 1·2·3단계 기록을 찾지 못했어요' };
+        var jv = sheet.querySelector(':scope > .dg-json');
+        if (!jv) { jv = document.createElement('pre'); jv.className = 'dg-json'; jv.setAttribute('data-cursor', 'BACK'); sheet.appendChild(jv); }
+        jv.textContent = JSON.stringify(out, null, 2);
+        jv.dataset.k = p.id; jv.scrollTop = 0; jv.classList.add('is-on');
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var jv = t.closest('.dg-json');
+      if (jv) { e.stopPropagation(); e.preventDefault(); jv.classList.remove('is-on'); return; }
+      var pl = t.closest('.detail .detail-sheet .detail-plan');
+      if (pl) { e.stopPropagation(); open(pl.closest('.detail-sheet')); }
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var jv = document.querySelector('.detail .dg-json.is-on'); if (jv) { e.stopPropagation(); jv.classList.remove('is-on'); }
+    }, true);
+    // a different plan (prev / next / back): close the JSON view
+    new MutationObserver(function () { document.querySelectorAll('.detail .dg-json.is-on').forEach(function (jv) {
+      var box = jv.parentNode.querySelector('.detail-text'), p = box && planOf(box);
+      if (!p || jv.dataset.k && jv.dataset.k !== p.id) jv.classList.remove('is-on');
+    }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  })();
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.fl-more'); if (!b) return;
     e.stopPropagation();
