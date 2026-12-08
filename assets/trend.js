@@ -1443,12 +1443,7 @@ document.addEventListener('click', function (e) {
     for (var i = 0; i < C.base.length; i++) {
       var ox = 0, oy = 0, oz = 0;
       if (tl) { ox = (C.base[i].x - tl.x) * SPR; oy = (C.base[i].y - tl.y) * SPR; oz = 0;
-        // sheets between you and where you're heading slide out of the way (a clear corridor to fly through)
-        var tw = C.pv.copy(C.base[i]); tw.x += ox; tw.y += oy; tw.applyMatrix4(mw); var td = tw.distanceTo(cam);
-        if (td < C.D + 1 && td > 0.2) { var tp = S.project(tw), cx = tp.x - S.w / 2, cy = tp.y - S.h / 2; if (!tp.front) { cx = -cx; cy = -cy; }
-          var cd = Math.sqrt(cx * cx + cy * cy), R = S.h * 0.42 * sp;
-          if (cd < R) { if (cd < 1) { cx = (i % 2 ? 1 : -1); cy = (i % 3 ? .6 : -.6); cd = Math.sqrt(cx * cx + cy * cy); }
-            var tf = (R - cd) * (td * 2 * tan / S.h); ox += cx / cd * tf; oy += -cy / cd * tf; } } }
+      }
       if (st > 0) {
         if (i === a) { ox = oy = 0; oz = 2.5 * st; }
         else {
