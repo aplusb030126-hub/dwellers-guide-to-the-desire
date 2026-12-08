@@ -1484,7 +1484,7 @@ document.addEventListener('click', function (e) {
     // zooming in over another sheet re-targets: that sheet becomes the protagonist, even mid-glide
     // (only when the mouse itself moved — the sheet under a still cursor changes as the camera glides)
     var mv = C.ax == null || Math.abs(e.clientX - C.ax) + Math.abs(e.clientY - C.ay) > 24;
-    if (zin && h >= 0 && h !== C.aim && (C.aim < 0 || mv)) { var sw = C.aim >= 0; C.aim = h; C.acc = 0; if (sw && C.tD < C.MIN + 3) C.tD = C.MIN + 3; }
+    if (zin && C.tD < 10 && h >= 0 && h !== C.aim && (C.aim < 0 || mv)) /* only up close: further out the wheel just flies where the mouse points */ { var sw = C.aim >= 0; C.aim = h; C.acc = 0; if (sw && C.tD < C.MIN + 3) C.tD = C.MIN + 3; }
     if (zin) { C.ax = e.clientX; C.ay = e.clientY; }
     if (!zin && C.tD > 22) C.aim = -1;
     var nD = Math.min(C.MAX, Math.max(C.MIN, C.tD * Math.exp(e.deltaY * 0.0015)));
@@ -1504,6 +1504,8 @@ document.addEventListener('click', function (e) {
       var nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
       var hh = Math.tan(S.camera.fov * Math.PI / 360) * C.tD, hw = hh * (r.width / r.height);
       var Px = C.tT.x + nx * hw, Py = C.tT.y + ny * hh, sc = nD / C.tD;
+      // fly toward where the mouse points: the view slides toward the cursor a bit more than a plain zoom-to-point
+      var g = zin ? 1.7 : 1; sc = 1 - (1 - sc) * g;
       C.tT.x = Px + (C.tT.x - Px) * sc; C.tT.y = Py + (C.tT.y - Py) * sc;
       if (!zin) {                                                           // zooming out drifts back to the middle of the cloud
         var back = 0.14 + 0.5 * Math.max(0, Math.min(1, (nD - 14) / Math.max(1, C.MAX - 14)));
