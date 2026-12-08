@@ -1340,27 +1340,28 @@ document.addEventListener('click', function (e) {
 /* ───────── plan cloud: one even, cloud-shaped field — no scroll path; wheel zooms toward the cursor ───────── */
 (function () {
   var P = window.__extraPlans; if (!P || !P.length) return;
-  // seeded layout: one 3D cumulus — a union of puffs on a flat base, filled EVENLY (no dense core):
-  // points are drawn uniformly inside the volume, then pushed apart so the spacing is even all through
+  // seeded layout: the original cloud's volume — six desire clusters on a tilted ring, 14 wide and
+  // 11 deep (as in the first version) — but filled EVENLY in 3D instead of piled at each cluster centre
   var seed = 4242; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-  var PF = [[0, 0, 0, 8.5], [-9, -1, 2, 6.8], [9, -1.5, -1, 7], [-17, -3, 0, 5], [17, -3.5, 1, 5.2], [-4, 5, -1, 6], [5, 4.5, 2, 5.6],
-    [0, 1, -6, 6.2], [-12, 1, -4, 5], [12, 0, 4, 5], [23, -4.5, -1, 3.4], [-23, -4.8, 1, 3.2], [2, 8.5, 0, 4.2]];
-  var B = -6.2, pts = [];
+  var PF = [], RC = [];
+  for (var k = 0; k < 6; k++) { var an = k / 6 * Math.PI * 2 + 1.1; RC.push([Math.cos(an) * 14, Math.sin(k * 1.7) * 3.2, Math.sin(an) * 14 * 0.8]); }
+  RC.forEach(function (c) { PF.push([c[0], c[1], c[2], 7]); });
+  for (k = 0; k < 6; k++) { var c0 = RC[k], c1 = RC[(k + 1) % 6]; PF.push([(c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2, (c0[2] + c1[2]) / 2, 5.6]); }
+  PF.push([0, 0, 0, 6.5]);
+  var pts = [];
   function inside(x, y, z) {
-    if (y < B) return false;
-    for (var k = 0; k < PF.length; k++) { var q = PF[k], dx = x - q[0], dy = y - q[1], dz = z - q[2]; if (dx * dx + dy * dy + dz * dz < q[3] * q[3]) return true; }
+    for (var k = 0; k < PF.length; k++) { var q = PF[k], dx = x - q[0], dy = (y - q[1]) / 0.75, dz = z - q[2]; if (dx * dx + dy * dy + dz * dz < q[3] * q[3]) return true; }
     return false;
   }
   while (pts.length < P.length) {
-    var x = (rnd() * 2 - 1) * 27, y = B + rnd() * 20, z = (rnd() * 2 - 1) * 13;
+    var x = (rnd() * 2 - 1) * 22, y = (rnd() * 2 - 1) * 10, z = (rnd() * 2 - 1) * 19;
     if (inside(x, y, z)) pts.push([x, y, z]);
   }
-  for (var it = 0; it < 10; it++) {
+  for (var it = 0; it < 10; it++) {                       // even spacing in all three directions
     for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++) {
       var dx = pts[b][0] - pts[a][0], dy = pts[b][1] - pts[a][1], dz = pts[b][2] - pts[a][2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (d < 2.6 && d > 1e-4) { var k = (2.6 - d) / d * 0.5; pts[a][0] -= dx * k; pts[a][1] -= dy * k; pts[a][2] -= dz * k; pts[b][0] += dx * k; pts[b][1] += dy * k; pts[b][2] += dz * k; }
+      if (d < 2.8 && d > 1e-4) { var kk = (2.8 - d) / d * 0.5; pts[a][0] -= dx * kk; pts[a][1] -= dy * kk; pts[a][2] -= dz * kk; pts[b][0] += dx * kk; pts[b][1] += dy * kk; pts[b][2] += dz * kk; }
     }
-    pts.forEach(function (p) { if (p[1] < B) p[1] = B; });   // keep the flat base
   }
   // centre the cloud on the camera target (its middle, not its base)
   var mnY = 1e9, mxY = -1e9, mnX = 1e9, mxX = -1e9;
