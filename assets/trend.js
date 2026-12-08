@@ -1414,10 +1414,10 @@ document.addEventListener('click', function (e) {
       C.T.lerp(C.tT, k); C.D += (C.tD - C.D) * k;
       var px = 0, py = 0;
       if (C.focus < 0 && this.pointer.inside) { px = (this.pointer.x / this.w - .5) * 2; py = (this.pointer.y / this.h - .5) * 2; }
-      this.par.x += (px - this.par.x) * (1 - Math.exp(-e * 1.6)); this.par.y += (py - this.par.y) * (1 - Math.exp(-e * 1.6));   // the view follows the cursor slowly
+      this.par.x += (px - this.par.x) * (1 - Math.exp(-e * 2.6)); this.par.y += (py - this.par.y) * (1 - Math.exp(-e * 2.6));   // the view follows the cursor slowly
       this.camera.position.set(C.T.x, C.T.y, C.T.z + C.D); this.camera.lookAt(C.T);
       this.camera.translateX(this.par.x * .35 * C.D / 20); this.camera.translateY(-this.par.y * .25 * C.D / 20);
-      this.camera.rotateY(-this.par.x * 0.11); this.camera.rotateX(-this.par.y * 0.075);   // the gaze turns a little toward the mouse
+      this.camera.rotateY(-this.par.x * 0.2); this.camera.rotateX(-this.par.y * 0.13);   // the gaze turns a little toward the mouse
       var U = this.uniforms;
       U.uFocus.value = C.D; U.uDepth.value = Math.max(16, C.D * 0.9); U.uFogNear.value = C.D + 22; U.uFogFar.value = C.D + 75;
       this.scene.updateMatrixWorld();
@@ -1495,9 +1495,16 @@ document.addEventListener('click', function (e) {
       var mx = ((e.clientX - rr.left) / rr.width) * 2 - 1, my = -(((e.clientY - rr.top) / rr.height) * 2 - 1);
       var th = Math.tan(S.camera.fov * Math.PI / 360), dx = mx * th * (rr.width / rr.height), dy = my * th, dz = -1, dl = Math.sqrt(dx * dx + dy * dy + 1);
       var stp = Math.min(4, Math.abs(e.deltaY) * 0.02) * (zin ? 1 : -1);
-      if (zin) { C.tT.x += dx / dl * stp; C.tT.y += dy / dl * stp; C.tT.z += dz / dl * stp; }
-      else { C.tT.z = Math.min(0, C.tT.z - stp); C.tT.x *= 0.96; C.tT.y *= 0.96; }   // backing out drifts back toward the middle
-      C.tT.x = Math.max(-32, Math.min(32, C.tT.x)); C.tT.y = Math.max(-14, Math.min(14, C.tT.y)); C.tT.z = Math.max(-26, Math.min(0, C.tT.z));
+      var ZB = -18;   // the back of the cloud
+      if (zin) {
+        if (C.tT.z <= ZB + 0.2) {                       // at the back: keep scrolling and you come out — the view glides back to the whole cloud
+          C.ex = (C.ex || 0) + Math.abs(e.deltaY);
+          if (C.ex > 420) { C.ex = 0; C.tT.set(0, 0, 0); C.tD = 41.8; C.focus = -1; return; }
+        }
+        C.tT.x += dx / dl * stp; C.tT.y += dy / dl * stp; C.tT.z += dz / dl * stp;
+      } else { C.ex = 0; C.tT.z = Math.min(0, C.tT.z - stp); C.tT.x *= 0.94; C.tT.y *= 0.94; }   // backing out drifts back toward the middle
+      // stay inside the cloud: what you look at never leaves it
+      C.tT.x = Math.max(-20, Math.min(20, C.tT.x)); C.tT.y = Math.max(-8, Math.min(8, C.tT.y)); C.tT.z = Math.max(ZB, Math.min(0, C.tT.z));
       C.focus = -1; C.tD = MOVE_D; return;
     }
     if (zin) nD = Math.max(MOVE_D, nD);
