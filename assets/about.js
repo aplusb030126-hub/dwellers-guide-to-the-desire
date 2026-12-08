@@ -20,14 +20,14 @@
     'html body .ab .ab-dots i{background:#e9ebea!important;border-color:#e9ebea!important}' +
     'html body .ab .ab-body{padding:0 clamp(18px,4vw,56px) 60px;color:#e9ebea}' +
     /* front page */
-    '.ab2{display:flex;flex-direction:column;padding:clamp(36px,7vh,72px) 0 clamp(28px,5vh,48px)}' +
-    '.ab2-k{font:600 11px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 18px;color:rgba(233,235,234,.6)}' +
-    '.ab2-t{font:800 clamp(32px,4.8vw,68px)/.98 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.035em;margin:0;color:#f3f4f3}' +
-    '.ab2-ko{font:500 clamp(15px,1.4vw,19px)/1.4 "Noto Sans KR",sans-serif;letter-spacing:-.01em;margin:14px 0 clamp(26px,5vh,44px);color:#e9ebea}' +
-    '.ab2-abs{max-width:680px}' +
-    '.ab2-l{font:700 11px/1 "Inter Tight",sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 14px;color:rgba(233,235,234,.6)}' +
-    '.ab2-abs p:not(.ab2-l){font:400 14.5px/1.85 "Noto Sans KR",sans-serif;letter-spacing:-.005em;word-break:keep-all;margin:0 0 1.05em;color:#dfe2e0}' +
-    '.ab2-more{margin-top:18px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:9px 14px 8px;border:1px solid #e9ebea;background:none;' +
+    '.ab2{display:flex;flex-direction:column;padding:clamp(20px,4vh,40px) 0 clamp(16px,3vh,28px)}' +
+    '.ab2-k{font:600 11px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:rgba(233,235,234,.6)}' +
+    '.ab2-t{font:800 clamp(24px,3.2vw,44px)/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.035em;margin:0;color:#f3f4f3}' +
+    '.ab2-ko{font:500 clamp(13px,1.1vw,15px)/1.4 "Noto Sans KR",sans-serif;letter-spacing:-.01em;margin:8px 0 clamp(16px,3vh,26px);color:#e9ebea}' +
+    '.ab2-abs{max-width:760px}' +
+    '.ab2-l{font:700 11px/1 "Inter Tight",sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px;color:rgba(233,235,234,.6)}' +
+    '.ab2-abs p:not(.ab2-l){font:400 13px/1.7 "Noto Sans KR",sans-serif;letter-spacing:-.005em;word-break:keep-all;margin:0 0 .8em;color:#dfe2e0}' +
+    '.ab2-more{margin-top:8px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:9px 14px 8px;border:1px solid #e9ebea;background:none;' +
       'font:700 12px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9ebea;cursor:pointer;border-radius:0}' +
     '.ab2-more:hover{background:#e9ebea;color:#0f1110}' +
     /* the older notes wait under "Read more", in the same white-on-black */
@@ -35,7 +35,7 @@
     '.ab-more{display:none;border-top:1px solid rgba(233,235,234,.18);padding:8px 0 20px}' +
     '.ab-more.is-on{display:block}' +
     'html body .ab .ab-more,html body .ab .ab-more *{color:#dfe2e0!important;border-color:rgba(233,235,234,.22)!important}' +
-    '@media (max-width:760px){.ab2-abs p:not(.ab2-l){font-size:13.5px}}';
+    '@media (max-width:760px){.ab2-abs p:not(.ab2-l){font-size:12.5px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   // the front page
