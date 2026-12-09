@@ -45,7 +45,13 @@
     '.city-ov.is-peek:not(.is-on) .city-load{color:#46524f}' +
     '.city-ov .city-peek-l{color:#111312;text-shadow:none}' +
     'html.city-peek .city-door{background:linear-gradient(to right,rgba(17,19,18,0) 0%,rgba(17,19,18,.06) 60%,rgba(17,19,18,.14) 100%)}' +
-    'html.city-peek .city-door:before{opacity:0}';
+    'html.city-peek .city-door:before{opacity:0}' +
+    /* the peek is one still capture of the city (no live city built for a hover), drawn the same way: ink on the cloud's paper, fading in from the right */
+    '.city-pk{position:fixed;top:0;right:0;bottom:0;width:var(--cpw);z-index:45;pointer-events:none;background:url(./assets/city-peek.jpg) center/cover no-repeat;' +
+      'filter:invert(1) grayscale(1) contrast(.92) brightness(1.04);mix-blend-mode:multiply;opacity:0;transition:opacity .6s ease;' +
+      '-webkit-mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.7) 35%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.7) 35%,rgba(0,0,0,0) 100%)}' +
+    'html.city-peek:not(.city-on) .city-pk{opacity:.62}' +
+    '.city-pk span{position:absolute;right:var(--gutter,22px);bottom:14px;font:800 10.5px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#eef2f0}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var ov = null, frame = null;
@@ -62,7 +68,7 @@
     ov.appendChild(frame);
     ov.querySelector('.city-back').addEventListener('click', close);
     document.body.appendChild(ov);
-    frame.src = './city/index.html?v=20261209201736';
+    frame.src = './city/index.html?v=20261209202012';
   }
   function open() {
     if (!ov) build();
@@ -76,16 +82,11 @@
     try { frame.contentWindow.__cityPaused = true; } catch (e) {}
   }
   function syncPeek() { try { frame.contentDocument.documentElement.classList.toggle('peek', ov.classList.contains('is-peek') && !ov.classList.contains('is-on')); } catch (e) {} }
+  var pk = null;
   function peek(on) {
-    if (H.classList.contains('city-on')) return;
-    if (on) {
-      if (!ov) build();
-      try { frame.contentWindow.__cityPaused = false; } catch (e) {}
-      ov.classList.add('is-peek'); H.classList.add('city-peek'); syncPeek();
-    } else if (ov) {
-      ov.classList.remove('is-peek'); H.classList.remove('city-peek'); syncPeek();
-      try { frame.contentWindow.__cityPaused = true; } catch (e) {}
-    }
+    if (on && H.classList.contains('city-on')) return;
+    if (on && !pk) { pk = document.createElement('div'); pk.className = 'city-pk'; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<span>Click — enter the city</span>'; document.body.appendChild(pk); void pk.offsetWidth; }
+    H.classList.toggle('city-peek', !!on);
   }
   window.__cityShow = open; window.__cityHide = close;
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && ov.classList.contains('is-on') && !document.querySelector('.detail')) close(); });
