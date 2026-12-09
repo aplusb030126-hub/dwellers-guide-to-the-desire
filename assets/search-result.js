@@ -438,7 +438,28 @@
     if (big && box && !box.classList.contains('is-x')) { box.style.height = box.offsetHeight + 'px'; box.classList.add('is-x'); }
     r.classList.toggle('is-open');
     if (box && !box.querySelector('.dg-row.is-open')) { box.classList.remove('is-x'); box.style.height = ''; }
+    fitPlan(box && box.closest('.detail-sheet'));
   });
+  // the opened text grows upward: the drawing shrinks up out of its way, so text and drawing never overlap
+  var fitCss = document.createElement('style');
+  fitCss.textContent = 'html body .detail .detail-sheet > .detail-plan{transform-origin:50% 0;transition:transform .45s cubic-bezier(.2,.7,.2,1)}' +
+    'html body .detail .detail-text.is-x{mix-blend-mode:normal}';
+  document.head.appendChild(fitCss);
+  function fitPlan(sheet) {
+    if (!sheet) return;
+    var plan = sheet.querySelector(':scope > .detail-plan'), dg = sheet.querySelector('.detail-text > .dg'); if (!plan) return;
+    var open = dg && sheet.querySelector('.detail-text.is-x .dg-row.is-open');
+    if (!open) { plan.style.transform = ''; return; }
+    var pr = plan.getBoundingClientRect(), s = 1;
+    // measure without the current scale: plan top stays put, its natural bottom is top + offsetHeight
+    var top = pr.top, natBottom = top + plan.offsetHeight, room = dg.getBoundingClientRect().top - 16 - top;
+    if (natBottom > top + room) s = Math.max(0.35, room / plan.offsetHeight);
+    plan.style.transform = s < 0.999 ? 'scale(' + s.toFixed(3) + ')' : '';
+  }
+  window.addEventListener('resize', function () { document.querySelectorAll('.detail .detail-sheet').forEach(fitPlan); });
+  // a different plan (prev / next) resets the rows: let the drawing come back to full size
+  new MutationObserver(function () { document.querySelectorAll('.detail .detail-sheet > .detail-plan[style*="scale"]').forEach(function (pl) { fitPlan(pl.closest('.detail-sheet')); }); })
+    .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
   function dgRows(p, e) {
     var n = p.news || {}, s1 = (e && e.s1) || {}, s3 = (e && e.s3) || null, batch = meta(p, 'Batch');
     var src = (n.sources || []).map(function (s) {
@@ -559,6 +580,11 @@
         'background:none;color:#1d1d1b;font-size:12px;line-height:1.55;font-family:monospace!important;font-weight:400!important;letter-spacing:normal!important;text-transform:none;-webkit-font-smoothing:auto;text-shadow:none;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
       'html body .detail .detail-sheet > .dg-json.is-on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility 0s}' +
       'html body .detail .detail-sheet .detail-plan{cursor:pointer}' +
+      /* a quiet hint that the drawing opens its data */
+      'html body .detail .detail-sheet > .detail-plan:after{content:"도면을 누르면 JSON 데이터 보기 { }";position:absolute;right:6px;bottom:4px;z-index:3;pointer-events:none;' +
+        'font:500 11px/1 "IBM Plex Mono","Noto Sans KR",monospace;letter-spacing:.02em;color:#e9ecea;opacity:.45;transition:opacity .35s ease}' +
+      'html body .detail .detail-sheet > .detail-plan:hover:after{opacity:.95}' +
+      'html body .detail .detail-sheet.dg-jx > .detail-plan:after{opacity:0}' +
       /* the whole window turns: its own colour goes from dark to a light, see-through paper (the page shows through),
          the drawing and text fade away, and the side strip's ink flips with it — all at once */
       'html body .detail .detail-sheet{transition:background-color .7s cubic-bezier(.4,0,.2,1)}' +

@@ -1064,7 +1064,7 @@ document.addEventListener('click', function (e) {
       out.textContent = st[i++];
       if (i < st.length) { typeT = setTimeout(type, 45 + Math.random() * 70); return; }
       bar.classList.remove('is-typing'); bar.classList.add('is-filled');
-      typeT = setTimeout(function () { toDesire(q, plan); }, 550);
+      typeT = setTimeout(function () { toDesire(q, plan); }, 2550);   // the query stays readable ~2s longer before it decodes
       holdT = setTimeout(release, 45000);
     })();
   }

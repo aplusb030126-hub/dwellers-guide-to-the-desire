@@ -4,11 +4,18 @@
 (function () {
   var H = document.documentElement;
   var css =
-    '.city-door{position:absolute;right:var(--gutter,24px);top:calc(var(--gutter,24px) + 42px);z-index:6;display:flex;align-items:center;gap:8px;' +
-      'padding:7px 12px 6px 9px;border:1px solid var(--ink,#111312);background:rgba(200,214,210,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);' +
-      'font:800 11px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--ink,#111312);cursor:pointer;pointer-events:auto}' +
-    '.city-door:hover{background:var(--ink,#111312);color:var(--paper,#c8d6d2)}' +
-    '.city-door svg{width:22px;height:18px;display:block}' +
+    /* the door is the whole right edge of the cloud: a full-height gradient you can't miss, with a small arrow */
+    '.city-door{position:absolute;top:0;right:0;bottom:0;width:clamp(90px,11vw,170px);z-index:4;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px;' +
+      'padding:0 var(--gutter,22px) 0 0;border:0;margin:0;background:linear-gradient(to right,rgba(17,19,18,0) 0%,rgba(17,19,18,.16) 45%,rgba(17,19,18,.58) 100%);' +
+      'font:800 10.5px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#eef2f0;text-shadow:0 0 6px rgba(17,19,18,.6);cursor:pointer;pointer-events:auto;' +
+      'transition:background-color .4s ease;animation:city-door-breathe 3.2s ease-in-out infinite}' +
+    '.city-door:before{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(17,19,18,0) 0%,rgba(17,19,18,.1) 50%,rgba(17,19,18,.25) 100%);opacity:0;transition:opacity .4s ease;pointer-events:none}' +
+    '.city-door:hover:before{opacity:1}.city-door:hover{animation:none}' +
+    '.city-door > *{position:relative}' +
+    '.cloud-stage .cloud-zoom,.cloud-stage .cloud-foot{z-index:5}' +   /* zoom controls and footer stay above the door strip */
+    '.city-door svg{width:16px;height:10px;display:block;transition:transform .4s ease}.city-door:hover svg{transform:translateX(4px)}' +
+    '@keyframes city-door-breathe{0%,100%{opacity:.75}50%{opacity:1}}' +
+    '@media (prefers-reduced-motion:reduce){.city-door{animation:none}}' +
     '.city-ov{position:fixed;inset:0;z-index:45;background:#000;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}' +
     '.city-ov.is-on{opacity:1;visibility:visible;transition:opacity .5s ease}' +
     '.city-ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}' +
@@ -32,7 +39,7 @@
     ov.appendChild(frame);
     ov.querySelector('.city-back').addEventListener('click', close);
     document.body.appendChild(ov);
-    frame.src = './city/index.html?v=20261209191136';
+    frame.src = './city/index.html?v=20261209193222';
   }
   function open() {
     if (!ov) build();
@@ -55,8 +62,8 @@
     if (stage.querySelector('.city-door')) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'city-door'; b.setAttribute('data-cursor', 'CITY');
     b.setAttribute('aria-label', 'Open the Desire City');
-    b.innerHTML = '<svg viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' +
-      '<path d="M1 17h20M3 17V8h4v9M7 17V3h5v14M12 17V6h4v11M16 17v-7h3v7"/><path d="M9 6h1M9 9h1M9 12h1M14 9h0.8M14 12h0.8"/></svg><span>City ↗</span>';
+    b.innerHTML = '<span>City</span><svg viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M1 5h13M10 1l4 4-4 4"/></svg>';
     b.addEventListener('click', function (e) { e.stopPropagation(); open(); });
     stage.appendChild(b);
   })();
