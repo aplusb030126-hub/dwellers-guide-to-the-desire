@@ -1449,7 +1449,7 @@ document.addEventListener('click', function (e) {
     // zooming in, the whole cloud opens out around the point you're heading for (like a map of pictures
     // spreading apart), so you can steer between sheets instead of through a pile of them
     var sp = Math.max(0, Math.min(1, (36 - C.D) / 26)); sp = sp * sp * (3 - 2 * sp);
-    var SPR = 1.6 * sp, tl = null;
+    var SPR = 0 * sp, tl = null;   // spreading off: sheets no longer dodge like a school of fish
     if (SPR > 0.001) { if (!C.mi) C.mi = mw.clone(); C.mi.copy(mw).invert(); tl = C.pv.copy(C.T).applyMatrix4(C.mi).clone(); }
     for (var i = 0; i < C.base.length; i++) {
       var ox = 0, oy = 0, oz = 0;
@@ -1522,10 +1522,12 @@ document.addEventListener('click', function (e) {
       C.tT.x += (w.x - C.tT.x) * m; C.tT.y += (w.y - C.tT.y) * m; C.tT.z += (w.z - C.tT.z) * m;
     } else {                                                                // plain zoom toward the cursor
       var nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
+      var cp = S.camera.position, ry = C.pv.set(nx, ny, 0.5).unproject(S.camera).sub(cp).normalize();
       var hh = Math.tan(S.camera.fov * Math.PI / 360) * C.tD, hw = hh * (r.width / r.height);
       var Px = C.tT.x + nx * hw, Py = C.tT.y + ny * hh, sc = nD / C.tD;
+      if (ry.z < -1e-3) { var tz = (C.T.z - cp.z) / ry.z; Px = cp.x + ry.x * tz; Py = cp.y + ry.y * tz; }   // the point the mouse is really on
       // fly toward where the mouse points: the view slides toward the cursor a bit more than a plain zoom-to-point
-      var g = zin ? 1.25 : 1; sc = 1 - (1 - sc) * g;
+      var g = zin ? 1.15 : 1; sc = 1 - (1 - sc) * g;
       C.tT.x = Px + (C.tT.x - Px) * sc; C.tT.y = Py + (C.tT.y - Py) * sc;
       if (!zin) {                                                           // zooming out drifts back to the middle of the cloud
         var back = 0.14 + 0.5 * Math.max(0, Math.min(1, (nD - 14) / Math.max(1, C.MAX - 14)));
@@ -1534,7 +1536,7 @@ document.addEventListener('click', function (e) {
     }
     // the further out, the closer to the middle the view must stay
     var lim = Math.max(0, Math.min(1, (C.MAX - nD) / Math.max(1, C.MAX - C.MIN)));
-    C.tT.x = Math.max(-30 * lim - 2, Math.min(30 * lim + 2, C.tT.x)); C.tT.y = Math.max(-12 * lim - 1, Math.min(12 * lim + 1, C.tT.y));
+    var sl = Math.sqrt(lim); C.tT.x = Math.max(-32 * sl - 3, Math.min(32 * sl + 3, C.tT.x)); C.tT.y = Math.max(-14 * sl - 2, Math.min(14 * sl + 2, C.tT.y));
     C.tD = nD;
   }, { passive: false });
 })();
