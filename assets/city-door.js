@@ -83,8 +83,11 @@
   }
   function syncPeek() { try { frame.contentDocument.documentElement.classList.toggle('peek', ov.classList.contains('is-peek') && !ov.classList.contains('is-on')); } catch (e) {} }
   var pk = null;
+  // only a glimpse while the cloud is seen from afar: once zoomed in on the plans (zoom above the default −4), no peek
+  function zoomedIn() { var S = window.__cloud; return !!(S && typeof S.zoomTarget === 'number' && S.zoomTarget > -4); }
   function peek(on) {
     if (on && H.classList.contains('city-on')) return;
+    if (on && zoomedIn()) return;
     if (on && !pk) { pk = document.createElement('div'); pk.className = 'city-pk'; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<span>Click — enter the city</span>'; document.body.appendChild(pk); void pk.offsetWidth; }
     H.classList.toggle('city-peek', !!on);
   }
