@@ -68,7 +68,7 @@
     ov.appendChild(frame);
     ov.querySelector('.city-back').addEventListener('click', close);
     document.body.appendChild(ov);
-    frame.src = './city/index.html?v=20261209202012';
+    frame.src = './city/index.html?v=20261209204154';
   }
   function open() {
     if (!ov) build();
@@ -84,7 +84,7 @@
   function syncPeek() { try { frame.contentDocument.documentElement.classList.toggle('peek', ov.classList.contains('is-peek') && !ov.classList.contains('is-on')); } catch (e) {} }
   var pk = null;
   // only a glimpse while the cloud is seen from afar: once zoomed in on the plans (zoom above the default −4), no peek
-  function zoomedIn() { var S = window.__cloud; return !!(S && typeof S.zoomTarget === 'number' && S.zoomTarget > -4); }
+  function zoomedIn() { var C = window.__cam; if (C && typeof C.tD === 'number') return C.tD < 36; var S = window.__cloud; return !!(S && typeof S.zoomTarget === 'number' && S.zoomTarget > -4); }   // the cloud's real zoom is __cam.tD (41.8 at rest)
   function peek(on) {
     if (on && H.classList.contains('city-on')) return;
     if (on && zoomedIn()) return;
@@ -106,6 +106,7 @@
     b.addEventListener('click', function (e) { e.stopPropagation(); open(); });
     b.addEventListener('mouseenter', function () { if (matchMedia('(hover:hover)').matches) peek(true); });
     b.addEventListener('mouseleave', function () { peek(false); });
+    window.addEventListener('wheel', function () { setTimeout(function () { if (zoomedIn() && H.classList.contains('city-peek')) peek(false); }, 0); }, { passive: true });   // zooming in while peeking closes it
     stage.appendChild(b);
   })();
 
