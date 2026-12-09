@@ -406,7 +406,7 @@ html .tr-search.is-desire .ts-q{font-size:.92em}
 html .tr-search.is-desire .ts-caret{background:var(--accent)}
 
 html .tr-hud .hd-c.hd-hint{color:var(--accent);font-weight:800;letter-spacing:.02em;white-space:nowrap;animation:hd-hint 2.4s ease-in-out infinite}
-html .tr-hud .hd-c.hd-hint.is-done{animation:none;opacity:0;transition:opacity .6s}
+/* the 'drag a query here' hint stays put after a search (no longer fades out) */
 @keyframes hd-hint{0%,100%{opacity:1}50%{opacity:.45}}
 
 /* search → plan → down into the cloud */
