@@ -69,8 +69,7 @@
     /* …and a small arrow over the handle says: slide it to the right */
     '.tr-time .tt-arrow{position:absolute;left:-4px;top:-13px;z-index:2;width:20px;height:10px;color:var(--ink,#111312);opacity:0;pointer-events:none;transition:opacity .4s ease}' +
     '.tr-time .tt-arrow svg{display:block;width:100%;height:100%}' +
-    '.tr-time.tt-hint .tt-arrow{opacity:1;animation:tt-slide 1.6s ease-in-out infinite}' +
-    '@keyframes tt-slide{0%{transform:translateX(0);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateX(14px);opacity:0}}' +
+    '.tr-time.tt-hint .tt-arrow{opacity:1;animation:tt-blink 1.1s steps(1) infinite}' +   /* blinks in step with the handle */
     '@media (prefers-reduced-motion:reduce){.tr-time.tt-hint input::-webkit-slider-thumb,.tr-time.tt-hint input::-moz-range-thumb,.tr-time.tt-hint .tt-arrow{animation:none}}';
   document.head.appendChild(css);
 

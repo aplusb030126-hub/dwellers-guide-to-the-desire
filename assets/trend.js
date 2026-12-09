@@ -1171,7 +1171,7 @@ document.addEventListener('click', function (e) {
       out.textContent = st[i++];
       if (i < st.length) { typeT = setTimeout(type, 45 + Math.random() * 70); return; }
       bar.classList.remove('is-typing'); bar.classList.add('is-filled');
-      typeT = setTimeout(function () { toDesire(q, plan); }, 2550);   // the query stays readable ~2s longer before it decodes
+      typeT = setTimeout(function () { toDesire(q, plan); }, 550);
       holdT = setTimeout(release, 45000);
     })();
   }
@@ -1374,7 +1374,7 @@ document.addEventListener('click', function (e) {
     var d = -v.clone().applyMatrix4(S.camera.matrixWorldInverse).z; if (d < 0.5) return null;
     var pr = S.project(v); if (!pr.front) return null;
     var cr = S.renderer && S.renderer.domElement ? S.renderer.domElement.getBoundingClientRect() : { left: 0, top: 0 };
-    var hh = 0.5 * (S.scales[i] || 1) / (d * Math.tan(S.camera.fov * Math.PI / 360)) * (S.h / 2);
+    var hh = 0.5 * (S.scales[i] || 1) * ((window.__cam && window.__cam.hk && window.__cam.hk[i]) || 1) / (d * Math.tan(S.camera.fov * Math.PI / 360)) * (S.h / 2);
     var x = cr.left + pr.x, y = cr.top + pr.y;
     if (x < -hh || y < -hh || x > window.innerWidth + hh || y > window.innerHeight + hh) return null;
     return { x: x - hh, y: y - hh, s: hh * 2 };
@@ -1545,14 +1545,20 @@ document.addEventListener('click', function (e) {
     };
   }
   // the sheet you zoom into becomes the protagonist: it steps forward and everything around it clears away
+  // arriving on a plan (from a search), the hero sheet itself is drawn larger (up to ~half the screen's height):
+  // the camera can't come closer without the sheet dissolving, so the sheet grows instead
+  var HERO = 1;
   function pushAside(S, e) {
+    if (!C.hk) C.hk = C.base.map(function () { return 1; });
     var a = C.aim, st = a >= 0 && C.base[a] ? Math.max(0, Math.min(1, (26 - C.D) / 15)) : 0, k = 1 - Math.exp(-e * 6);
     var tan = Math.tan(S.camera.fov * Math.PI / 360), cam = S.camera.position, mw = S.group.matrixWorld, ax = 0, ay = 0, ah = 0, hd = 0;
     if (st > 0) {
       var aSP = 1.6 * (function () { var q = Math.max(0, Math.min(1, (36 - C.D) / 26)); return q * q * (3 - 2 * q); })();
       var aw = C.pv.copy(C.base[a]); aw.x *= 1 + aSP; aw.y *= 1 + aSP; aw.z += 2.5 * st; aw.applyMatrix4(mw);
       hd = aw.distanceTo(cam); var ap = S.project(aw); ax = ap.x; ay = ap.y;
-      ah = 0.5 * (S.scales[a] || 1) * 1.25 / (Math.max(hd, 0.5) * tan) * (S.h / 2);   // half-width of the hero on screen
+      var hs = 0.5 * (S.scales[a] || 1) / (Math.max(hd, 0.5) * tan) * (S.h / 2);                       // half-height of the hero on screen, as drawn
+      HERO = Math.max(1, Math.min(3, 0.25 * S.h / Math.max(hs, 1)));                                   // grow it to about half the screen's height (at most 3x)
+      ah = hs * (1 + (HERO - 1) * st) * 1.25;   // half-width of the hero on screen (enlarged)
     }
     // zooming in, the whole cloud opens out around the point you're heading for (like a map of pictures
     // spreading apart), so you can steer between sheets instead of through a pile of them
@@ -1590,11 +1596,12 @@ document.addEventListener('click', function (e) {
         }
       }
       var o = C.off[i], nx = o[0] + (ox - o[0]) * k, ny = o[1] + (oy - o[1]) * k, nz = o[2] + (oz - o[2]) * k;
-      if (Math.abs(nx - o[0]) + Math.abs(ny - o[1]) + Math.abs(nz - o[2]) < 1e-4) continue;
-      o[0] = nx; o[1] = ny; o[2] = nz;
+      var hk0 = C.hk[i], hk = hk0 + ((i === a ? 1 + (HERO - 1) * st : 1) - hk0) * k;
+      if (Math.abs(nx - o[0]) + Math.abs(ny - o[1]) + Math.abs(nz - o[2]) + Math.abs(hk - hk0) < 1e-4) continue;
+      o[0] = nx; o[1] = ny; o[2] = nz; C.hk[i] = hk;
       S.positions[i].set(C.base[i].x + nx, C.base[i].y + ny, C.base[i].z + nz);
       var pg = S.pages[Math.floor(i / 80)]; if (!pg) continue;
-      var sc = S.scales[i]; C.sv.set(sc, sc, sc);
+      var sc = S.scales[i] * hk; C.sv.set(sc, sc, sc);
       C.m4.compose(S.positions[i], C.q, C.sv); pg.mesh.setMatrixAt(i % 80, C.m4); pg.mesh.instanceMatrix.needsUpdate = true;
     }
   }
