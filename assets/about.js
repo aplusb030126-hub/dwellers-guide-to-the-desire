@@ -62,7 +62,7 @@
     '<div class="ab2-cr" lang="ko"><p class="ab2-l">도면 제작 과정 · Credits</p>' +
       '<ol>' +
         '<li><b>생성</b> — 이 사이트의 도면은 Alibaba Qwen 팀의 이미지 생성 모델 Qwen-Image-2.1을 바탕으로 생성되었습니다. 사방팔방 팀이 직접 제작한 도면 데이터와 캡션으로 모델을 추가 학습(LoRA)하여, 검색어에서 추출한 사회적 욕망과 세계관을 도면으로 옮겼습니다.</li>' +
-        '<li><b>보정</b> — 생성된 도면은 OpenAI의 ChatGPT를 활용해 사방팔방 팀이 다듬었습니다.</li>' +
+        '<li><b>보정</b> — 생성된 도면은 OpenAI의 ChatGPT를 활용해 사방팔방 팀이 선을 정리했습니다.</li>' +
         '<li><b>최종 검토</b> — 도면의 구성, 선택, 최종 편집은 사방팔방 팀이 직접 결정했습니다.</li>' +
       '</ol>' +
       '<p class="ab2-cr-h">Built with Qwen</p>' +
