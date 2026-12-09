@@ -1418,7 +1418,7 @@ document.addEventListener('click', function (e) {
       this.group.updateMatrixWorld();
       // …and keep that point where it was: the view stays on it while the cloud turns about it
       C.pvN.copy(C.pvL).applyMatrix4(this.group.matrixWorld).sub(C.T);
-      if (C.tD < 17.5 && C.pvN.lengthSq() > 1e-10) { C.T.add(C.pvN); C.tT.add(C.pvN); }   // only inside the cloud: from outside it turns about its own middle (a far-off view point made it swing round fast)
+      if (C.pvN.lengthSq() > 1e-10) { C.T.add(C.pvN); C.tT.add(C.pvN); }
       if (C.focus >= 0 && this.positions[C.focus]) C.tT.copy(this.positions[C.focus]).applyMatrix4(this.group.matrixWorld);
       var k = 1 - Math.exp(-e * (C.focus >= 0 ? 2.6 : 5));
       C.T.lerp(C.tT, k); C.D += (C.tD - C.D) * k;
