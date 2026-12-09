@@ -23,13 +23,24 @@
       '-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:800 11px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#111312;cursor:pointer}' +
     '.city-ov .city-back:hover{background:#111312;color:#c8d6d2}' +
     '.city-ov .city-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 11px/1 "Inter Tight",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#a8a8a8}' +
+    /* hover on the door: the city slides in from the right edge as a wide window (a peek); leaving closes it, a click goes in */
+    'html{--cpw:clamp(280px,44vw,760px)}' +
+    '.city-door{transition:width .6s cubic-bezier(.2,.7,.2,1),background-color .4s ease}html.city-peek .city-door{width:var(--cpw);animation:none}' +
+    '.city-ov{clip-path:inset(0 0 0 100%);transition:opacity .5s ease,visibility 0s linear .6s,clip-path .6s cubic-bezier(.2,.7,.2,1)}' +
+    '.city-ov iframe{transition:transform .6s cubic-bezier(.2,.7,.2,1)}' +
+    '.city-ov.is-peek{opacity:1;visibility:visible;pointer-events:none;clip-path:inset(0 0 0 calc(100% - var(--cpw)));transition:opacity .35s ease,clip-path .6s cubic-bezier(.2,.7,.2,1)}' +
+    '.city-ov.is-peek iframe{transform:translateX(calc(50vw - var(--cpw) / 2))}' +   /* the middle of the city sits in the middle of the peek */
+    '.city-ov.is-peek .city-back{display:none}' +
+    '.city-ov.is-on{clip-path:inset(0 0 0 0)}' +
+    '.city-ov .city-peek-l{position:absolute;right:var(--gutter,22px);bottom:14px;z-index:2;font:800 10.5px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#eef2f0;text-shadow:0 0 6px rgba(0,0,0,.7);opacity:0;transition:opacity .3s ease}' +
+    '.city-ov.is-peek:not(.is-on) .city-peek-l{opacity:1}' +
     'html.city-on .cursor{opacity:0!important}html.city-on .tr-nav,html.city-on .ab-open{visibility:hidden}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var ov = null, frame = null;
   function build() {
     ov = document.createElement('div'); ov.className = 'city-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'The Desire City');
-    ov.innerHTML = '<div class="city-load">building the city…</div><button type="button" class="city-back" data-cursor="CLOUD">← Cloud</button>';
+    ov.innerHTML = '<div class="city-load">building the city…</div><button type="button" class="city-back" data-cursor="CLOUD">← Cloud</button><span class="city-peek-l">Click — enter the city</span>';
     frame = document.createElement('iframe'); frame.title = 'The Desire City';
     frame.addEventListener('load', function () {
       var l = ov.querySelector('.city-load'); if (l) l.remove();
@@ -39,18 +50,29 @@
     ov.appendChild(frame);
     ov.querySelector('.city-back').addEventListener('click', close);
     document.body.appendChild(ov);
-    frame.src = './city/index.html?v=20261209195725';
+    frame.src = './city/index.html?v=20261209200542';
   }
   function open() {
     if (!ov) build();
     try { frame.contentWindow.__cityPaused = false; } catch (e) {}
-    ov.classList.add('is-on'); H.classList.add('city-on');
+    ov.classList.add('is-on'); ov.classList.remove('is-peek'); H.classList.remove('city-peek'); H.classList.add('city-on');
     setTimeout(function () { try { frame.focus(); } catch (e) {} }, 300);
   }
   function close() {
     if (!ov) return;
     ov.classList.remove('is-on'); H.classList.remove('city-on');
     try { frame.contentWindow.__cityPaused = true; } catch (e) {}
+  }
+  function peek(on) {
+    if (H.classList.contains('city-on')) return;
+    if (on) {
+      if (!ov) build();
+      try { frame.contentWindow.__cityPaused = false; } catch (e) {}
+      ov.classList.add('is-peek'); H.classList.add('city-peek');
+    } else if (ov) {
+      ov.classList.remove('is-peek'); H.classList.remove('city-peek');
+      try { frame.contentWindow.__cityPaused = true; } catch (e) {}
+    }
   }
   window.__cityShow = open; window.__cityHide = close;
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && ov.classList.contains('is-on') && !document.querySelector('.detail')) close(); });
@@ -65,6 +87,8 @@
     b.innerHTML = '<span>City</span><svg viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M1 5h13M10 1l4 4-4 4"/></svg>';
     b.addEventListener('click', function (e) { e.stopPropagation(); open(); });
+    b.addEventListener('mouseenter', function () { if (matchMedia('(hover:hover)').matches) peek(true); });
+    b.addEventListener('mouseleave', function () { peek(false); });
     stage.appendChild(b);
   })();
 
