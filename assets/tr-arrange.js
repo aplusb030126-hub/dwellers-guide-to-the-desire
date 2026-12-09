@@ -66,12 +66,17 @@
     '.tr-time.tt-hint input::-webkit-slider-thumb{animation:tt-blink 1.1s steps(1) infinite}' +
     '.tr-time.tt-hint input::-moz-range-thumb{animation:tt-blink 1.1s steps(1) infinite}' +
     '@keyframes tt-blink{0%{opacity:1}50%{opacity:.15}}' +
-    '@media (prefers-reduced-motion:reduce){.tr-time.tt-hint input::-webkit-slider-thumb,.tr-time.tt-hint input::-moz-range-thumb{animation:none}}';
+    /* …and a small arrow over the handle says: slide it to the right */
+    '.tr-time .tt-arrow{position:absolute;left:-4px;top:-13px;z-index:2;width:20px;height:10px;color:var(--ink,#111312);opacity:0;pointer-events:none;transition:opacity .4s ease}' +
+    '.tr-time .tt-arrow svg{display:block;width:100%;height:100%}' +
+    '.tr-time.tt-hint .tt-arrow{opacity:1;animation:tt-slide 1.6s ease-in-out infinite}' +
+    '@keyframes tt-slide{0%{transform:translateX(0);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateX(14px);opacity:0}}' +
+    '@media (prefers-reduced-motion:reduce){.tr-time.tt-hint input::-webkit-slider-thumb,.tr-time.tt-hint input::-moz-range-thumb,.tr-time.tt-hint .tt-arrow{animation:none}}';
   document.head.appendChild(css);
 
   // the slider
   var ui = document.createElement('div'); ui.className = 'tr-time';
-  ui.innerHTML = '<span class="tt-d"></span><span class="tt-l">LATEST</span><span class="tt-tr"><input type="range" min="0" max="0" step="1" value="0" aria-label="검색어 기간 · 오른쪽으로 갈수록 이전 검색어까지"><span class="tt-ticks"></span></span><span class="tt-l">ALL</span>';
+  ui.innerHTML = '<span class="tt-d"></span><span class="tt-l">LATEST</span><span class="tt-tr"><input type="range" min="0" max="0" step="1" value="0" aria-label="검색어 기간 · 오른쪽으로 갈수록 이전 검색어까지"><span class="tt-ticks"></span><i class="tt-arrow" aria-hidden="true"><svg viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h19M16 1l4 4-4 4"/></svg></i></span><span class="tt-l">ALL</span>';
   stage.appendChild(ui);
   var range = ui.querySelector('input'), dateEl = ui.querySelector('.tt-d');
   var ticksEl = ui.querySelector('.tt-ticks');

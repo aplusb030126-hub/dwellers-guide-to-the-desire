@@ -100,7 +100,11 @@
       if (cur !== i) return;
       dots = sample(img); cancelAnimationFrame(raf); t0 = performance.now(); raf = requestAnimationFrame(draw);
       var sb = sec.querySelector('.tr-search'), srr = sticky.getBoundingClientRect();
-      if (sb) { var b = sb.getBoundingClientRect(); goBtn.style.top = (b.bottom - srr.top + 18) + 'px'; }   // right under the bar, where the hint was
+      if (sb) { var b = sb.getBoundingClientRect(), y = b.bottom;
+        // the hint under the bar stays visible now: sit below it, not on top of it
+        var hn = sec.querySelector('.tr-hud .hd-c'), hr = hn && hn.getBoundingClientRect();
+        if (hr && hr.height && hr.bottom > y && getComputedStyle(hn).visibility !== 'hidden') y = hr.bottom;
+        goBtn.style.top = (y - srr.top + 18) + 'px'; }
       document.documentElement.classList.add('tr-pv');
       spread();
     };
