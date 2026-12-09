@@ -462,11 +462,11 @@ html .cloud-stage,html .cloud-rank,html .cloud-tip,html .cloud-foot,html .cf-l{-
 
 /* plan cloud: small search box above the real-time chart (initials / partial / near spellings) */
 html .cloud-rank .cr-find{margin:0 0 14px;pointer-events:auto}
-html .cloud-rank .cr-s{box-sizing:border-box;display:flex;align-items:center;gap:7px;width:min(150px,34vw);height:22px;padding:0 8px;border:0;background:var(--ink);color:var(--paper,#c8d6d2);cursor:text;transition:width .3s ease}
-html .cloud-rank .cr-s:focus-within{width:min(180px,40vw)}
-html .cloud-rank .cr-s svg{width:10px;height:10px;flex:none;padding:0;margin:0;background:none;color:inherit;opacity:.85}
-html .cloud-rank .cr-s input{flex:1;min-width:0;border:0;outline:0;background:none;padding:0;font:600 11px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;color:var(--paper,#c8d6d2);letter-spacing:.02em}
-html .cloud-rank .cr-s input::placeholder{color:var(--paper,#c8d6d2);opacity:.5}
+/* cloud search: no box, just the magnifier, a light placeholder and one thin ink underline as wide as the list */
+html .cloud-rank .cr-s{box-sizing:border-box;display:flex;align-items:center;gap:16px;width:min(230px,44vw);height:30px;padding:0 2px 0 3px;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);cursor:text}
+html .cloud-rank .cr-s svg{width:11px;height:11px;flex:none;padding:0;margin:0;background:none;color:inherit;opacity:.8}
+html .cloud-rank .cr-s input{flex:1;min-width:0;border:0;outline:0;background:none;padding:0;font:400 12.5px/1 "Noto Sans KR","Inter Tight",sans-serif;color:var(--ink);letter-spacing:-.01em}
+html .cloud-rank .cr-s input::placeholder{color:var(--ink);opacity:.72}
 html .cloud-rank .cr-s input::-webkit-search-cancel-button{-webkit-appearance:none}
 html .cloud-rank .cr-res{list-style:none;margin:8px 0 0;padding:0}
 html .cloud-rank .cr-res:empty{display:none}
