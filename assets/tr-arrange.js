@@ -47,6 +47,15 @@
     '.tr-time .tt-d{grid-column:1 / -1;justify-self:center;font-size:11px;letter-spacing:.06em;font-variant-numeric:tabular-nums}' +
     '.tr-time .tt-d small{font-size:9.5px;color:var(--muted,#46524f);margin-left:8px;letter-spacing:.08em}' +
     '.tr-time .tt-l{color:var(--muted,#46524f)}' +
+    '.tr-time .tt-tr{position:relative;display:block;padding-bottom:20px;margin-bottom:-20px}' +
+    '.tr-time .tt-ticks{position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;z-index:0}' +
+    '.tr-time .tt-tr input{position:relative;z-index:1}' +
+    '.tr-time .tt-tk{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;margin:0;border:0;background:none;cursor:pointer;pointer-events:none;font:inherit;color:inherit}' +
+    '.tr-time .tt-tk i{display:block;width:1px;height:9px;margin-top:2.5px;background:rgba(17,19,18,.55)}' +
+    '.tr-time .tt-tk b{font:700 9.5px/1 var(--f-g,"Inter Tight",sans-serif);letter-spacing:.04em;color:var(--muted,#46524f);opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:auto;padding:2px 3px}' +
+    '.tr-time .tt-tk.in b{opacity:1}' +
+    '.tr-time .tt-tk.on b{color:var(--ink,#111312);opacity:1;font-weight:800}' +
+    '.tr-time .tt-tk:hover b{color:var(--ink,#111312);opacity:1}' +
     '.tr-time input{-webkit-appearance:none;appearance:none;width:min(340px,28vw);height:14px;margin:0;background:none;cursor:pointer}' +
     '.tr-time input::-webkit-slider-runnable-track{height:1px;background:rgba(17,19,18,.45)}' +
     '.tr-time input::-moz-range-track{height:1px;background:rgba(17,19,18,.45)}' +
@@ -62,9 +71,23 @@
 
   // the slider
   var ui = document.createElement('div'); ui.className = 'tr-time';
-  ui.innerHTML = '<span class="tt-d"></span><span class="tt-l">LATEST</span><input type="range" min="0" max="0" step="1" value="0" aria-label="검색어 기간 · 오른쪽으로 갈수록 이전 검색어까지"><span class="tt-l">ALL</span>';
+  ui.innerHTML = '<span class="tt-d"></span><span class="tt-l">LATEST</span><span class="tt-tr"><input type="range" min="0" max="0" step="1" value="0" aria-label="검색어 기간 · 오른쪽으로 갈수록 이전 검색어까지"><span class="tt-ticks"></span></span><span class="tt-l">ALL</span>';
   stage.appendChild(ui);
   var range = ui.querySelector('input'), dateEl = ui.querySelector('.tt-d');
+  var ticksEl = ui.querySelector('.tt-ticks');
+  // one tick and one date per day, so it reads as steps you can move between
+  function drawTicks() {
+    var n = dates.length; ticksEl.innerHTML = '';
+    dates.forEach(function (k, i) {
+      var f = n > 1 ? i / (n - 1) : 0, t = document.createElement('button');
+      t.type = 'button'; t.className = 'tt-tk'; t.style.left = 'calc(5.5px + (100% - 11px) * ' + f + ')';
+      t.innerHTML = '<i></i><b>' + label(k) + '</b>'; t.setAttribute('aria-label', label(k) + '까지 보기');
+      t.addEventListener('click', function (e) { e.stopPropagation(); range.value = String(i); range.dispatchEvent(new Event('input')); });
+      ticksEl.appendChild(t);
+    });
+    markTick();
+  }
+  function markTick() { [].forEach.call(ticksEl.children, function (t, i) { t.classList.toggle('on', i === level); t.classList.toggle('in', i < level); }); }
   ['pointerdown', 'mousedown', 'touchstart', 'click'].forEach(function (t) { ui.addEventListener(t, function (e) { e.stopPropagation(); }); });
   ui.classList.add('tt-hint');
   range.addEventListener('input', function () { ui.classList.remove('tt-hint'); level = +range.value; seed += 977; arrange(true); });
@@ -133,7 +156,8 @@
     // dates → slider
     var keys = {}; els.forEach(function (el) { keys[keyOf(el)] = 1; });
     var nd = Object.keys(keys).map(Number).sort(function (a, b) { return b - a; });
-    if (nd.join() !== dates.join()) { dates = nd; level = Math.min(level, dates.length - 1); range.max = String(Math.max(0, dates.length - 1)); range.value = String(level); }
+    if (nd.join() !== dates.join()) { dates = nd; level = Math.min(level, dates.length - 1); range.max = String(Math.max(0, dates.length - 1)); range.value = String(level); drawTicks(); }
+    markTick();
     ui.style.display = dates.length > 1 ? '' : 'none';
     var cut = dates[level] || 0;
 
