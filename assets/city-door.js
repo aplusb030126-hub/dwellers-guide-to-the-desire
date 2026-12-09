@@ -47,8 +47,13 @@
     'html.city-peek .city-door{background:linear-gradient(to right,rgba(17,19,18,0) 0%,rgba(17,19,18,.06) 60%,rgba(17,19,18,.14) 100%)}' +
     'html.city-peek .city-door:before{opacity:0}' +
     /* while the city shows, the CITY → label sits above it in clear white */
-    'html.city-peek .city-door{z-index:46;opacity:1;color:#fff;font-size:12px;font-weight:900;text-shadow:none}' +
-    'html.city-peek .city-door svg{stroke-width:2.2}' +
+    /* the door sits inside the cloud's own layer, so while peeking its label can't rise above the glimpse:
+       a copy of CITY → is laid on top of everything instead, and the door's own label steps aside */
+    'html.city-peek .city-door > *{opacity:0}' +
+    '.city-pk-tag{position:fixed;right:var(--gutter,22px);top:50%;transform:translateY(-50%);z-index:2147482000;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px;' +
+      'font:900 12px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;opacity:0;transition:opacity .3s ease}' +
+    '.city-pk-tag svg{width:20px;height:12px;display:block}' +
+    'html.city-peek:not(.city-on) .city-pk-tag{opacity:1}' +
     'html.city-peek .city-door svg{width:20px;height:12px}' +
     /* the peek is one still capture of the city (no live city built for a hover), drawn the same way: ink on the cloud's paper, fading in from the right */
     '.city-pk{position:fixed;top:0;right:0;bottom:0;width:var(--cpw);z-index:45;pointer-events:none;background:url(./assets/city-peek.jpg?v=3) center/cover no-repeat;' +
@@ -72,7 +77,7 @@
     ov.appendChild(frame);
     ov.querySelector('.city-back').addEventListener('click', close);
     document.body.appendChild(ov);
-    frame.src = './city/index.html?v=20261209215229';
+    frame.src = './city/index.html?v=20261209215340';
   }
   function open() {
     if (!ov) build();
@@ -92,6 +97,8 @@
   function peek(on) {
     if (on && H.classList.contains('city-on')) return;
     if (on && zoomedIn()) return;
+    if (on && !document.querySelector('.city-pk-tag')) { var tg = document.createElement('div'); tg.className = 'city-pk-tag'; tg.setAttribute('aria-hidden', 'true');
+      tg.innerHTML = '<span>City</span><svg viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h13M10 1l4 4-4 4"/></svg>'; document.body.appendChild(tg); }
     if (on && !pk) { pk = document.createElement('div'); pk.className = 'city-pk'; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<span>Click — enter the city</span>'; document.body.appendChild(pk); void pk.offsetWidth; }
     H.classList.toggle('city-peek', !!on);
   }
