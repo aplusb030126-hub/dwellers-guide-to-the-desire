@@ -68,7 +68,7 @@
     ov.appendChild(frame);
     ov.querySelector('.city-back').addEventListener('click', close);
     document.body.appendChild(ov);
-    frame.src = './city/index.html?v=20261209211129';
+    frame.src = './city/index.html?v=20261209211721';
   }
   function open() {
     if (!ov) build();
