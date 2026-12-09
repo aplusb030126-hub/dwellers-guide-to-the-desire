@@ -1442,7 +1442,8 @@ document.addEventListener('click', function (e) {
     var a = C.aim, st = a >= 0 && C.base[a] ? Math.max(0, Math.min(1, (26 - C.D) / 15)) : 0, k = 1 - Math.exp(-e * 6);
     var tan = Math.tan(S.camera.fov * Math.PI / 360), cam = S.camera.position, mw = S.group.matrixWorld, ax = 0, ay = 0, ah = 0, hd = 0;
     if (st > 0) {
-      var aw = C.pv.copy(C.base[a]); aw.z += 2.5 * st; aw.applyMatrix4(mw);
+      var aSP = 1.6 * (function () { var q = Math.max(0, Math.min(1, (36 - C.D) / 26)); return q * q * (3 - 2 * q); })();
+      var aw = C.pv.copy(C.base[a]); aw.x *= 1 + aSP; aw.y *= 1 + aSP; aw.z += 2.5 * st; aw.applyMatrix4(mw);
       hd = aw.distanceTo(cam); var ap = S.project(aw); ax = ap.x; ay = ap.y;
       ah = 0.5 * (S.scales[a] || 1) * 1.25 / (Math.max(hd, 0.5) * tan) * (S.h / 2);   // half-width of the hero on screen
     }
@@ -1464,9 +1465,9 @@ document.addEventListener('click', function (e) {
       if (tl) { ox = (C.base[i].x - tl.x) * SPR; oy = (C.base[i].y - tl.y) * SPR; oz = 0;
       }
       if (st > 0) {
-        if (i === a) { ox = oy = 0; oz = 2.5 * st; }
+        if (i === a) { oz = 2.5 * st; }   // the hero spreads with everyone else, just steps forward
         else {
-          var w = C.pv.copy(C.base[i]).applyMatrix4(mw), dist = w.distanceTo(cam);
+          var w = C.pv.set(C.base[i].x + ox, C.base[i].y + oy, C.base[i].z).applyMatrix4(mw), dist = w.distanceTo(cam);   // where it is really drawn
           if (dist < hd + 6 && dist > 0.3) {                                   // sheets in front of the hero, and the ones just behind it
             var pr = S.project(w);
             var sh = 0.5 * (S.scales[i] || 1) * 1.25 / (dist * tan) * (S.h / 2);
