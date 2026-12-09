@@ -36,6 +36,16 @@
     '.ab-more{display:none;border-top:1px solid rgba(233,235,234,.18);padding:8px 0 20px}' +
     '.ab-more.is-on{display:block}' +
     'html body .ab .ab-more,html body .ab .ab-more *{color:#dfe2e0!important;border-color:rgba(233,235,234,.22)!important}' +
+    /* credits: how the plans were made + model licence, small and quiet at the foot of the front page */
+    '.ab2-cr{margin-top:clamp(36px,6vh,56px);padding-top:18px;border-top:1px solid rgba(233,235,234,.18)}' +
+    '.ab2-cr p:not(.ab2-l){font:400 12.5px/1.75 "Noto Sans KR",sans-serif;letter-spacing:-.005em;word-break:keep-all;margin:0 0 .7em;color:rgba(233,235,234,.72)}' +
+    '.ab2-cr ol{font:400 12.5px/1.75 "Noto Sans KR",sans-serif;word-break:keep-all;margin:0 0 1.1em;padding-left:1.3em;color:rgba(233,235,234,.72)}' +
+    '.ab2-cr li{margin:0 0 .35em}' +
+    '.ab2-cr b{font-weight:600;color:#e9ebea}' +
+    '.ab2-cr .ab2-l + p,.ab2-cr .ab2-cr-h{margin-top:0}' +
+    '.ab2-cr .ab2-cr-h{font:700 11px/1 "Inter Tight",sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:1.4em 0 10px!important;color:rgba(233,235,234,.6)!important}' +
+    '.ab2-cr .ab2-cr-n{font-family:"Inter Tight","IBM Plex Mono",monospace!important;font-size:11px!important;color:rgba(233,235,234,.5)!important}' +
+    '.ab2-cr a{color:inherit;text-decoration:underline;text-underline-offset:2px}' +
     '@media (max-width:760px){.ab2-abs p:not(.ab2-l){font-size:13.5px}}' +
     /* the site draws its own cursor: keep it above this window */
     'html.ab-on .cursor{z-index:2147483647!important;--ink:#e9ebea;--muted:#c9ccca}';
@@ -48,7 +58,19 @@
     '<h1 class="ab2-t">The Dweller’s Guide<br>to the Desire</h1>' +
     '<p class="ab2-ko" lang="ko">욕망을 여행하는 거주자들을 위한 안내서</p>' +
     '<div class="ab2-abs" lang="ko"><p class="ab2-l">Abstract</p>' + ABS.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' +
-    '<button type="button" class="ab2-more" data-cursor="READ">Read more <span aria-hidden="true">↓</span></button>';
+    '<button type="button" class="ab2-more" data-cursor="READ">Read more <span aria-hidden="true">↓</span></button>' +
+    '<div class="ab2-cr" lang="ko"><p class="ab2-l">도면 제작 과정 · Credits</p>' +
+      '<ol>' +
+        '<li><b>생성</b> — 이 사이트의 도면은 Alibaba Qwen 팀의 이미지 생성 모델 Qwen-Image-2.1을 바탕으로 생성되었습니다. 사방팔방 팀이 직접 제작한 도면 데이터와 캡션으로 모델을 추가 학습(LoRA)하여, 검색어에서 추출한 사회적 욕망과 세계관을 도면으로 옮겼습니다.</li>' +
+        '<li><b>보정</b> — 생성된 도면은 OpenAI의 ChatGPT를 활용해 사방팔방 팀이 다듬었습니다.</li>' +
+        '<li><b>최종 검토</b> — 도면의 구성, 선택, 최종 편집은 사방팔방 팀이 직접 결정했습니다.</li>' +
+      '</ol>' +
+      '<p class="ab2-cr-h">Built with Qwen</p>' +
+      '<p>Qwen-Image-2.1은 Qwen Research License Agreement에 따라 비상업적 연구·평가 목적으로 사용되었습니다.</p>' +
+      '<p class="ab2-cr-n" lang="en">Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Hangzhou Tongyi Laboratory Technology Co., Ltd. All Rights Reserved.</p>' +
+      '<p class="ab2-cr-n"><a href="https://huggingface.co/Qwen/Qwen-Image-2.1" target="_blank" rel="noopener">https://huggingface.co/Qwen/Qwen-Image-2.1</a></p>' +
+      '<p>이 프로젝트는 비상업 학술 프로젝트이며, 사이트의 도면은 판매되거나 상업적으로 이용되지 않습니다.</p>' +
+    '</div>';
   // everything that was there goes under "Read more"
   var more = document.createElement('div'); more.className = 'ab-more';
   Array.prototype.slice.call(body.children).forEach(function (el) { if (!el.classList.contains('ab-hero')) more.appendChild(el); });
