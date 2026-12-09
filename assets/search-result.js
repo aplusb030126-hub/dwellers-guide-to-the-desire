@@ -455,11 +455,13 @@
     var top = pr.top, natBottom = top + plan.offsetHeight, room = dg.getBoundingClientRect().top - 16 - top;
     if (natBottom > top + room) s = Math.max(0.35, room / plan.offsetHeight);
     if (!(s < 0.999)) { plan.style.transform = ''; return; }
-    // shrink toward the left edge, and slide the drawing itself flush left (it sits centred inside its square box)
-    var gap = 0, kid = null, area = 0;
-    plan.querySelectorAll('img,svg,canvas').forEach(function (el) { var r = el.getBoundingClientRect(); if (r.width * r.height > area && getComputedStyle(el).display !== 'none') { area = r.width * r.height; kid = el; } });
-    if (kid) { var pb = plan.getBoundingClientRect(), kb = kid.getBoundingClientRect(), cs = pb.width / plan.offsetWidth || 1; gap = (kb.left - pb.left) / cs; }
-    plan.style.transform = 'translateX(' + (-gap * s).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+    // shrink, then slide so the drawing's left edge lines up with the text's left edge
+    // (measured with the transition off, otherwise we'd read a half-animated position)
+    var fig = plan.querySelector('.dg-fig') || plan, old = plan.style.transform;
+    plan.style.transition = 'none'; plan.style.transform = 'scale(' + s.toFixed(3) + ')';
+    var dx = dg.getBoundingClientRect().left - fig.getBoundingClientRect().left;
+    plan.style.transform = old; void plan.offsetWidth; plan.style.transition = '';
+    plan.style.transform = 'translateX(' + dx.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
   }
   window.addEventListener('resize', function () { document.querySelectorAll('.detail .detail-sheet').forEach(fitPlan); });
   // a different plan (prev / next) resets the rows: let the drawing come back to full size
