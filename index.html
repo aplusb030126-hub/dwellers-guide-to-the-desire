@@ -7,14 +7,14 @@
       href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/app.js?v=20261209215340"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index.css?v=20261209215340">
+    <script type="module" crossorigin src="./assets/app.js?v=20261209215356"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index.css?v=20261209215356">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./assets/intro.css?v=20261209215340">
+    <link rel="stylesheet" href="./assets/intro.css?v=20261209215356">
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=VT323&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./assets/trend.css?v=20261209215340">
+    <link rel="stylesheet" href="./assets/trend.css?v=20261209215356">
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./assets/theme.css?v=20261209215340">
+    <link rel="stylesheet" href="./assets/theme.css?v=20261209215356">
     <style>
       /* opening note: two quiet lines instead of a headline */
       .tdgtd-lead .tdgtd-note{margin:0;font-family:"Galmuri9 KR","Noto Sans KR","Inter Tight",sans-serif;font-weight:500;font-size:clamp(13px,1.02vw,15.5px);
@@ -50,9 +50,6 @@
       .tdgtd-one.tw .tdtw-c.pre:after{content:"";position:absolute;left:0;top:12%;bottom:8%;width:.09em;background:var(--ink,#111312);visibility:visible;animation:tdtw-blink 1s steps(1) infinite}
       .tdgtd-one.tw.typing .tdtw-c.cur:after{animation:none}
       @keyframes tdtw-blink{50%{opacity:0}}
-      /* 주거 only: redrawn on a half-size pixel grid, same strokes, so the ㅈ and ㄱ diagonals step more finely than the rest */
-      .tdgtd-one.tw .tdtw-c svg{display:inline-block;width:1em;height:.9167em;vertical-align:baseline;overflow:visible;
-        filter:drop-shadow(0 0 5px var(--paper,#c8d6d2)) drop-shadow(0 0 12px var(--paper,#c8d6d2))}
       @keyframes tdgtd-note{to{opacity:1;transform:none}}
       @keyframes tdgtd-rule{to{opacity:.45}}
       @media (prefers-reduced-motion:reduce){.tdgtd-lead .tdgtd-note,.tdgtd-lead:before{animation:none;opacity:1;transform:none}.tdgtd-lead:before{opacity:.45}}
@@ -85,12 +82,6 @@
     var cho = Math.floor(c / 588), jong = c % 28, base = String.fromCharCode(0xAC00 + c - jong);
     var out = [CHO[cho], base]; if (jong) out.push(ch); return out;
   }
-  // half-size pixels: the diagonals still step, just finer than the rest of the font (between pixel and smooth)
-  var SV = function (d) { return '<svg viewBox="0 0 12 11" aria-hidden="true" shape-rendering="crispEdges"><g fill="var(--ink,#111312)">' + d + '</g></svg>'; };
-  var SMOOTH = {
-    '주': SV('<rect x="1" y="0" width="9" height="0.5"/><rect x="1" y="0.5" width="9" height="0.5"/><rect x="5" y="1" width="1" height="0.5"/><rect x="5" y="1.5" width="1" height="0.5"/><rect x="5" y="2" width="1" height="0.5"/><rect x="4" y="2.5" width="4" height="0.5"/><rect x="3" y="3" width="2" height="0.5"/><rect x="7" y="3" width="2" height="0.5"/><rect x="2" y="3.5" width="2" height="0.5"/><rect x="8" y="3.5" width="2" height="0.5"/><rect x="1" y="4" width="2" height="0.5"/><rect x="9" y="4" width="2" height="0.5"/><rect x="1" y="4.5" width="1" height="0.5"/><rect x="10" y="4.5" width="1" height="0.5"/><rect x="0" y="6" width="11" height="0.5"/><rect x="0" y="6.5" width="11" height="0.5"/><rect x="5" y="7" width="1" height="0.5"/><rect x="5" y="7.5" width="1" height="0.5"/><rect x="5" y="8" width="1" height="0.5"/><rect x="5" y="8.5" width="1" height="0.5"/><rect x="5" y="9" width="1" height="0.5"/><rect x="5" y="9.5" width="1" height="0.5"/><rect x="5" y="10" width="1" height="0.5"/><rect x="5" y="10.5" width="1" height="0.5"/>'),
-    '거': SV('<rect x="0" y="0" width="6" height="0.5"/><rect x="9" y="0" width="1" height="0.5"/><rect x="0" y="0.5" width="6" height="0.5"/><rect x="9" y="0.5" width="1" height="0.5"/><rect x="5" y="1" width="1" height="0.5"/><rect x="9" y="1" width="1" height="0.5"/><rect x="5" y="1.5" width="1" height="0.5"/><rect x="9" y="1.5" width="1" height="0.5"/><rect x="5" y="2" width="1" height="0.5"/><rect x="9" y="2" width="1" height="0.5"/><rect x="5" y="2.5" width="1" height="0.5"/><rect x="9" y="2.5" width="1" height="0.5"/><rect x="5" y="3" width="1" height="0.5"/><rect x="9" y="3" width="1" height="0.5"/><rect x="5" y="3.5" width="1" height="0.5"/><rect x="9" y="3.5" width="1" height="0.5"/><rect x="5" y="4" width="1" height="0.5"/><rect x="7" y="4" width="3" height="0.5"/><rect x="5" y="4.5" width="1" height="0.5"/><rect x="7" y="4.5" width="3" height="0.5"/><rect x="5" y="5" width="1" height="0.5"/><rect x="9" y="5" width="1" height="0.5"/><rect x="4.5" y="5.5" width="1.5" height="0.5"/><rect x="9" y="5.5" width="1" height="0.5"/><rect x="4" y="6" width="1.5" height="0.5"/><rect x="9" y="6" width="1" height="0.5"/><rect x="3.5" y="6.5" width="1.5" height="0.5"/><rect x="9" y="6.5" width="1" height="0.5"/><rect x="3" y="7" width="1.5" height="0.5"/><rect x="9" y="7" width="1" height="0.5"/><rect x="2.5" y="7.5" width="1.5" height="0.5"/><rect x="9" y="7.5" width="1" height="0.5"/><rect x="1.5" y="8" width="2" height="0.5"/><rect x="9" y="8" width="1" height="0.5"/><rect x="0.5" y="8.5" width="2" height="0.5"/><rect x="9" y="8.5" width="1" height="0.5"/><rect x="0" y="9" width="1.5" height="0.5"/><rect x="9" y="9" width="1" height="0.5"/><rect x="0" y="9.5" width="1" height="0.5"/><rect x="9" y="9.5" width="1" height="0.5"/><rect x="9" y="10" width="1" height="0.5"/><rect x="9" y="10.5" width="1" height="0.5"/>')
-  };
   el.setAttribute('aria-label', text);
   el.classList.add('tw', 'typing');
   span.textContent = '';
@@ -104,7 +95,7 @@
     if (n >= steps.length) { el.classList.remove('typing'); return; }
     var s = steps[n++], c = s[0];
     if (cur !== c) { if (cur) cur.classList.remove('cur'); cur = c; c.classList.remove('off'); c.classList.add('cur'); }
-    if (s[2] && SMOOTH[s[1]]) c.innerHTML = SMOOTH[s[1]]; else c.textContent = s[1];
+    c.textContent = s[1];
     var ch = s[1], wait = ch === ' ' ? 170 : (ch === ':' ? 260 : 70 + Math.random() * 60);
     setTimeout(tick, wait);
   }
@@ -129,7 +120,7 @@
   </div>
 </section>
 <div id="root"></div>
-<script src="./assets/intro.js?v=20261209215340"></script>
+<script src="./assets/intro.js?v=20261209215356"></script>
 <button type="button" class="ab-open" data-cursor="OPEN">About the project ↗</button>
 <div class="ab" id="about" role="dialog" aria-modal="true" aria-label="About the project" aria-hidden="true">
   <div class="ab-win">
@@ -150,16 +141,16 @@
     </div>
   </div>
 </div>
-<script src="./assets/drive-plans.js?v=20261209215340"></script>
-<script src="./assets/trend.js?v=20261209215340"></script>
-<script src="./assets/about.js?v=20261209215340"></script>
-<script src="./assets/readmore.js?v=20261209215340"></script>
-<script src="./assets/gate-bg.js?v=20261209215340"></script>
-<script src="./assets/tr-bg.js?v=20261209215340"></script>
-<script src="./assets/gate-preview.js?v=20261209215340"></script>
-<script src="./assets/tr-arrange.js?v=20261209215340"></script>
-<script src="./assets/cloud-new.js?v=20261209215340"></script>
-<script src="./assets/city-door.js?v=20261209215340"></script>
-<script src="./assets/search-result.js?v=20261209215340"></script>
+<script src="./assets/drive-plans.js?v=20261209215356"></script>
+<script src="./assets/trend.js?v=20261209215356"></script>
+<script src="./assets/about.js?v=20261209215356"></script>
+<script src="./assets/readmore.js?v=20261209215356"></script>
+<script src="./assets/gate-bg.js?v=20261209215356"></script>
+<script src="./assets/tr-bg.js?v=20261209215356"></script>
+<script src="./assets/gate-preview.js?v=20261209215356"></script>
+<script src="./assets/tr-arrange.js?v=20261209215356"></script>
+<script src="./assets/cloud-new.js?v=20261209215356"></script>
+<script src="./assets/city-door.js?v=20261209215356"></script>
+<script src="./assets/search-result.js?v=20261209215356"></script>
 
 </body></html>
