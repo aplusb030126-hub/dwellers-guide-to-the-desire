@@ -34,7 +34,18 @@
     '.city-ov.is-on{clip-path:inset(0 0 0 0)}' +
     '.city-ov .city-peek-l{position:absolute;right:var(--gutter,22px);bottom:14px;z-index:2;font:800 10.5px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#eef2f0;text-shadow:0 0 6px rgba(0,0,0,.7);opacity:0;transition:opacity .3s ease}' +
     '.city-ov.is-peek:not(.is-on) .city-peek-l{opacity:1}' +
-    'html.city-on .cursor{opacity:0!important}html.city-on .tr-nav,html.city-on .ab-open{visibility:hidden}';
+    'html.city-on .cursor{opacity:0!important}html.city-on .tr-nav,html.city-on .ab-open{visibility:hidden}' +
+    /* the peek is a glimpse, not a black panel: the city is drawn as ink on the cloud's paper (inverted + multiplied),
+       fading in from the right edge, so the cloud stays visible behind its buildings */
+    '.city-ov.is-peek:not(.is-on){background:transparent;mix-blend-mode:multiply;clip-path:inset(0 0 0 0);opacity:.62;' +
+      '-webkit-mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.7) calc(var(--cpw) * .35),rgba(0,0,0,0) var(--cpw));mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.7) calc(var(--cpw) * .35),rgba(0,0,0,0) var(--cpw));' +
+      'transition:opacity .6s ease}' +
+    '.city-ov iframe{transition:transform .6s cubic-bezier(.2,.7,.2,1),filter .5s ease}' +
+    '.city-ov.is-peek:not(.is-on) iframe{filter:invert(1) grayscale(1) contrast(.92) brightness(1.04)}' +
+    '.city-ov.is-peek:not(.is-on) .city-load{color:#46524f}' +
+    '.city-ov .city-peek-l{color:#111312;text-shadow:none}' +
+    'html.city-peek .city-door{background:linear-gradient(to right,rgba(17,19,18,0) 0%,rgba(17,19,18,.06) 60%,rgba(17,19,18,.14) 100%)}' +
+    'html.city-peek .city-door:before{opacity:0}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var ov = null, frame = null;
