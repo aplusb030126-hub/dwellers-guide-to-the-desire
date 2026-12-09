@@ -479,3 +479,9 @@ html .cloud-rank .cr-res .cr-d{margin-left:auto;padding-left:10px;font-size:.78e
 html .cloud-rank .cr-res li.is-hot .cr-d{color:var(--paper)}
 html .cloud-rank .cr-res .cr-none{color:var(--muted);cursor:default;font-weight:600}
 html .cloud-rank.is-finding > ol{display:none}
+/* desire shown: the magnifier turns red and breathes (grows, half-fades, settles) instead of blinking —
+   every time a query has turned into a desire */
+html .tr-search.is-ready .ts-ic svg:last-of-type{transform-origin:50% 50%;stroke:var(--accent,#b8402e)!important;animation:ts-magpulse 1.3s ease-in-out infinite!important}
+html .tr-search.is-ready .ts-ic svg:last-of-type [stroke],html .tr-search.is-ready .ts-ic svg:last-of-type *{stroke:var(--accent,#b8402e)!important}
+@keyframes ts-magpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.45}}
+@media (prefers-reduced-motion:reduce){html .tr-search.is-ready .ts-ic svg:last-of-type{animation:none!important}}
