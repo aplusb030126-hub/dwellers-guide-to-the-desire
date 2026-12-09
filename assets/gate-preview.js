@@ -118,7 +118,7 @@
       if (window.__trMode !== 'cloud') { if (Date.now() - tA < 6000) return setTimeout(wait, 80); document.documentElement.classList.remove('cl-fade'); return; }
       setTimeout(function () { document.documentElement.classList.remove('cl-fade'); }, 120);
       var cam = window.__cam, S = window.__cloud;
-      if (cam) { cam.focus = -1; cam.aim = -1; cam.tD = cam.D = 41.8; if (cam.tT) cam.tT.set(0, 0, 0); if (cam.T) cam.T.set(0, 0, 0); cam.keepHover = true; }   // arrive at the whole cloud (zoomed out); the plan is only highlighted
+      if (cam) { cam.focus = i; cam.aim = i; cam.tD = 8.5; cam.keepHover = true; }   // straight to this plan (close, just outside the near-dissolve)
       if (S && S.setHover) S.setHover(i);
       setTimeout(function () { if (cam) cam.keepHover = false; }, 3500);
     })();
