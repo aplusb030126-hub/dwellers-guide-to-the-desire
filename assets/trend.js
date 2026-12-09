@@ -589,13 +589,8 @@
       var all = Object.keys(last);
       var box = document.createElement('div'); box.className = 'cr-find';
       box.innerHTML = '<label class="cr-s"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>' +
-        '<input type="search" autocomplete="off" spellcheck="false" placeholder="검색어 찾기" aria-label="검색어 찾기"><span class="cr-cnt" aria-hidden="true"></span></label><ol class="cr-res"></ol>';
+        '<input type="search" autocomplete="off" spellcheck="false" placeholder="검색어 찾기" aria-label="검색어 찾기"></label><ol class="cr-res"></ol>';
       el.insertBefore(box, el.firstChild);
-      (function () {                                                                  // a small tally on the right: all queries, or how many match
-        var cnt = box.querySelector('.cr-cnt'), ip = box.querySelector('input'), rs = box.querySelector('.cr-res');
-        function tally() { var q = ip.value.trim(); cnt.textContent = q ? String(rs.querySelectorAll('li:not(.cr-none)').length).padStart(2, '0') : String(all.length).padStart(3, '0'); }
-        ip.addEventListener('input', function () { setTimeout(tally, 0); }); tally();
-      })();
       var inp = box.querySelector('input'), res = box.querySelector('.cr-res'), pinned = null, pinLi = null, items = [];
       ['pointerdown', 'mousedown', 'touchstart', 'wheel', 'keydown', 'keyup', 'keypress'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
       function frame(q, li) {
