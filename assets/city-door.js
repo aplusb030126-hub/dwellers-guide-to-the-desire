@@ -47,7 +47,7 @@
     'html.city-peek .city-door{background:linear-gradient(to right,rgba(17,19,18,0) 0%,rgba(17,19,18,.06) 60%,rgba(17,19,18,.14) 100%)}' +
     'html.city-peek .city-door:before{opacity:0}' +
     /* the peek is one still capture of the city (no live city built for a hover), drawn the same way: ink on the cloud's paper, fading in from the right */
-    '.city-pk{position:fixed;top:0;right:0;bottom:0;width:var(--cpw);z-index:45;pointer-events:none;background:url(./assets/city-peek.jpg?v=2) center/cover no-repeat;' +
+    '.city-pk{position:fixed;top:0;right:0;bottom:0;width:var(--cpw);z-index:45;pointer-events:none;background:url(./assets/city-peek.jpg?v=3) center/cover no-repeat;' +
       'filter:invert(1) grayscale(1) contrast(.92) brightness(1.04);mix-blend-mode:multiply;opacity:0;transition:opacity .6s ease;' +
       '-webkit-mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.7) 35%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.7) 35%,rgba(0,0,0,0) 100%)}' +
     'html.city-peek:not(.city-on) .city-pk{opacity:.62}' +
@@ -68,7 +68,7 @@
     ov.appendChild(frame);
     ov.querySelector('.city-back').addEventListener('click', close);
     document.body.appendChild(ov);
-    frame.src = './city/index.html?v=20261209210001';
+    frame.src = './city/index.html?v=20261209210140';
   }
   function open() {
     if (!ov) build();
