@@ -587,10 +587,9 @@
         'background:none;color:#1d1d1b;font-size:12px;line-height:1.55;font-family:monospace!important;font-weight:400!important;letter-spacing:normal!important;text-transform:none;-webkit-font-smoothing:auto;text-shadow:none;white-space:pre-wrap;word-break:break-all;cursor:pointer;filter:none!important;mix-blend-mode:normal}' +
       'html body .detail .detail-sheet > .dg-json.is-on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility 0s}' +
       'html body .detail .detail-sheet .detail-plan{cursor:pointer}' +
-      /* hovering the drawing: a white "JSON 데이터 보기" follows just under the mouse */
-      '.dg-jtip{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;white-space:nowrap;font:600 12px/1 "Noto Sans KR","Inter Tight",sans-serif;letter-spacing:-.01em;' +
-        'color:#fff;text-shadow:0 0 4px rgba(0,0,0,.55);opacity:0;transition:opacity .2s ease}' +
-      '.dg-jtip.is-on{opacity:1}' +
+      /* hovering the drawing: the cursor's coordinate readout becomes "JSON 데이터 보기" (thin type) */
+      'html.dg-jhover .cursor .cursor-coord{font-size:0!important;letter-spacing:0!important}' +
+      'html.dg-jhover .cursor .cursor-coord:after{content:"JSON 데이터 보기";font:300 11.5px/1 "Noto Sans KR","Inter Tight",sans-serif;letter-spacing:-.01em;text-transform:none;white-space:nowrap}' +
       /* the whole window turns: its own colour goes from dark to a light, see-through paper (the page shows through),
          the drawing and text fade away, and the side strip's ink flips with it — all at once */
       'html body .detail .detail-sheet{transition:background-color .7s cubic-bezier(.4,0,.2,1)}' +
@@ -600,15 +599,13 @@
       'html body .detail .detail-sheet > .dg-side{transition:filter .7s cubic-bezier(.4,0,.2,1)}' +
       'html body .detail .detail-sheet.dg-jx > .dg-side{filter:invert(0)!important}';
     document.head.appendChild(st);
-    var tip = document.createElement('div'); tip.className = 'dg-jtip'; tip.setAttribute('aria-hidden', 'true'); tip.textContent = 'JSON 데이터 보기';
-    document.body.appendChild(tip);
+    if (!document.querySelector('link[data-nk300]')) { var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.setAttribute('data-nk300', ''); fl.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300&display=swap'; document.head.appendChild(fl); }
     document.addEventListener('pointermove', function (e) {
       var pl = e.target && e.target.closest && e.target.closest('.detail .detail-sheet > .detail-plan');
       var on = !!pl && e.pointerType !== 'touch' && !pl.parentNode.classList.contains('dg-jx');
-      tip.classList.toggle('is-on', on);
-      if (on) tip.style.transform = 'translate(' + Math.round(e.clientX - tip.offsetWidth / 2) + 'px,' + Math.round(e.clientY + 24) + 'px)';
+      document.documentElement.classList.toggle('dg-jhover', on);
     }, { passive: true });
-    document.addEventListener('pointerdown', function () { tip.classList.remove('is-on'); }, true);
+    document.addEventListener('pointerdown', function () { document.documentElement.classList.remove('dg-jhover'); }, true);
     function keyOf(p) {
       if (!proc || !p) return '';
       var b = meta(p, 'Batch'), hit = '';
