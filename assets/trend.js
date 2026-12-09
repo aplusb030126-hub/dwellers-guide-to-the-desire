@@ -1449,8 +1449,16 @@ document.addEventListener('click', function (e) {
     // zooming in, the whole cloud opens out around the point you're heading for (like a map of pictures
     // spreading apart), so you can steer between sheets instead of through a pile of them
     var sp = Math.max(0, Math.min(1, (36 - C.D) / 26)); sp = sp * sp * (3 - 2 * sp);
-    var SPR = 0 * sp, tl = null;   // spreading off: sheets no longer dodge like a school of fish
-    if (SPR > 0.001) { if (!C.mi) C.mi = mw.clone(); C.mi.copy(mw).invert(); tl = C.pv.copy(C.T).applyMatrix4(C.mi).clone(); }
+    // the cloud still opens out as you zoom in, but evenly from its own middle (not around the moving view point),
+    // and the view is carried along with it — so nothing swims or dodges, the gaps just grow
+    var SPR = 1.6 * sp, tl = null;
+    if (!C.mi) C.mi = mw.clone(); C.mi.copy(mw).invert();
+    if (C.lastSPR != null && Math.abs(SPR - C.lastSPR) > 1e-5) {
+      var fS = (1 + SPR) / (1 + C.lastSPR);
+      [C.T, C.tT].forEach(function (v) { if (!v) return; var l = C.pv.copy(v).applyMatrix4(C.mi); l.x *= fS; l.y *= fS; v.copy(l.applyMatrix4(mw)); });
+    }
+    C.lastSPR = SPR;
+    if (SPR > 0.001) tl = { x: 0, y: 0 };
     for (var i = 0; i < C.base.length; i++) {
       var ox = 0, oy = 0, oz = 0;
       if (tl) { ox = (C.base[i].x - tl.x) * SPR; oy = (C.base[i].y - tl.y) * SPR; oz = 0;
