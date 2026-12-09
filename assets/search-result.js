@@ -442,7 +442,7 @@
   });
   // the opened text grows upward: the drawing shrinks up out of its way, so text and drawing never overlap
   var fitCss = document.createElement('style');
-  fitCss.textContent = 'html body .detail .detail-sheet > .detail-plan{transform-origin:50% 0;transition:transform .45s cubic-bezier(.2,.7,.2,1)}' +
+  fitCss.textContent = 'html body .detail .detail-sheet > .detail-plan{transform-origin:0 0;transition:transform .45s cubic-bezier(.2,.7,.2,1)}' +
     'html body .detail .detail-text.is-x{mix-blend-mode:normal}';
   document.head.appendChild(fitCss);
   function fitPlan(sheet) {
@@ -454,7 +454,12 @@
     // measure without the current scale: plan top stays put, its natural bottom is top + offsetHeight
     var top = pr.top, natBottom = top + plan.offsetHeight, room = dg.getBoundingClientRect().top - 16 - top;
     if (natBottom > top + room) s = Math.max(0.35, room / plan.offsetHeight);
-    plan.style.transform = s < 0.999 ? 'scale(' + s.toFixed(3) + ')' : '';
+    if (!(s < 0.999)) { plan.style.transform = ''; return; }
+    // shrink toward the left edge, and slide the drawing itself flush left (it sits centred inside its square box)
+    var gap = 0, kid = null, area = 0;
+    plan.querySelectorAll('img,svg,canvas').forEach(function (el) { var r = el.getBoundingClientRect(); if (r.width * r.height > area && getComputedStyle(el).display !== 'none') { area = r.width * r.height; kid = el; } });
+    if (kid) { var pb = plan.getBoundingClientRect(), kb = kid.getBoundingClientRect(), cs = pb.width / plan.offsetWidth || 1; gap = (kb.left - pb.left) / cs; }
+    plan.style.transform = 'translateX(' + (-gap * s).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
   }
   window.addEventListener('resize', function () { document.querySelectorAll('.detail .detail-sheet').forEach(fitPlan); });
   // a different plan (prev / next) resets the rows: let the drawing come back to full size
