@@ -459,3 +459,19 @@ html.tr-searched .tr-search .ts-ic svg:last-of-type,html.tr-searched .tr-search 
 @media (prefers-reduced-motion:reduce){html .tr-search.is-ready .ts-ic svg:last-of-type{animation:none!important}}
 /* main cloud screen: Korean back to Noto Sans KR (no Galmuri9) */
 html .cloud-stage,html .cloud-rank,html .cloud-tip,html .cloud-foot,html .cf-l{--f-g:"Inter Tight","Noto Sans KR","Helvetica Neue",Arial,sans-serif}
+
+/* plan cloud: small search box above the real-time chart (initials / partial / near spellings) */
+html .cloud-rank .cr-find{margin:0 0 14px;pointer-events:auto}
+html .cloud-rank .cr-s{display:flex;align-items:center;gap:7px;width:min(210px,40vw);height:32px;padding:0 10px;border:1px solid var(--ink);background:rgba(214,226,222,.35);cursor:text}
+html .cloud-rank .cr-s svg{width:13px;height:13px;flex:none;color:var(--ink)}
+html .cloud-rank .cr-s input{flex:1;min-width:0;border:0;outline:0;background:none;padding:0;font:600 13px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;color:var(--ink);letter-spacing:.01em}
+html .cloud-rank .cr-s input::placeholder{color:var(--muted);opacity:.75}
+html .cloud-rank .cr-s input::-webkit-search-cancel-button{-webkit-appearance:none}
+html .cloud-rank .cr-s:focus-within{background:rgba(236,243,240,.7)}
+html .cloud-rank .cr-res{list-style:none;margin:8px 0 0;padding:0}
+html .cloud-rank .cr-res:empty{display:none}
+html .cloud-rank .cr-res li{display:flex;align-items:baseline;gap:10px;cursor:pointer}
+html .cloud-rank .cr-res .cr-d{margin-left:auto;padding-left:10px;font-size:.78em;color:var(--muted);font-variant-numeric:tabular-nums}
+html .cloud-rank .cr-res li.is-hot .cr-d{color:var(--paper)}
+html .cloud-rank .cr-res .cr-none{color:var(--muted);cursor:default;font-weight:600}
+html .cloud-rank.is-finding > ol{display:none}

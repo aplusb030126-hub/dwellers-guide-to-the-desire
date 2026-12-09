@@ -520,8 +520,115 @@
           rows.push({ el: li, qi: qi });
         });
         tickRank();
+        mountFind(el, ol);
       }
     };
+
+    /* a small search box above the chart: find any search, even half-remembered —
+       by initial consonants (ㄱㅈㅁ), part of a word, or a near spelling */
+    var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',
+        JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+    function fnorm(t) { return String(t || '').toLowerCase().replace(/[\s·+\-_.,'"()\[\]]/g, ''); }
+    function fcho(t) { var o = ''; for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i) - 0xAC00; o += (c >= 0 && c < 11172) ? CHO[Math.floor(c / 588)] : t[i]; } return o; }
+    function fjamo(t) {
+      var o = '';
+      for (var i = 0; i < t.length; i++) {
+        var c = t.charCodeAt(i) - 0xAC00;
+        if (c >= 0 && c < 11172) o += CHO[Math.floor(c / 588)] + JUNG[Math.floor((c % 588) / 28)] + JONG[c % 28];
+        else o += t[i];
+      }
+      return o;
+    }
+    // smallest edit distance between the typed text and any stretch of the target (typos, a missing letter)
+    function nearDist(pat, txt) {
+      var m = pat.length, prev = [], cur = [], best = m;
+      for (var i = 0; i <= m; i++) prev[i] = i;
+      for (var j = 1; j <= txt.length; j++) {
+        cur[0] = 0;
+        for (var k = 1; k <= m; k++) cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + (pat[k - 1] === txt[j - 1] ? 0 : 1));
+        if (cur[m] < best) best = cur[m];
+        var t = prev; prev = cur; cur = t;
+      }
+      return best;
+    }
+    // each typed character must line up with the search: a consonant matches a syllable's initial,
+    // a syllable matches itself — the last one may still be half-typed
+    function charSeq(n, i) {
+      for (var st = 0; st + i.length <= n.length; st++) {
+        var ok = true;
+        for (var k = 0; k < i.length && ok; k++) {
+          var ic = i[k], qc = n[st + k];
+          if (/[ㄱ-ㅎ]/.test(ic)) ok = fcho(qc) === ic;
+          else ok = qc === ic || (k === i.length - 1 && fjamo(qc).indexOf(fjamo(ic)) === 0);
+        }
+        if (ok) return true;
+      }
+      return false;
+    }
+    function fscore(q, raw) {
+      var n = fnorm(q), i = fnorm(raw); if (!i) return 0;
+      var at = n.indexOf(i);
+      if (at >= 0) return 100 - Math.min(20, at);                                  // the letters themselves
+      if (/^[ㄱ-ㅎ]+$/.test(i)) {                                                     // initials only: ㄱㅈㅁ → 김지민
+        var c = fcho(n), ac = c.indexOf(i); if (ac >= 0) return 90 - Math.min(10, ac);
+        return 0;
+      }
+      if (charSeq(n, i)) return 85;                                                  // mixed / half a syllable: ㄱ지ㅁ, 김ㅈ, 대한미
+      var jq = fjamo(n), ji = fjamo(i);
+      if (ji.length >= 5 && fcho(n).indexOf(fcho(i)[0]) >= 0) {                      // near spelling (a typo or a missing letter)
+        var d = nearDist(ji, jq), ok = Math.max(1, Math.round(ji.length / 4));
+        if (d <= ok) return 60 - d * 8;
+      }
+      return 0;
+    }
+    function mountFind(el, ol) {
+      var dp = (window.__extraPlans || []).filter(function (p) { return p.query; });
+      if (!dp.length) return;
+      var last = {};                                                                  // each search → its newest date
+      dp.forEach(function (p) { var d = String(p.at || '').slice(5, 10); if (!last[p.query] || d > last[p.query]) last[p.query] = d; });
+      var all = Object.keys(last);
+      var box = document.createElement('div'); box.className = 'cr-find';
+      box.innerHTML = '<label class="cr-s"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>' +
+        '<input type="search" autocomplete="off" spellcheck="false" placeholder="검색어 찾기 · ㄱㅈㅁ도 OK" aria-label="검색어 찾기"></label><ol class="cr-res"></ol>';
+      el.insertBefore(box, el.firstChild);
+      var inp = box.querySelector('input'), res = box.querySelector('.cr-res'), pinned = null, pinLi = null, items = [];
+      ['pointerdown', 'mousedown', 'touchstart', 'wheel', 'keydown', 'keyup', 'keypress'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+      function frame(q, li) {
+        items.forEach(function (x) { x.classList.toggle('is-hot', x === li); });
+        findPlans(q === null ? -1 : q, null);
+        if (li) li.classList.add('is-hot');
+      }
+      function run() {
+        var t = inp.value.trim();
+        pinned = null; pinLi = null; res.innerHTML = ''; items = [];
+        el.classList.toggle('is-finding', !!t);
+        if (!t) { frame(null, null); return; }
+        var hits = all.map(function (q) { return { q: q, s: fscore(q, t) }; }).filter(function (h) { return h.s > 0; })
+          .sort(function (a, b) { return (b.s - a.s) || (last[b.q] > last[a.q] ? 1 : -1); }).slice(0, 8);
+        if (!hits.length) { res.innerHTML = '<li class="cr-none">찾는 검색어가 없어요</li>'; frame(null, null); return; }
+        hits.forEach(function (h, n) {
+          var li = document.createElement('li');
+          li.innerHTML = '<span class="cr-n">' + p2(n + 1) + '</span><span class="cr-k"></span><span class="cr-d">' + last[h.q] + '</span>';
+          li.children[1].textContent = h.q;
+          li.setAttribute('data-cursor', 'FIND');
+          li.addEventListener('pointerenter', function () { frame(h.q, li); });
+          li.addEventListener('pointerleave', function () { if (pinned) frame(pinned, pinLi); else frame(null, null); });
+          li.addEventListener('click', function () { pinned = h.q; pinLi = li; frame(h.q, li); });
+          res.appendChild(li); items.push(li);
+        });
+        pinned = hits[0].q; pinLi = items[0]; frame(pinned, pinLi);                 // the best match is framed straight away
+      }
+      var tm = 0;
+      inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(run, 90); });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { inp.value = ''; run(); inp.blur(); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          if (!items.length) return; e.preventDefault();
+          var k = Math.max(0, items.indexOf(pinLi)) + (e.key === 'ArrowDown' ? 1 : -1);
+          k = (k + items.length) % items.length; pinLi = items[k]; pinned = pinLi.children[1].textContent; frame(pinned, pinLi);
+        }
+      });
+    }
 
     // every plan answers exactly one search; the first ten of each group are the live chart's queries
     var KEYS = ['privacy', 'recognition', 'accumulation', 'belonging', 'security', 'escape'];
