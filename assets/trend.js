@@ -1517,7 +1517,7 @@ document.addEventListener('click', function (e) {
       var stp = Math.min(4, Math.abs(e.deltaY) * 0.02) * (zin ? 1 : -1);
       if (zin) { C.tT.x += dx / dl * stp; C.tT.y += dy / dl * stp; C.tT.z += dz / dl * stp; }
       else { C.tT.z = Math.min(0, C.tT.z - stp); C.tT.x *= 0.96; C.tT.y *= 0.96; }   // backing out drifts back toward the middle
-      C.tT.x = Math.max(-32, Math.min(32, C.tT.x)); C.tT.y = Math.max(-14, Math.min(14, C.tT.y)); C.tT.z = Math.max(-26, Math.min(0, C.tT.z));
+      var SF = 1 + (C.lastSPR || 0); C.tT.x = Math.max(-32 * SF, Math.min(32 * SF, C.tT.x)); C.tT.y = Math.max(-14 * SF, Math.min(14 * SF, C.tT.y)); C.tT.z = Math.max(-26, Math.min(0, C.tT.z));
       C.focus = -1; C.tD = MOVE_D; return;
     }
     if (zin) nD = Math.max(MOVE_D, nD);
@@ -1544,7 +1544,7 @@ document.addEventListener('click', function (e) {
     }
     // the further out, the closer to the middle the view must stay
     var lim = Math.max(0, Math.min(1, (C.MAX - nD) / Math.max(1, C.MAX - C.MIN)));
-    var sl = Math.sqrt(lim); C.tT.x = Math.max(-32 * sl - 3, Math.min(32 * sl + 3, C.tT.x)); C.tT.y = Math.max(-14 * sl - 2, Math.min(14 * sl + 2, C.tT.y));
+    var sl = Math.sqrt(lim), SF2 = 1 + (C.lastSPR || 0); C.tT.x = Math.max((-32 * sl - 3) * SF2, Math.min((32 * sl + 3) * SF2, C.tT.x)); C.tT.y = Math.max((-14 * sl - 2) * SF2, Math.min((14 * sl + 2) * SF2, C.tT.y));
     C.tD = nD;
   }, { passive: false });
 })();
