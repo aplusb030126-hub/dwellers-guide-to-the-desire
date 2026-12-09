@@ -44,18 +44,19 @@
     frame = document.createElement('iframe'); frame.title = 'The Desire City';
     frame.addEventListener('load', function () {
       var l = ov.querySelector('.city-load'); if (l) l.remove();
+      try { var d = frame.contentDocument, ps = d.createElement('style'); ps.textContent = 'html.peek #start,html.peek #hud,html.peek #map,html.peek #plan{opacity:0!important;pointer-events:none!important}'; d.head.appendChild(ps); syncPeek(); } catch (e) {}
       try { frame.contentWindow.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); }); } catch (e) {}
       try { frame.focus(); } catch (e) {}
     });
     ov.appendChild(frame);
     ov.querySelector('.city-back').addEventListener('click', close);
     document.body.appendChild(ov);
-    frame.src = './city/index.html?v=20261209200646';
+    frame.src = './city/index.html?v=20261209200832';
   }
   function open() {
     if (!ov) build();
     try { frame.contentWindow.__cityPaused = false; } catch (e) {}
-    ov.classList.add('is-on'); ov.classList.remove('is-peek'); H.classList.remove('city-peek'); H.classList.add('city-on');
+    ov.classList.add('is-on'); ov.classList.remove('is-peek'); H.classList.remove('city-peek'); H.classList.add('city-on'); syncPeek();
     setTimeout(function () { try { frame.focus(); } catch (e) {} }, 300);
   }
   function close() {
@@ -63,14 +64,15 @@
     ov.classList.remove('is-on'); H.classList.remove('city-on');
     try { frame.contentWindow.__cityPaused = true; } catch (e) {}
   }
+  function syncPeek() { try { frame.contentDocument.documentElement.classList.toggle('peek', ov.classList.contains('is-peek') && !ov.classList.contains('is-on')); } catch (e) {} }
   function peek(on) {
     if (H.classList.contains('city-on')) return;
     if (on) {
       if (!ov) build();
       try { frame.contentWindow.__cityPaused = false; } catch (e) {}
-      ov.classList.add('is-peek'); H.classList.add('city-peek');
+      ov.classList.add('is-peek'); H.classList.add('city-peek'); syncPeek();
     } else if (ov) {
-      ov.classList.remove('is-peek'); H.classList.remove('city-peek');
+      ov.classList.remove('is-peek'); H.classList.remove('city-peek'); syncPeek();
       try { frame.contentWindow.__cityPaused = true; } catch (e) {}
     }
   }
