@@ -7,14 +7,14 @@
       href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/app.js?v=20261213204520"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index.css?v=20261213204520">
+    <script type="module" crossorigin src="./assets/app.js?v=20261213205433"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index.css?v=20261213205433">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./assets/intro.css?v=20261213204520">
+    <link rel="stylesheet" href="./assets/intro.css?v=20261213205433">
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=VT323&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./assets/trend.css?v=20261213204520">
+    <link rel="stylesheet" href="./assets/trend.css?v=20261213205433">
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./assets/theme.css?v=20261213204520">
+    <link rel="stylesheet" href="./assets/theme.css?v=20261213205433">
     <style>
       /* opening note: two quiet lines instead of a headline */
       .tdgtd-lead .tdgtd-note{margin:0;font-family:"Galmuri9 KR","Noto Sans KR","Inter Tight",sans-serif;font-weight:500;font-size:clamp(13px,1.02vw,15.5px);
@@ -90,18 +90,31 @@
   });
   var steps = [];
   cells.forEach(function (c, i) { stages(text[i]).forEach(function (st, k, a) { steps.push([c, st, k === a.length - 1]); }); });
-  var cur = null, n = 0;
-  function tick() {
+  var cur = null, n = 0, gen = 0;
+  function tick(g) {
+    if (g !== gen) return;
     if (n >= steps.length) { el.classList.remove('typing'); return; }
     var s = steps[n++], c = s[0];
     if (cur !== c) { if (cur) cur.classList.remove('cur'); cur = c; c.classList.remove('off'); c.classList.add('cur'); }
     c.textContent = s[1];
     var ch = s[1], wait = ch === ' ' ? 170 : (ch === ':' ? 260 : 70 + Math.random() * 60);
-    setTimeout(tick, wait);
+    setTimeout(function () { tick(g); }, wait);
   }
-  // first cell shows only the caret while we wait
-  el.classList.remove('typing'); cells[0].classList.add('pre');
-  setTimeout(function () { cells[0].classList.remove('pre'); el.classList.add('typing'); tick(); }, 900);
+  // first cell shows only the caret while we wait, then the line types itself out
+  function run() {
+    var g = ++gen; n = 0; if (cur) cur.classList.remove('cur'); cur = null;
+    cells.forEach(function (c, i) { c.classList.add('off'); c.classList.remove('cur', 'pre'); c.textContent = text[i]; });
+    el.classList.remove('typing'); cells[0].classList.add('pre');
+    setTimeout(function () { if (g !== gen) return; cells[0].classList.remove('pre'); el.classList.add('typing'); tick(g); }, 900);
+  }
+  run();
+  // and again every 10 seconds, while the opening line is on screen
+  setInterval(function () {
+    if (document.hidden) return;
+    var lead = el.closest('.tdgtd-lead') || el, b = el.getBoundingClientRect();
+    if (b.bottom < 0 || b.top > innerHeight || parseFloat(getComputedStyle(lead).opacity) < 0.05) return;
+    run();
+  }, 10000);
 })();
 </script>
 <span id="top" style="position:absolute;top:0"></span>
@@ -120,7 +133,7 @@
   </div>
 </section>
 <div id="root"></div>
-<script src="./assets/intro.js?v=20261213204520"></script>
+<script src="./assets/intro.js?v=20261213205433"></script>
 <button type="button" class="ab-open" data-cursor="OPEN">About the project ↗</button>
 <div class="ab" id="about" role="dialog" aria-modal="true" aria-label="About the project" aria-hidden="true">
   <div class="ab-win">
@@ -141,16 +154,16 @@
     </div>
   </div>
 </div>
-<script src="./assets/drive-plans.js?v=20261213204520"></script>
-<script src="./assets/trend.js?v=20261213204520"></script>
-<script src="./assets/about.js?v=20261213204520"></script>
-<script src="./assets/readmore.js?v=20261213204520"></script>
-<script src="./assets/gate-bg.js?v=20261213204520"></script>
-<script src="./assets/tr-bg.js?v=20261213204520"></script>
-<script src="./assets/gate-preview.js?v=20261213204520"></script>
-<script src="./assets/tr-arrange.js?v=20261213204520"></script>
-<script src="./assets/cloud-new.js?v=20261213204520"></script>
-<script src="./assets/city-door.js?v=20261213204520"></script>
-<script src="./assets/search-result.js?v=20261213204520"></script>
+<script src="./assets/drive-plans.js?v=20261213205433"></script>
+<script src="./assets/trend.js?v=20261213205433"></script>
+<script src="./assets/about.js?v=20261213205433"></script>
+<script src="./assets/readmore.js?v=20261213205433"></script>
+<script src="./assets/gate-bg.js?v=20261213205433"></script>
+<script src="./assets/tr-bg.js?v=20261213205433"></script>
+<script src="./assets/gate-preview.js?v=20261213205433"></script>
+<script src="./assets/tr-arrange.js?v=20261213205433"></script>
+<script src="./assets/cloud-new.js?v=20261213205433"></script>
+<script src="./assets/city-door.js?v=20261213205433"></script>
+<script src="./assets/search-result.js?v=20261213205433"></script>
 
 </body></html>
