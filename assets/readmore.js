@@ -1,6 +1,27 @@
 /* ───────── "Read more": the essay draft in its own black window — one column to scroll, serif text,
    side notes and numbered figures (a nod to printed journals). Click outside / × / Esc to close. ───────── */
 (function () {
+  // the TDGTD line logo (same drawing as the plan detail sheet), drawn here so this window doesn't depend on that script
+  var RM_LOGO = (function () {
+    var G = {
+      T: ['111111', '111111', '001100', '001100', '001100', '001100', '001100', '001100'],
+      D: ['111110', '111111', '110011', '110011', '110011', '110011', '111111', '111110'],
+      G: ['011111', '111111', '110000', '110000', '110111', '110011', '111111', '011111']
+    };
+    var d = '';
+    'TDGTD'.split('').forEach(function (ch, li) {
+      var g = G[ch], ox = li * 7, on = function (x, y) { return y >= 0 && y < 8 && x >= 0 && x < 6 && g[y][x] === '1'; };
+      for (var y = 0; y < 8; y++) for (var x = 0; x < 6; x++) {
+        if (!on(x, y)) continue;
+        var X = ox + x;
+        if (!on(x, y - 1)) d += 'M' + X + ' ' + y + 'h1';
+        if (!on(x, y + 1)) d += 'M' + X + ' ' + (y + 1) + 'h1';
+        if (!on(x - 1, y)) d += 'M' + X + ' ' + y + 'v1';
+        if (!on(x + 1, y)) d += 'M' + (X + 1) + ' ' + y + 'v1';
+      }
+    });
+    return '<svg viewBox="0 0 34 8" preserveAspectRatio="none" overflow="visible" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linecap="square"><path vector-effect="non-scaling-stroke" d="' + d + '"/></svg>';
+  })();
   var TITLE = '욕망을 여행하는 거주자들을 위한 안내서';
   var AUTHOR = '한정우', DATE = 'Dec 7, 2026';
   var BATCH = '20261125_1600';                 // figure 1: one round of ten searches
@@ -30,7 +51,7 @@
     '.rm-rule{grid-column:1 / -1;height:1px;background:rgba(233,235,234,.16);margin:clamp(26px,5vh,46px) 0}' +
     /* header: label + date, a little more room below, and the TDGTD line logo at its bottom right */
     '.rm-hdr{position:relative;padding-bottom:clamp(28px,5vh,52px)}.rm-hdr .rm-k{margin:0 0 16px}' +
-    '.rm-logo{position:absolute;right:0;bottom:0;color:rgba(233,235,234,.8);line-height:0}.rm-logo svg,.rm-logo .dg-logo{display:block;position:static!important;width:104px!important;height:24px!important;color:inherit!important}' +
+    '.rm-logo{position:absolute;right:0;bottom:0;color:rgba(233,235,234,.8);line-height:0}.rm-logo svg{display:block;width:104px;height:24px}' +
     /* body text: serif, justified; section heads in bold sans run into the paragraph */
     '.rm-h{font:700 13px/1.5 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.01em;color:#f3f4f3}' +
     '.rm-p{font:400 15px/1.85 "Noto Sans KR",sans-serif;text-align:left;word-break:keep-all;color:#dcdfdd;margin:0 0 1em;position:relative}' +
@@ -87,7 +108,7 @@
     var N2 = '2. MVRDV, <i>Pig City</i> (2001).', N3 = '3. Anthony Dunne and Fiona Raby, <i>Speculative Everything</i> (MIT Press, 2013).';
     var N4 = '4. Seth Stephens-Davidowitz, <i>Everybody Lies</i> (Dey Street Books, 2017).';
     var h = '<div class="rm-doc">';
-    h += '<div class="rm-hdr"><p class="rm-k">SA—ARCHIVE 001 · ESSAY (DRAFT)</p><p class="rm-dt">' + esc(DATE) + '</p><span class="rm-logo" aria-hidden="true"></span></div>';   // title and author name left out for now
+    h += '<div class="rm-hdr"><p class="rm-k">SA—ARCHIVE 001 · ESSAY (DRAFT)</p><p class="rm-dt">' + esc(DATE) + '</p><span class="rm-logo" aria-hidden="true">' + RM_LOGO + '</span></div>';   // title and author name left out for now
     h += '<div class="rm-rule"></div>';
     h += '<p class="rm-h" style="margin:0 0 .8em">초록 (Abstract)</p>' +
       P_('우리의 프로젝트는 다음과 같은 질문에서 출발한다. 우리가 익숙하게 살아가는 공간들은 과연 당연한 것일까? 당연하지 않다면, 그 공간들을 변화시키는 것은 무엇일까?') +
@@ -140,7 +161,6 @@
   document.body.appendChild(rm);
   var book = rm.querySelector('.rm-body'), built = false;
   function open() {
-    var lg = rm && rm.querySelector('.rm-logo'); if (lg && !lg.firstChild && window.__tdgtdLogo) lg.innerHTML = window.__tdgtdLogo;
     document.documentElement.classList.add('rm-on'); book.scrollTop = 0;
     if (built) return;
     fetch('./assets/process.json').then(function (r) { return r.json(); }).catch(function () { return {}; })
