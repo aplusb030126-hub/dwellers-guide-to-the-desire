@@ -100,7 +100,8 @@
       [['\u2190', '\u2192', '\u2191', '\u2193'], '시선 방향 조절', '고개를 좌우로 돌리고 위아래로 들어요.', 'Turn your view', 'Turn left / right, tilt up / down.']
     ]],
     ['g_mouse', [
-      [M('left'), '좌클릭 · 휠 클릭 드래그 \u2014 둘러보기', '누른 채 끌어서 시선을 돌려요.', 'Left or wheel-click drag \u2014 look around', 'Hold and drag to turn your view.'],
+      [M('left'), '좌클릭 드래그 \u2014 둘러보기', '누른 채 끌어서 시선을 돌려요.', 'Left drag \u2014 look around', 'Hold and drag to turn your view.'],
+      [M('wheel'), '휠 클릭 드래그 \u2014 오비트', '보고 있는 지점을 중심으로 빙 돌며 봐요.', 'Wheel-click drag \u2014 orbit', 'Circle around the point you are looking at.'],
       [M('right'), '우클릭 드래그 \u2014 화면 평행 이동', '시선은 그대로 두고 옆이나 위아래로 미끄러지듯 움직여요.', 'Right drag \u2014 pan', 'Slide sideways or up and down without turning.'],
       [M('scroll'), '휠 스크롤 \u2014 확대 및 축소', '바라보는 방향으로 앞뒤로 이동해요.', 'Scroll \u2014 zoom in and out', 'Moves you forward or back along your view.'],
       [M('double'), '더블 클릭 \u2014 대상에 시점 집중', '두 번 누른 곳으로 시선이 부드럽게 옮겨가요.', 'Double-click \u2014 focus', 'The view turns smoothly to the spot you double-clicked.']
