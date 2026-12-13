@@ -23,7 +23,7 @@
       c_zoom: '확대 · 축소', c_zoom_s: '마우스 휠 굴리기',
       c_enter: '공간 내부 들어가기', c_enter_s: '건물의 층을 클릭',
       start: '도시 탐험 시작하기', loading: '도시를 불러오는 중…',
-      b_controls: '상세 조작법', b_info: '이용 및 개인정보 안내',
+      b_controls: '상세 조작법', b_info: '출처 및 저작권',
       building: '도시를 만드는 중…', newcity: '새 도시를 만드는 중…',
       // tutorial
       t_move: '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 키를 눌러 도시를 이동해 보세요.',
@@ -43,7 +43,7 @@
       m_new: '새 도시', m_new_t: '새로운 도시 생성',
       m_help: '이용 안내', m_help_t: '조작법 · 이용 안내',
       // panel
-      p_controls: '상세 조작법', p_info: '이용 및 개인정보 안내', close: '닫기',
+      p_controls: '상세 조작법', p_info: '출처 및 저작권', close: '닫기',
       restart: '튜토리얼 다시 시작', restarted: '튜토리얼을 처음부터 다시 보여 드릴게요.',
       g_move: '기본 이동', g_mouse: '마우스 조작', g_space: '공간 탐험', g_view: '시각화 모드',
       // top-right panel of the city
@@ -60,7 +60,7 @@
       c_zoom: 'Zoom in · out', c_zoom_s: 'Roll the mouse wheel',
       c_enter: 'Step inside a space', c_enter_s: 'Click a floor of a building',
       start: 'Start exploring', loading: 'Loading the city…',
-      b_controls: 'All controls', b_info: 'Use & privacy',
+      b_controls: 'All controls', b_info: 'Credits & copyright',
       building: 'Building the city…', newcity: 'Building a new city…',
       t_move: 'Press <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move through the city.',
       t_look: '<b>Drag</b> the mouse to look around.',
@@ -77,7 +77,7 @@
       m_over: 'Overview', m_over_t: 'See the whole city from above',
       m_new: 'New city', m_new_t: 'Generate a new city',
       m_help: 'Guide', m_help_t: 'Controls · guide',
-      p_controls: 'All controls', p_info: 'Use & privacy', close: 'Close',
+      p_controls: 'All controls', p_info: 'Credits & copyright', close: 'Close',
       restart: 'Restart tutorial', restarted: 'The tutorial will start again from the beginning.',
       g_move: 'Moving', g_mouse: 'Mouse', g_space: 'Exploring spaces', g_view: 'View modes',
       pn_walk: 'Plaza [R]', pn_over: 'Overview [O]', pn_new: 'New city [N]', pn_xray: 'X-ray [V]', pn_hidden: 'Hidden line [V]',
@@ -127,75 +127,39 @@
 
   var INFO = {
     ko: [
-      ['01', '접속 및 사용 환경', [
-        '<b>권장 환경</b> — 데스크톱 · 노트북의 최신 Chrome 또는 Edge. WebGL(웹 3D 그래픽)을 지원하는 최신 브라우저가 필요해요.',
-        '<b>조작</b> — 키보드로 이동하고 마우스로 둘러봐요. 휠 클릭 · 우클릭 조작이 있어 트랙패드보다 마우스를 권장해요.',
-        '<b>설치</b> — 별도 프로그램 설치 없이 웹 브라우저에서 바로 실행돼요.',
-        '<b>모바일 · 태블릿</b> — 키보드와 마우스 기준으로 만들어져 터치 조작은 지원하지 않아요. 일부 기능이 동작하지 않을 수 있어 데스크톱 이용을 권장해요.'
+      ['01', '제작 방식 및 AI 활용', [
+        '<b>데이터</b> — 30분마다 Google Trends(대한민국) 실시간 상위 10개 검색어를 모아요. 검색어는 개인이 아니라 여러 사람의 검색을 모은 공개 트렌드예요.',
+        '<b>해석</b> — 네 개의 AI 에이전트(Anthropic Claude)가 검색어 분석 → 라이프스타일 세계관 → 주거 조건 → 평면 지시를 차례로 맡고, 사방팔방 팀이 단계마다 검토해요.',
+        '<b>생성</b> — 평면도는 Alibaba Qwen 팀의 Qwen-Image-2.1을 사방팔방 팀이 직접 만든 도면 데이터로 추가 학습(LoRA)한 모델로 만들고, OpenAI ChatGPT로 선을 정리했어요. 도시는 그 평면도를 선 데이터로 바꿔 7 × 7 블록에 규칙대로 쌓은 결과예요.',
+        '<b>성격</b> — AI의 해석은 욕망에 대한 하나의 가능한 읽기이며, 평면도는 실제 시공용 도면이 아닌 연구 · 탐구 목적의 결과물이에요.'
       ]],
-      ['02', '기술적 주의사항', [
-        '이 페이지는 브라우저에서 실시간으로 3D 도시를 그리는(WebGL 실시간 렌더링) 웹사이트예요.',
-        '처음 열 때 평면도 데이터(약 1.8MB)를 불러오고 도시를 쌓아요. 기기 성능에 따라 로딩이 길어지거나 화면이 느려질 수 있어요.',
-        '도시를 만들거나 새 도시를 만드는 동안에는 화면 가운데에 진행 상태가 표시돼요.',
-        '<b>느리거나 멈춘 것 같을 때</b> — ① 다른 탭과 프로그램을 닫아 주세요. ② 오른쪽 위 ‘최대 층수’를 낮추면 그릴 건물이 줄어 가벼워져요. ③ 브라우저 설정에서 ‘하드웨어 가속’이 켜져 있는지 확인해 주세요. ④ 새로고침하거나 다른 브라우저로 열어 주세요.'
+      ['02', '출처 및 저작권', [
+        '<b>Qwen-Image-2.1</b> — Qwen Research License Agreement에 따라 비상업적 연구 목적으로 사용했어요. Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Hangzhou Tongyi Laboratory Technology Co., Ltd. All Rights Reserved. <a href="https://huggingface.co/Qwen/Qwen-Image-2.1" target="_blank" rel="noopener">huggingface.co/Qwen/Qwen-Image-2.1</a>',
+        '<b>뉴스 기사</b> — 검색어 해석에 참고한 기사의 저작권은 각 언론사에 있으며, 각 도면 설명에 원문 링크를 함께 남겼어요.',
+        '<b>글꼴</b> — Noto Sans KR · IBM Plex Sans KR · Inter 등(Google Fonts), Galmuri(이민서), Departure Mono(Helena Zhang), 깍두기 도면체 — SIL Open Font License 1.1 · S-Core Dream — 에스코어 무료 글꼴 라이선스.',
+        '<b>라이브러리</b> — three.js(MIT) · React(MIT) · GSAP(GreenSock 무료 라이선스).',
+        '<b>도면 · 사이트</b> — © 2026 사방팔방. 비상업 학술 프로젝트예요.'
       ]],
-      ['03', '개인정보 안내', [
-        '<b>개인정보 수집</b> — 이 도시 화면은 이름 · 이메일 등 개인정보를 입력받거나 수집하지 않아요. 회원가입과 로그인도 없어요.',
-        '<b>입력 데이터</b> — 키보드 · 마우스 조작은 화면을 움직이는 데에만 쓰이고, 저장하거나 서버로 보내지 않아요.',
-        '<b>이 브라우저에 남는 것</b> — 언어 설정과 튜토리얼 진행 상태만 이 브라우저(localStorage)에 저장돼요. 서버로 보내지 않으며, 브라우저의 사이트 데이터를 지우면 함께 지워져요.',
-        '<b>외부 서비스</b> — 글꼴을 Google Fonts에서 불러오고, 사이트는 GitHub Pages에서 제공돼요. 이 과정에서 브라우저가 각 서버에 접속하며 IP 주소 같은 일반 접속 정보가 전달될 수 있어요. 분석 도구나 광고 쿠키는 쓰지 않아요.'
-      ], [
-        'GitHub Pages · Google Fonts가 접속 기록을 얼마나, 어떻게 보관하는지는 각 서비스의 정책에 따르며 팀에서 따로 확인하지 않았어요.',
-        '이 안내는 도시(CITY) 화면 기준이에요. 메인 사이트의 다른 화면에 대한 개인정보 처리는 별도 확인이 필요해요.'
-      ]],
-      ['04', '안전 안내', [
-        '빠른 화면 이동이나 시점 회전으로 어지러움이나 불편함을 느낄 수 있어요. 불편함이 생기면 탐험을 멈추거나 이동 속도를 낮춰 주세요.',
-        '<kbd>[</kbd> 키로 이동 속도를 낮출 수 있고, <kbd>O</kbd> 키로 움직임이 적은 전체 보기로 돌아갈 수 있어요.'
-      ]],
-      ['05', 'AI 활용 및 윤리 안내', [
-        '이 프로젝트는 인간의 욕망을 공간의 형태로 해석해 보는 실험적 디자인 프로젝트예요.',
-        '<b>어떻게 만들어지나요</b> — ① 30분마다 구글 트렌드의 상위 10개 검색어를 모아요. ② 네 개의 AI 에이전트가 차례로 검색어 분석 → 라이프스타일 세계관 → 주거 조건 → 평면 생성을 맡아요. ③ 평면도 이미지는 Alibaba Qwen 팀의 Qwen-Image-2.1을 사방팔방 팀이 만든 도면 데이터로 추가 학습(LoRA)한 모델로 생성하고, OpenAI의 ChatGPT로 선을 정리해요. ④ 이 도시는 그 평면도들을 벽 · 창 · 바닥 선 데이터로 바꾼 뒤, 프로그램이 정해진 규칙에 따라 7 × 7 블록에 층층이 쌓아 배치한 결과예요.',
-        '<b>AI의 해석은 정답이 아니에요</b> — 검색어에 담긴 욕망에 대한 하나의 가능한 읽기일 뿐, 사람들의 욕망을 객관적이거나 절대적으로 정의하지 않아요. 검색어는 개인이 아니라 여러 사람의 검색을 모은 공개 트렌드예요.',
-        '<b>실제 설계도면이 아니에요</b> — 평면도와 도시는 탐구 · 연구 목적의 결과물이에요. 구조 · 법규 · 치수 검토를 거치지 않았으므로 실제 시공에 쓸 수 없어요.',
-        'Qwen-Image-2.1은 Qwen Research License Agreement에 따라 비상업적 연구 목적으로 사용되었으며, 이 사이트는 비상업 학술 프로젝트예요.'
-      ], [
-        '네 개의 AI 에이전트에 어떤 언어 모델이 쓰였는지는 사이트에 적혀 있지 않아 추가 확인이 필요해요.'
+      ['03', '개인정보', [
+        '이름 · 이메일 등 개인정보를 받거나 수집하지 않으며, 분석 도구와 광고 쿠키를 쓰지 않아요. 언어 설정과 튜토리얼 진행 상태만 이 브라우저(localStorage)에 저장돼요. 사이트는 GitHub Pages에서, 글꼴은 Google Fonts에서 제공돼요.'
       ]]
     ],
     en: [
-      ['01', 'Access and setup', [
-        '<b>Recommended</b> — a desktop or laptop with the latest Chrome or Edge. A current browser with WebGL (3D graphics on the web) is required.',
-        '<b>Controls</b> — move with the keyboard, look with the mouse. Some controls use the wheel button and right button, so a mouse works better than a trackpad.',
-        '<b>Installation</b> — nothing to install: it runs right in the web browser.',
-        '<b>Phones and tablets</b> — made for keyboard and mouse; touch is not supported and some features may not work. Please use a desktop.'
+      ['01', 'How it is made', [
+        '<b>Data</b> — every 30 minutes, the top 10 real-time searches on Google Trends (South Korea). Searches are public trends gathered from many people, not individuals.',
+        '<b>Reading</b> — four AI agents (Anthropic Claude) take turns: search analysis → lifestyle world → housing conditions → plan brief, each step reviewed by Team 사방팔방.',
+        '<b>Generation</b> — plans come from Alibaba Qwen’s Qwen-Image-2.1, further trained (LoRA) on drawing data made by Team 사방팔방, with lines cleaned up using OpenAI ChatGPT. The city turns those plans into line data and stacks them on a 7 × 7 grid of blocks by fixed rules.',
+        '<b>Nature</b> — the AI’s reading is one possible reading of a desire; the plans are research outcomes, not construction drawings.'
       ]],
-      ['02', 'Technical notes', [
-        'This page draws a 3D city live in your browser (real-time WebGL rendering).',
-        'On opening it loads the plan data (about 1.8 MB) and builds the city. Depending on your device, loading can take a while and the view can feel slow.',
-        'While a city or a new city is being built, its progress is shown in the middle of the screen.',
-        '<b>If it is slow or seems stuck</b> — ① close other tabs and programs. ② Lower “Max floors” (top right): fewer buildings to draw. ③ Check that hardware acceleration is on in your browser settings. ④ Reload, or try another browser.'
+      ['02', 'Sources and copyright', [
+        '<b>Qwen-Image-2.1</b> — used for non-commercial research under the Qwen Research License Agreement. Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Hangzhou Tongyi Laboratory Technology Co., Ltd. All Rights Reserved. <a href="https://huggingface.co/Qwen/Qwen-Image-2.1" target="_blank" rel="noopener">huggingface.co/Qwen/Qwen-Image-2.1</a>',
+        '<b>News articles</b> — copyright stays with each publisher; every plan’s page links to the original articles it drew on.',
+        '<b>Fonts</b> — Noto Sans KR, IBM Plex Sans KR, Inter and others (Google Fonts), Galmuri (Lee Minseo), Departure Mono (Helena Zhang), Kkakdugi Drafting — SIL Open Font License 1.1 · S-Core Dream — S-Core free font license.',
+        '<b>Libraries</b> — three.js (MIT) · React (MIT) · GSAP (GreenSock no-charge license).',
+        '<b>Plans and site</b> — © 2026 Team 사방팔방. A non-commercial academic project.'
       ]],
       ['03', 'Privacy', [
-        '<b>Personal data</b> — this city does not ask for or collect personal data such as names or e-mail addresses. There is no sign-up or log-in.',
-        '<b>Your input</b> — keyboard and mouse input only moves the view; it is not stored or sent to any server.',
-        '<b>Kept in this browser</b> — only your language choice and tutorial progress, in this browser’s localStorage. Never sent to a server; clearing the site data in your browser removes them.',
-        '<b>Outside services</b> — fonts load from Google Fonts and the site is served by GitHub Pages. Your browser connects to their servers to do this, which can pass on general connection data such as your IP address. No analytics or advertising cookies are used.'
-      ], [
-        'How long and how GitHub Pages and Google Fonts keep access logs follows each service’s own policy; the team has not checked this separately.',
-        'These notes cover the CITY screen. Data handling on the other screens of the main site needs to be checked separately.'
-      ]],
-      ['04', 'Safety', [
-        'Fast movement or turning can make you feel dizzy or uncomfortable. If it does, stop exploring or lower your speed.',
-        '<kbd>[</kbd> slows you down; <kbd>O</kbd> returns to the calmer overview.'
-      ]],
-      ['05', 'AI use and ethics', [
-        'This is an experimental design project that reads human desires as spatial form.',
-        '<b>How it is made</b> — ① Every 30 minutes the top 10 Google Trends searches are collected. ② Four AI agents take turns: search analysis → lifestyle world → housing conditions → plan generation. ③ Plan images come from Alibaba Qwen’s Qwen-Image-2.1, further trained (LoRA) on drawing data made by Team 사방팔방, with lines cleaned up using OpenAI’s ChatGPT. ④ This city turns those plans into wall, window and floor line data, and a program stacks them on a 7 × 7 grid of blocks by fixed rules.',
-        '<b>The AI’s reading is not the answer</b> — it is one possible reading of the desire in a search, not an objective or final definition of what people want. Searches are public trends gathered from many people, not individuals.',
-        '<b>Not construction drawings</b> — the plans and the city are outcomes of research and inquiry. They have not been checked for structure, codes or dimensions and cannot be used to build.',
-        'Qwen-Image-2.1 is used under the Qwen Research License Agreement for non-commercial research; this site is a non-commercial academic project.'
-      ], [
-        'Which language model runs the four AI agents is not stated on the site and needs to be confirmed.'
+        'No personal data such as names or e-mail addresses is asked for or collected, and no analytics or advertising cookies are used. Only your language choice and tutorial progress are kept in this browser (localStorage). The site is served by GitHub Pages and fonts by Google Fonts.'
       ]]
     ]
   };
@@ -326,6 +290,7 @@
     '.dc-sec ul{margin:0;padding:0 0 0 18px}' +
     '.dc-sec li{margin:7px 0;font-size:14.5px;line-height:1.7;color:#d6d6d6;word-break:keep-all}' +
     '.dc-sec li b{font-weight:500;color:#fff}' +
+    '.dc-sec a{color:#fff;text-decoration:underline;text-underline-offset:3px;word-break:break-all}' +
     '.dc-check{margin:10px 0 4px;padding:10px 14px;border:1px dashed #555;color:#bdbdbd;font-size:13.5px;line-height:1.6}' +
     '.dc-check strong{display:block;margin-bottom:4px;font-weight:500;color:#fff;font-size:13px;letter-spacing:.02em}' +
     '.dc-check ul{margin:0;padding-left:18px}.dc-check li{margin:3px 0;font-size:13.5px;color:#bdbdbd}' +
@@ -503,7 +468,6 @@
       h += '<div class="dc-index">' + L.map(function (s) { return '<button type="button" data-go="' + s[0] + '">' + s[0] + ' ' + s[1] + '</button>'; }).join('') + '</div>';
       L.forEach(function (s) {
         h += '<section class="dc-sec" id="dc-s' + s[0] + '"><h4><em>' + s[0] + '</em>' + s[1] + '</h4><ul>' + s[2].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
-        if (s[3]) h += '<div class="dc-check"><strong>' + (en ? 'To be confirmed' : '추가 확인이 필요한 사항') + '</strong><ul>' + s[3].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
         h += '</section>';
       });
     }
