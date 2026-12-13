@@ -22,7 +22,7 @@
     /* front page */
     '.ab2{flex:1 0 auto;display:flex;flex-direction:column;padding:clamp(40px,8vh,80px) 0 clamp(16px,3vh,28px)}' +
     '.ab2-k{font:600 11px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:rgba(233,235,234,.6)}' +
-    '.ab2-t{font:800 clamp(30px,3.9vw,56px)/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.035em;margin:0 0 clamp(22px,3.6vh,40px);color:#f3f4f3}' +
+    '.ab2-t{font:800 clamp(30px,3.9vw,56px)/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.035em;margin:0 0 clamp(36px,6vh,64px);color:#f3f4f3}' +
     '.ab2-ko{font:500 clamp(14px,1.25vw,17px)/1.4 "Noto Sans KR",sans-serif;letter-spacing:-.01em;margin:8px 0 clamp(16px,3vh,26px);color:#e9ebea}' +
     '.ab2-abs{max-width:none;margin-top:auto}' +
     '.ab2-l{font:700 11px/1 "Inter Tight",sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px;color:rgba(233,235,234,.6)}' +
