@@ -516,6 +516,7 @@
           li.setAttribute('data-cursor', 'FIND');
           li.addEventListener('pointerenter', function () { findPlans(qi, li); });
           li.addEventListener('pointerleave', function () { findPlans(-1, null); });
+          li.addEventListener('click', function (e) { e.stopPropagation(); openQuery(qi); });   // click → straight into that plan's sheet
           ol.appendChild(li);
           rows.push({ el: li, qi: qi });
         });
@@ -613,7 +614,7 @@
           li.setAttribute('data-cursor', 'FIND');
           li.addEventListener('pointerenter', function () { frame(h.q, li); });
           li.addEventListener('pointerleave', function () { if (pinned) frame(pinned, pinLi); else frame(null, null); });
-          li.addEventListener('click', function () { pinned = h.q; pinLi = li; frame(h.q, li); flyToPlan(lastPick); });
+          li.addEventListener('click', function () { pinned = h.q; pinLi = li; openQuery(h.q); });
           res.appendChild(li); items.push(li);
         });
         pinned = hits[0].q; pinLi = items[0]; frame(pinned, pinLi);                 // the best match is framed straight away
@@ -622,7 +623,7 @@
       inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(run, 90); });
       inp.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') { inp.value = ''; run(); inp.blur(); }
-        if (e.key === 'Enter' && pinned) { e.preventDefault(); frame(pinned, pinLi); flyToPlan(lastPick); }
+        if (e.key === 'Enter' && pinned) { e.preventDefault(); inp.blur(); openQuery(pinned); }
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           if (!items.length) return; e.preventDefault();
           var k = Math.max(0, items.indexOf(pinLi)) + (e.key === 'ArrowDown' ? 1 : -1);
@@ -672,6 +673,22 @@
     // hovering a ranked search frames the plan in the cloud that came from it in the cloud that came from it
     var finding = -1, findRaf = 0, marks = [], layer = null;
     var lastPick = -1;
+    // a search's newest plan (index into the cloud's entries) → open its detail sheet
+    function newestOf(q) {
+      if (typeof q !== 'string') { findPlans(q, null); return lastPick; }
+      var P = window.__extraPlans || [], pick = -1;
+      P.forEach(function (p, i) {
+        if (p.query !== q) return;
+        var a = String(p.at || ''), b = pick < 0 ? '' : String(P[pick].at || '');
+        if (pick < 0 || a > b || (a === b && String(p.no || '') > String(P[pick].no || ''))) pick = i;
+      });
+      return pick;
+    }
+    function openQuery(q) {
+      var i = newestOf(q);
+      findPlans(-1, null);
+      if (i >= 0 && typeof window.__openPlan === 'function') window.__openPlan(i);
+    }
     // fly the cloud's camera straight to a plan (as arriving from a search does)
     function flyToPlan(i) {
       if (i < 0) return;
@@ -1494,7 +1511,17 @@ document.addEventListener('click', function (e) {
   pts.forEach(function (p) { mnY = Math.min(mnY, p[1]); mxY = Math.max(mxY, p[1]); mnX = Math.min(mnX, p[0]); mxX = Math.max(mxX, p[0]); });
   var cy = (mnY + mxY) / 2, cx = (mnX + mxX) / 2;
   pts.forEach(function (p) { p[0] -= cx; p[1] -= cy; });
-  P.forEach(function (row, i) { row.position = pts[i]; });
+  // same cloud, same spots — but the newest plans take the spots nearest the camera (seen at the resting angle),
+  // and each spot keeps the sheet size it had, so the picture of the cloud doesn't change, only who sits where
+  var RY = -0.05, RP = 0.14;                                  // = C.Y0 / C.P0 below
+  function depth(p) { var z1 = -p[0] * Math.sin(RY) + p[2] * Math.cos(RY); return p[1] * Math.sin(RP) + z1 * Math.cos(RP); }
+  var slots = pts.map(function (p, j) { return j; }).sort(function (a, b) { return depth(pts[b]) - depth(pts[a]); });   // front → back
+  var byNew = P.map(function (p, i) { return i; }).sort(function (a, b) {
+    var x = String(P[a].at || ''), y = String(P[b].at || ''); if (x !== y) return x < y ? 1 : -1;
+    return String(P[a].no || '') < String(P[b].no || '') ? 1 : -1;
+  });
+  var SLOT = []; byNew.forEach(function (i, k) { SLOT[i] = slots[k]; });
+  P.forEach(function (row, i) { row.position = pts[SLOT[i]]; });
 
   var css = document.createElement('style');
   css.textContent = '.cloud{height:300vh!important}.cloud-intro,.cloud-labels{display:none!important}';
@@ -1512,6 +1539,17 @@ document.addEventListener('click', function (e) {
     var M4 = S.pages[0].mesh.matrix.constructor, Q = S.group.quaternion.constructor;
     C.m4 = new M4(); C.q = new Q(); C.sv = new V(); C.base = S.positions.map(function (v) { return v.clone(); });
     C.off = S.positions.map(function () { return [0, 0, 0]; }); C.pv = new V();
+    // the sheet size belongs to the spot, not the plan: hand each plan the size of the spot it now sits in
+    try {
+      var sc0 = S.scales.slice();
+      S.scales.forEach(function (s, i) {
+        if (SLOT[i] == null || sc0[SLOT[i]] == null) return;
+        S.scales[i] = sc0[SLOT[i]];
+        var pg = S.pages[Math.floor(i / 80)]; if (!pg) return;
+        C.sv.set(S.scales[i], S.scales[i], S.scales[i]); C.m4.compose(S.positions[i], C.q, C.sv);
+        pg.mesh.setMatrixAt(i % 80, C.m4); pg.mesh.instanceMatrix.needsUpdate = true;
+      });
+    } catch (e) {}
     try { var ft = document.querySelector('.cloud-foot span:last-child'); if (ft) ft.textContent = 'WHEEL — ZOOM · DRAG — ROTATE · CLICK — OPEN'; } catch (e) {}
     S.zoomBy = function (e) { C.focus = -1; C.tD = Math.min(C.MAX, Math.max(C.MIN, C.tD * Math.exp(-e * 0.09)));
       if (e < 0) { var bk = 0.2 + 0.5 * Math.max(0, Math.min(1, (C.tD - 14) / (C.MAX - 14))); C.tT.x *= 1 - bk; C.tT.y *= 1 - bk; C.tT.z *= 1 - bk; } };
