@@ -485,3 +485,5 @@ html .tr-search.is-ready .ts-ic svg:last-of-type{transform-origin:50% 50%;stroke
 html .tr-search.is-ready .ts-ic svg:last-of-type [stroke],html .tr-search.is-ready .ts-ic svg:last-of-type *{stroke:var(--accent,#b8402e)!important}
 @keyframes ts-magpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.45}}
 @media (prefers-reduced-motion:reduce){html .tr-search.is-ready .ts-ic svg:last-of-type{animation:none!important}}
+/* data source next to REAL TIME SEARCH */
+html .cloud-rank .cr-h .cr-src{font-style:normal;font-weight:600;color:var(--muted);margin-left:.6em;text-transform:none;letter-spacing:.01em}
