@@ -100,7 +100,7 @@
       [['\u2190', '\u2192', '\u2191', '\u2193'], '시선 방향 조절', '고개를 좌우로 돌리고 위아래로 들어요.', 'Turn your view', 'Turn left / right, tilt up / down.']
     ]],
     ['g_mouse', [
-      [M('left'), '화면 한 번 클릭 \u2014 마우스 시야 켜기', '그때부터 마우스를 움직이는 대로 시야가 돌아가요. 커서는 그대로 보이고, 메뉴나 지도 위에서는 시야가 멈춰요. ESC 로 꺼요.', 'Click the view once \u2014 mouse look on', 'From then on the view follows the mouse. The cursor stays visible; over a menu or the map the view holds still. ESC turns it off.'],
+      [M('left'), '화면 한 번 클릭 \u2014 마우스 시야 켜기', '그때부터 마우스를 움직이는 대로 시야가 돌아가요. 커서를 화면 가장자리에 두면 그쪽으로 계속 돌아요. 커서는 그대로 보이고, 메뉴나 지도 위에서는 시야가 멈춰요. ESC 로 꺼요.', 'Click the view once \u2014 mouse look on', 'From then on the view follows the mouse; rest the cursor near an edge and it keeps turning that way. The cursor stays visible; over a menu or the map the view holds still. ESC turns it off.'],
       [M('left'), '좌클릭 · 휠 클릭 드래그 \u2014 둘러보기', '누른 채 끌어서 시선을 돌려요.', 'Left or wheel-click drag \u2014 look around', 'Hold and drag to turn your view.'],
       [M('right'), '우클릭 드래그 \u2014 화면 평행 이동', '시선은 그대로 두고 옆이나 위아래로 미끄러지듯 움직여요.', 'Right drag \u2014 pan', 'Slide sideways or up and down without turning.'],
       [M('scroll'), '휠 스크롤 \u2014 확대 및 축소', '바라보는 방향으로 앞뒤로 이동해요.', 'Scroll \u2014 zoom in and out', 'Moves you forward or back along your view.'],
