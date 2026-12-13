@@ -19,7 +19,7 @@
       headline: '욕망으로 만들어진 도시를 탐험해 보세요.',
       intro: '사람들의 욕망을 바탕으로 생성된 평면도들이 하나의 도시를 이룹니다.<br>도시를 자유롭게 돌아다니며 건물과 공간을 살펴보세요.',
       c_move: '날아서 이동하기', c_move_s: 'W A S D · 바라보는 방향으로',
-      c_look: '주변 둘러보기', c_look_s: '화면을 한 번 클릭한 뒤 마우스를 움직여요',
+      c_look: '주변 둘러보기', c_look_s: '마우스를 누른 채 드래그해요',
       c_zoom: '확대 · 축소', c_zoom_s: '마우스 휠 굴리기',
       c_enter: '공간 내부 들어가기', c_enter_s: '건물의 층을 클릭',
       start: '도시 탐험 시작하기', loading: '도시를 불러오는 중…',
@@ -56,7 +56,7 @@
       headline: 'Explore a city built from desires.',
       intro: 'Floor plans generated from people’s desires come together as one city.<br>Wander freely and look into its buildings and rooms.',
       c_move: 'Fly around', c_move_s: 'W A S D · where you look',
-      c_look: 'Look around', c_look_s: 'Click the view once, then move the mouse',
+      c_look: 'Look around', c_look_s: 'Hold the mouse button and drag',
       c_zoom: 'Zoom in · out', c_zoom_s: 'Roll the mouse wheel',
       c_enter: 'Step inside a space', c_enter_s: 'Click a floor of a building',
       start: 'Start exploring', loading: 'Loading the city…',
@@ -100,14 +100,13 @@
       [['\u2190', '\u2192', '\u2191', '\u2193'], '시선 방향 조절', '고개를 좌우로 돌리고 위아래로 들어요.', 'Turn your view', 'Turn left / right, tilt up / down.']
     ]],
     ['g_mouse', [
-      [M('left'), '화면 한 번 클릭 \u2014 마우스 시야 켜기', '그때부터 마우스를 움직이는 대로 시야가 돌아가요. 커서를 화면 가장자리에 두면 그쪽으로 계속 돌아요. 커서는 그대로 보이고, 메뉴나 지도 위에서는 시야가 멈춰요. ESC 로 꺼요.', 'Click the view once \u2014 mouse look on', 'From then on the view follows the mouse; rest the cursor near an edge and it keeps turning that way. The cursor stays visible; over a menu or the map the view holds still. ESC turns it off.'],
       [M('left'), '좌클릭 · 휠 클릭 드래그 \u2014 둘러보기', '누른 채 끌어서 시선을 돌려요.', 'Left or wheel-click drag \u2014 look around', 'Hold and drag to turn your view.'],
       [M('right'), '우클릭 드래그 \u2014 화면 평행 이동', '시선은 그대로 두고 옆이나 위아래로 미끄러지듯 움직여요.', 'Right drag \u2014 pan', 'Slide sideways or up and down without turning.'],
       [M('scroll'), '휠 스크롤 \u2014 확대 및 축소', '바라보는 방향으로 앞뒤로 이동해요.', 'Scroll \u2014 zoom in and out', 'Moves you forward or back along your view.'],
       [M('double'), '더블 클릭 \u2014 대상에 시점 집중', '두 번 누른 곳으로 시선이 부드럽게 옮겨가요.', 'Double-click \u2014 focus', 'The view turns smoothly to the spot you double-clicked.']
     ]],
     ['g_space', [
-      [M('left'), '층 클릭 \u2014 해당 층 내부로 진입', '마우스를 올리면 그 층이 밝게 표시돼요 (마우스 시야가 켜져 있을 때). 평행 투영 중에는 들어가지 않아요.', 'Click a floor \u2014 step inside', 'Hovering lights the floor up (with mouse look on). Not available in parallel view.'],
+      [M('left'), '층 클릭 \u2014 해당 층 내부로 진입', '마우스를 올리면 그 층이 밝게 표시돼요. 평행 투영 중에는 들어가지 않아요.', 'Click a floor \u2014 step inside', 'Hovering lights the floor up. Not available in parallel view.'],
       [['Page Up', 'Page Down'], '층 이동', '건물 안에 있을 때 한 층씩 오르내려요.', 'Change floor', 'Up / down one storey inside a building.'],
       [{ icon: 'lift' }, 'Lift 슬라이더 \u2014 층 열기', '오른쪽 위 세로선의 네모를 끌어내리면, 고른 층 위가 들어 올려져 그 층의 평면이 드러나요.', 'Lift slider \u2014 open a floor', 'Pull the square on the vertical line (top right) down: everything above the chosen floor lifts, revealing its plan.'],
       [{ icon: 'map' }, '지도 클릭 \u2014 해당 위치로 이동', '오른쪽 아래 지도에서 누른 곳으로 옮겨가요.', 'Map click \u2014 go there', 'Jump to the spot you click on the map (bottom right).'],
@@ -433,7 +432,7 @@
   function buildBar() {
     bar = document.createElement('div'); bar.className = 'dc-ui dc-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'City controls');
     function btn(id, icon) { return '<button type="button" data-b="' + id + '"><span class="dc-ic">' + icon + '</span><span class="dc-lb"></span><span class="dc-tt" role="tooltip"></span></button>'; }
-    bar.innerHTML = btn('plaza', IC.plaza) + btn('over', IC.over) + btn('look', IC.look) + btn('new', IC.newc) + '<span class="dc-sep"></span>' + btn('help', IC.help);
+    bar.innerHTML = btn('plaza', IC.plaza) + btn('over', IC.over) + btn('new', IC.newc) + '<span class="dc-sep"></span>' + btn('help', IC.help);
     bar.appendChild(langSwitch());
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-b]'); if (!b) return;
@@ -574,8 +573,6 @@
     }
     lab('plaza', t('m_plaza'), t('m_plaza_t'), 'R');
     lab('over', t('m_over'), t('m_over_t'), 'O');
-    var lk = locked(), lb = lab('look', t('m_look'), lk ? t('m_look_on') : t('m_look_off'), lk ? 'ESC' : '');
-    lb.classList.toggle('on', lk); lb.setAttribute('aria-pressed', lk);
     lab('new', t('m_new'), t('m_new_t'), 'N');
     lab('help', t('m_help'), t('m_help_t'), 'H');
   }
