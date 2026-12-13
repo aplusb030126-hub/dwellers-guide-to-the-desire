@@ -1,0 +1,176 @@
+"""Drive 06_real/real plan → site data (assets/drive-plans.js, plans.json, process.json, plans/rp-*.jpg).
+
+Used by the hourly scheduled sync. Work dir (default /tmp/rp):
+  list.json            real plan folder listing: [{"id","title","size"}...]  (title like 20261210_0200_08_김사경.png)
+  img/<id>.png         downloaded plan images
+  data/society_<batch>.json, data/world_<batch>.json, data/space_<batch>_<NNN>.json
+
+  python3 tools/realplan_sync.py need     # which real plan ids are not on the site yet, and which batches need text
+  python3 tools/realplan_sync.py collect  # copy Drive downloads (/tmp/claude-tool-results/**) into the work dir
+  python3 tools/realplan_sync.py build    # add them to the site data (one plan per search per day)
+"""
+import json, os, re, sys, glob, shutil, unicodedata
+from urllib.parse import urlparse
+
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+W = os.environ.get('RP_DIR', '/tmp/rp')
+KEYS = ['privacy', 'recognition', 'accumulation', 'belonging', 'security', 'escape']
+nfc = lambda s: unicodedata.normalize('NFC', s)
+norm = lambda s: re.sub(r'[\s_+·]', '', nfc(s).lower())
+batch = lambda p: [m['value'] for m in p['meta'] if m['label'] == 'Batch'][0]
+
+
+def load_site():
+    s = open(R + '/assets/drive-plans.js', encoding='utf-8').read()
+    def grab(name):
+        k = 'window.%s = ' % name
+        if k not in s: return None
+        i = s.index(k) + len(k)
+        return json.JSONDecoder().raw_decode(s[i:])[0]
+    return grab('__extraPlans'), grab('__planAlias') or {}
+
+
+def listing():
+    return [dict(f, title=nfc(f['title'])) for f in json.load(open(W + '/list.json', encoding='utf-8'))
+            if f['title'].lower().endswith('.png')]
+
+
+def on_site_ids():
+    plans, alias = load_site()
+    ids = set(alias) | {p['id'][6:] for p in plans}
+    ids |= {os.path.basename(f)[3:-4] for f in glob.glob(R + '/assets/plans/rp-*.jpg')}
+    return ids, plans
+
+
+def cmd_need():
+    ids, plans = on_site_ids()
+    have_b = {batch(p) for p in plans}
+    new = [f for f in listing() if f['id'] not in ids]
+    nb = sorted({f['title'][:13] for f in new} - have_b)
+    print(json.dumps({'new_images': [[f['id'], f['title']] for f in new], 'batches_needing_text': nb}, ensure_ascii=False, indent=1))
+
+
+def cmd_collect():
+    os.makedirs(W + '/img', exist_ok=True); os.makedirs(W + '/data', exist_ok=True)
+    by_size = {int(f['size']): f for f in listing() if f.get('size')}
+    n = 0
+    for f in glob.glob('/tmp/claude-tool-results/**/*', recursive=True):
+        if not os.path.isfile(f): continue
+        if f.endswith('.png') and os.path.getsize(f) in by_size:
+            shutil.copy(f, '%s/img/%s.png' % (W, by_size[os.path.getsize(f)]['id'])); n += 1
+        elif f.endswith('.json') and 'blob' in f:
+            try: d = json.load(open(f, encoding='utf-8'))
+            except Exception: continue
+            if isinstance(d, list) and d and isinstance(d[0], dict) and 'search_reason' in d[0]:
+                name = 'society_' + d[0]['id'][:13]
+            elif isinstance(d, dict) and d.get('agent') == '02_world' and d.get('batch_id'):
+                name = 'world_' + d['batch_id']
+            elif isinstance(d, dict) and d.get('agent') == '03_space' and d.get('spaces'):
+                name = 'space_' + d['spaces'][0]['source_id']
+            else: continue
+            shutil.copy(f, '%s/data/%s.json' % (W, name)); n += 1
+    print('collected', n)
+
+
+def to_jpg(src, dst):
+    from PIL import Image
+    Image.open(src).convert('RGB').resize((1100, 1100), Image.LANCZOS).save(dst, quality=86)
+
+
+def cmd_build():
+    plans, alias = load_site()
+    pj = json.load(open(R + '/assets/plans.json', encoding='utf-8'))
+    P = json.load(open(R + '/assets/process.json', encoding='utf-8'))
+    ids, _ = on_site_ids()
+    press = {}
+    for v in P.values():
+        for pr, u in (v.get('s1', {}).get('sources') or []):
+            press.setdefault(urlparse(u).netloc.replace('www.', ''), pr)
+    pjk = {r['driveId']: r for r in pj}
+    byk = {(batch(p), norm(p['query'])): p for p in plans}
+    added, swapped, skipped = [], 0, []
+    for f in sorted(listing(), key=lambda f: f['title']):
+        if f['id'] in ids: continue
+        png = '%s/img/%s.png' % (W, f['id'])
+        if not os.path.exists(png): skipped.append(f['title'] + ' (no image)'); continue
+        t = f['title'][:-4]; b = t[:13]; nn = int(t[14:16]); sid = '%s_%03d' % (b, nn)
+        out = 'assets/plans/rp-%s.jpg' % f['id']
+        p = byk.get((b, norm(t[17:])))
+        if p:  # same search already on the site → swap in the ML drawing
+            to_jpg(png, R + '/' + out); p['image'] = './' + out
+            for m in p['meta']:
+                if m['label'] == 'Source': m['value'] = '06_real / real plan'
+            if p['id'][6:] in pjk: pjk[p['id'][6:]]['image'] = './' + out
+            swapped += 1; continue
+        try:
+            soc = {x['id']: x for x in json.load(open('%s/data/society_%s.json' % (W, b), encoding='utf-8'))}[sid]
+            w = {x['source_id']: x for x in json.load(open('%s/data/world_%s.json' % (W, b), encoding='utf-8'))['worlds']}[sid]
+            sp = json.load(open('%s/data/space_%s.json' % (W, sid), encoding='utf-8'))['spaces'][0]
+        except Exception as e:
+            skipped.append('%s (text missing: %s)' % (f['title'], e)); continue
+        to_jpg(png, R + '/' + out)
+        q = soc['keyword']
+        dom = lambda u: urlparse(u).netloc.replace('www.', '')
+        srcs = [[press.get(dom(u), dom(u)), u] for u in soc.get('sources', [])]
+        conds = w.get('conditions', []); fm = sp.get('form', {})
+        s1 = {'keyword': q, 'reason': soc.get('search_reason', ''), 'desire': soc.get('social_desire', ''),
+              'note': soc.get('desire_note', ''), 'src': 'aplusb030126 · 01_society/history/society_%s.json' % b, 'sources': srcs}
+        P[sid] = {'s1': s1,
+                  's2': {'title': w['title'], 'year': w.get('year'), 'core': w.get('premise', ''), 'resident': sp.get('household', ''),
+                         'scenario': w.get('scenario', []), 'good_home': w.get('tension', ''),
+                         'living': [[c['category'], c.get('before', ''), c['after']] for c in conds], 'absurd': w.get('absurd', []),
+                         'src': 'yunseo031214 · 02_world/world_%s.json' % b},
+                  's3': {'title': sp['title'], 'household': sp.get('household', ''), 'concept': sp.get('concept', ''),
+                         'glance': fm.get('glance', ''), 'outline': fm.get('outline', ''), 'ops': fm.get('ops', []),
+                         'order': fm.get('order', ''), 'why': fm.get('why', ''),
+                         'near': [[x['a'], x['b'], x['why']] for x in sp.get('near', [])],
+                         'far': [[x['a'], x['b'], x['why']] for x in sp.get('far', [])],
+                         'absurd': [[x['point'], x['space']] for x in sp.get('absurd', [])],
+                         'lexicon': [[x['ko'], x['en'], x['desc']] for x in sp.get('lexicon', [])]}}
+        at = '%s.%s.%s %s:%s' % (b[:4], b[4:6], b[6:8], b[9:11], b[11:13])
+        news = {'reason': s1['reason'], 'note': s1['note'], 'desire': s1['desire'],
+                'sources': [{'url': u, 'press': pr, 'title': ''} for pr, u in srcs]}
+        e = {'id': 'drive-' + f['id'], 'no': '', 'title': sp['title'], 'group': '', 'desire': s1['desire'],
+             'condition': '검색어 「%s」에서 나온 세계 「%s」.' % (q, w['title']),
+             'summary': conds[0]['after'] if conds else '', 'scenario': ['%s · %s' % (c['category'], c['after']) for c in conds],
+             'meta': [{'label': 'Search', 'value': q}, {'label': 'World', 'value': w['title']},
+                      {'label': 'Batch', 'value': b}, {'label': 'Source', 'value': '06_real / real plan'}],
+             'image': './' + out, 'query': q, 'news': news, 'at': at, 'band': 5, 'live': True}
+        added.append(e); byk[(b, norm(q))] = e
+        pjk[f['id']] = {'driveId': f['id'], 'batch': b, 'n': 10, 'title': sp['title'], 'keyword': q, 'world': w['title'],
+                        'desire': s1['desire'], 'concept': sp.get('concept', ''), 'household': sp.get('household', ''), 'at': at,
+                        'image': './' + out, 'world_b': [[c['category'], c['after']] for c in conds], 'world_b_src': '02', 'news': news}
+    allp = plans + added
+    allp.sort(key=lambda p: (p['at'], int(p['no'] or 9999)))
+    for j, p in enumerate(allp):
+        p['no'] = '%03d' % (j + 1); p['group'] = KEYS[j % 6]
+    bs = sorted({batch(p) for p in allp}, reverse=True)
+    for p in allp: p['band'] = min(bs.index(batch(p)), 5)
+    best = {}
+    for j, q in enumerate(allp):  # one plan per search per day — newest wins
+        k = (norm(q['query']), q['at'][:10])
+        if k not in best or (q['at'], q['no']) > (allp[best[k]]['at'], allp[best[k]]['no']): best[k] = j
+    kept = [allp[j] for j in sorted(best.values())]
+    keep_of = {allp[j]['id'][6:]: allp[best[(norm(allp[j]['query']), allp[j]['at'][:10])]]['id'][6:] for j in range(len(allp))}
+    new_alias = {}
+    for old, tgt in list(alias.items()) + list(keep_of.items()):
+        while tgt in keep_of and keep_of[tgt] != tgt: tgt = keep_of[tgt]
+        if old != tgt: new_alias[old] = tgt
+    keptids = {p['id'][6:] for p in kept}
+    js = ('/* AUTO-GENERATED from Google Drive 사방팔방/04_plan + 06_real/real plan — do not edit by hand. */\n'
+          'window.__extraPlans = %s;\nwindow.__planSync = %s;\n'
+          '/* plans folded into the newest same-day plan of the same search: old id → kept id */\n'
+          'window.__planAlias = %s;\nwindow.__drivePlans = window.__extraPlans;\n') % (
+        json.dumps(kept, ensure_ascii=False),
+        json.dumps({'count': len(kept), 'batches': sorted({batch(p) for p in kept}, reverse=True)}),
+        json.dumps(new_alias))
+    open(R + '/assets/drive-plans.js', 'w', encoding='utf-8').write(js)
+    open(R + '/assets/plans.json', 'w', encoding='utf-8').write(
+        json.dumps([r for r in pjk.values() if r['driveId'] in keptids], ensure_ascii=False))
+    open(R + '/assets/process.json', 'w', encoding='utf-8').write(json.dumps(P, ensure_ascii=False, separators=(',', ':')))
+    print(json.dumps({'added': len(added), 'swapped': swapped, 'skipped': skipped, 'total': len(kept),
+                      'latest': max(p['at'] for p in kept)}, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    {'need': cmd_need, 'collect': cmd_collect, 'build': cmd_build}[sys.argv[1]]()
