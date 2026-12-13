@@ -224,10 +224,14 @@
     '.dc-wasd .dc-row:last-child kbd:nth-child(1){animation-delay:.6s}.dc-wasd .dc-row:last-child kbd:nth-child(2){animation-delay:1.2s}.dc-wasd .dc-row:last-child kbd:nth-child(3){animation-delay:1.8s}' +
     '@keyframes dc-press{0%,30%,100%{transform:none;border-bottom-width:3px}12%{transform:translateY(2px);border-bottom-width:1px}}' +
     '.dc-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:34px}' +
-    '.dc-primary{min-width:240px;padding:15px 30px;border:1px solid #fff;background:#fff;color:#000!important;font-weight:500!important;font-size:16px!important;letter-spacing:.01em}' +
-    '.dc-primary:hover{background:#d8d8d8}' +
+    '.dc-primary{position:relative;min-width:min(420px,calc(100vw - 40px));padding:15px 64px 15px 28px;border:1px solid rgba(255,255,255,.8);border-radius:999px;background:rgba(255,255,255,.07);color:#fff!important;text-align:left;font-weight:500!important;font-size:16px!important;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transition:background-color .2s,border-color .2s}' +
+    '.dc-primary:after{content:"";position:absolute;right:24px;top:50%;width:22px;height:22px;margin-top:-11px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.7%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2710%27 cy=%2710%27 r=%276.5%27/%3E%3Cpath d=%27M15 15l6 6%27/%3E%3C/svg%3E") center/contain no-repeat}' +
+    '.dc-primary:hover{background:rgba(255,255,255,.16);border-color:#fff}' +
+    '.dc-ui .dc-primary:focus,.dc-ui .dc-primary:focus-visible,.dc-ui .dc-second:focus,.dc-ui .dc-second:focus-visible{outline:none}' +
+    '.dc-primary:focus-visible{border-color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 3px rgba(255,255,255,.18)}' +
+    '.dc-second:focus-visible{border-color:#fff;color:#fff}' +
     '.dc-primary[disabled]{opacity:.55;cursor:progress}' +
-    '.dc-second{padding:11px 18px;border:1px solid #6a6a6a;background:transparent;color:#d8d8d8;font-size:14px}' +
+    '.dc-second{padding:11px 24px;border:1px solid #6a6a6a;border-radius:999px;background:transparent;color:#d8d8d8;font-size:14px}' +
     '.dc-second:hover{border-color:#fff;color:#fff}' +
     '@media (max-width:760px){.dc-cards{grid-template-columns:repeat(2,1fr)}.dc-primary{width:100%}}' +
     '@media (max-width:420px){.dc-cards{grid-template-columns:1fr 1fr;gap:8px}.dc-card{min-height:150px;padding:14px 6px}}' +
