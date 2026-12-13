@@ -498,7 +498,7 @@
       mark: function (qi) { rows.forEach(function (row) { row.el.classList.toggle('is-hot', row.qi === qi); }); },
       mountRank: function (el) {
         if (el.__rk) return; el.__rk = true;
-        el.innerHTML = '<ol></ol><p class="cr-h"><span>■ REAL TIME SEARCH<em class="cr-src">· Google Trends</em></span><span class="cr-c"></span></p>';
+        el.innerHTML = '<ol></ol><p class="cr-h"><span>■ REAL TIME SEARCH</span><span class="cr-src">Google Trends</span><span class="cr-c"></span></p>';
         clock = el.querySelector('.cr-c');
         var ol = el.querySelector('ol'); rows = [];
         // with Drive plans loaded, the list is the newest plans' search keywords (newest batch first)
