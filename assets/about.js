@@ -24,6 +24,7 @@
     '.ab2-k{font:600 11px/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:rgba(233,235,234,.6)}' +
     '.ab2-t{font:800 clamp(30px,3.9vw,56px)/1 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.035em;margin:0 0 clamp(36px,6vh,64px);color:#f3f4f3}' +
     '.ab2-ko{font:500 clamp(14px,1.25vw,17px)/1.4 "Noto Sans KR",sans-serif;letter-spacing:-.01em;margin:8px 0 clamp(16px,3vh,26px);color:#e9ebea}' +
+    '.ab2-front{display:flex;flex-direction:column;box-sizing:border-box}' +
     '.ab2-abs{max-width:none;margin-top:auto}' +
     '.ab2-l{font:700 11px/1 "Inter Tight",sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px;color:rgba(233,235,234,.6)}' +
     '.ab2-abs p:not(.ab2-l){font:400 15px/1.75 "Noto Sans KR",sans-serif;letter-spacing:-.005em;word-break:keep-all;margin:0 0 .8em;color:#dfe2e0}' +
@@ -74,6 +75,20 @@
   var more = document.createElement('div'); more.className = 'ab-more';
   Array.prototype.slice.call(body.children).forEach(function (el) { if (!el.classList.contains('ab-hero')) more.appendChild(el); });
   body.insertBefore(front, body.firstChild); body.appendChild(more);
+  // the first screen (label, ABSTRACT, text, READ MORE) fills the window like before — text sitting at the bottom —
+  // and the credits that follow start below it, reached by scrolling
+  (function () {
+    var fr = document.createElement('div'); fr.className = 'ab2-front';
+    ['.ab2-k', '.ab2-t', '.ab2-abs', '.ab2-more'].forEach(function (q) { var n = front.querySelector(':scope > ' + q); if (n) fr.appendChild(n); });
+    front.insertBefore(fr, front.firstChild);
+    function fit() {
+      if (!body.clientHeight) return;
+      var cs = getComputedStyle(front), bs = getComputedStyle(body);
+      fr.style.minHeight = Math.max(0, body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(bs.paddingBottom) - 6) + 'px';
+    }
+    fit(); addEventListener('resize', fit);
+    new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  })();
   // "Read more" opens the essay as its own window (readmore.js)
   front.querySelector('.ab2-more').addEventListener('click', function (e) { e.stopPropagation(); if (window.__readMore) { document.documentElement.classList.remove('ab-on'); ab.setAttribute('aria-hidden', 'true'); window.__readMore(); } });
 
