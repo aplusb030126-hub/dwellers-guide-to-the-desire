@@ -130,7 +130,7 @@
   // Revised (priority) drawings open the archive plan they replaced.
   var REVISED = window.__cityRevised || {};
   function planIndex(id) {
-    var P = window.__extraPlans || [], key = 'drive-' + (REVISED[id] || id);
+    var AL = window.__planAlias || {}, P = window.__extraPlans || [], base = REVISED[id] || id, key = 'drive-' + (AL[base] || base);   // a folded duplicate opens its kept twin
     for (var i = 0; i < P.length; i++) if (P[i].id === key) return i;
     return -1;
   }
