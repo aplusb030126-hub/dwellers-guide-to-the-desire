@@ -27,14 +27,12 @@
       building: '도시를 만드는 중…', newcity: '새 도시를 만드는 중…',
       // tutorial
       t_move: '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 키를 눌러 도시를 이동해 보세요.',
-      t_look: '마우스를 <b>드래그</b>해 주변을 둘러보세요.',
+      t_look: '마우스를 <b>누른 채 드래그</b>해 주변을 둘러보세요. 우클릭 드래그는 화면을 옆으로 옮겨요.',
       t_floor: '클릭하면 이 층의 내부로 들어갈 수 있어요.',
       t_inside_walk: '<kbd>E</kbd> / <kbd>Q</kbd> 키로 위아래 층을 탐험해 보세요.',
       t_inside_view: '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>로 방 안을 걷고, <kbd>E</kbd> / <kbd>Q</kbd>로 위아래 층을 오가 보세요.',
       t_go: '<kbd>R</kbd> 은 광장으로, <kbd>O</kbd> 는 도시 전체가 보이는 하늘 위로 데려가요.',
-      t_lock: '화면을 <b>한 번 클릭</b>하면 마우스를 따라 시야가 움직여요. <kbd>ESC</kbd>로 멈춰요.',
       t_fly: '<kbd>W</kbd>를 누르면 바라보는 방향으로 날아가요. <kbd>A</kbd> <kbd>D</kbd>는 옆으로, <kbd>E</kbd> / <kbd>Q</kbd>는 위아래로.',
-      t_floor_aim: '조준한 층을 클릭하면 내부로 들어갈 수 있어요.',
       t_map: '원하는 위치를 클릭해 이동하세요.',
       t_skip: '튜토리얼 건너뛰기',
       // bar
@@ -63,14 +61,12 @@
       b_controls: 'All controls', b_info: 'Credits & copyright',
       building: 'Building the city…', newcity: 'Building a new city…',
       t_move: 'Press <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move through the city.',
-      t_look: '<b>Drag</b> the mouse to look around.',
+      t_look: '<b>Hold and drag</b> to look around. Right-drag slides the view sideways.',
       t_floor: 'Click to step inside this floor.',
       t_inside_walk: 'Use <kbd>E</kbd> / <kbd>Q</kbd> to explore the floors above and below.',
       t_inside_view: 'Walk the rooms with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>; <kbd>E</kbd> / <kbd>Q</kbd> take you up and down.',
       t_go: '<kbd>R</kbd> takes you to the plaza, <kbd>O</kbd> high above the whole city.',
-      t_lock: '<b>Click the view once</b> and it follows your mouse. <kbd>ESC</kbd> stops it.',
       t_fly: 'Hold <kbd>W</kbd> to fly where you look. <kbd>A</kbd> <kbd>D</kbd> slide sideways, <kbd>E</kbd> / <kbd>Q</kbd> go up and down.',
-      t_floor_aim: 'Click the floor you are aiming at to step inside.',
       t_map: 'Click any spot to go there.',
       t_skip: 'Skip tutorial',
       m_plaza: 'Plaza', m_plaza_t: 'Back to the plaza', m_look: 'Mouse look', m_look_on: 'Turn mouse look off', m_look_off: 'Turn mouse look on (click the view)',
@@ -578,8 +574,8 @@
     var ortho = d.ortho && d.ortho();
     var lk = locked();
     if (overMap && !learned.map) return 'map';
-    if (m === 'walk' && !lk && !learned.lock) return 'lock';
     if (m === 'walk' && !learned.fly) return 'fly';
+    if (!learned.look) return 'look';
     if (!inside && !ortho && d.hovered && d.hovered() && !learned.floor) return 'floor';
     if (inside && !learned.inside) return 'inside';
     if (!inside && learned.floor && !learned.go) return 'go';
@@ -600,7 +596,7 @@
   window.addEventListener('pointerdown', function (e) { if (e.target && e.target.tagName === 'CANVAS' && e.target.id !== 'map' && e.target.id !== 'plan') { dragging = true; dragX = e.clientX; dragY = e.clientY; } });
   window.addEventListener('pointermove', function (e) {
     mouseX = e.clientX; mouseY = e.clientY;
-    if (dragging && (e.buttons & 1) && Math.hypot(e.clientX - dragX, e.clientY - dragY) > 40 && started && learned.move) learn('look');
+    if (dragging && (e.buttons & 1) && Math.hypot(e.clientX - dragX, e.clientY - dragY) > 40 && started) learn('look');
     if (tipShown === 'floor') placeTip('floor');
   }, { passive: true });
   window.addEventListener('pointerup', function () { dragging = false; });
