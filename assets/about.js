@@ -5,7 +5,7 @@
   var win = ab.querySelector('.ab-win'), body = ab.querySelector('.ab-body'); if (!win || !body) return;
 
   var ABS = [
-    '우리의 프로젝트 ‘욕망을 여행하는 거주자들을 위한 안내서’는 다음과 같은 질문에서 출발한다. 우리가 익숙하게 살아가는 공간들은 과연 당연한 것일까? 당연하지 않다면, 그 공간들을 변화시키는 것은 무엇일까?',
+    '우리의 프로젝트는 다음과 같은 질문에서 출발한다. 우리가 익숙하게 살아가는 공간들은 과연 당연한 것일까? 당연하지 않다면, 그 공간들을 변화시키는 것은 무엇일까?',
     '우리는 그 답 중 하나를 욕망에서 찾는다. 우리의 삶은 우리가 모르는 순간들에도 욕망처럼 눈에 보이지 않는 힘과 관계로 조직되어 있으며, 그 흔적이 가장 잘 드러나는 매체 중 하나가 집의 평면이다. 본 프로젝트는 순간순간의 미시적 욕망들이 공간이 되기까지의 과정을 과장해 보여줌으로써, 이 보이지 않는 힘들을 가시화하고자 한다.',
     '이를 위해 30분마다 구글 트렌드의 상위 10개 검색어를 수집하고, 각 검색어를 찾아본 사람들의 욕망을 해석한다. 이어서 그 욕망이 극단화된 가상의 주거 시나리오를 만들고, 욕망에 내재된 관계와 구조를 주거 유형과 공간 구조로 옮겨 평면을 생성한다. 이 과정은 네 개의 AI 에이전트가 차례로 수행하며, 검색어가 바뀔 때마다 새로운 평면이 만들어지고 아카이빙된다.',
     'MVRDV의 Pig City와 던과 레이비의 사변적 디자인이 그러했듯, 이 평면들은 문제를 해결하는 답이 아니라 질문을 던지는 장치다. 과장된 평면들은 우리 사회에 숨어 있는 동시대의 욕망들을 드러내고, 관람자가 익숙한 공간을 낯설게 바라보며 한 시대의 욕망이 어떤 공간을 만들어 낼 수 있을지 묻게 한다.'
@@ -55,9 +55,8 @@
   var front = document.createElement('section'); front.className = 'ab2';
   front.innerHTML =
     '<p class="ab2-k">SA—ARCHIVE 001 · ABOUT THE PROJECT</p>' +
-    '<h1 class="ab2-t">The Dweller’s Guide<br>to the Desire</h1>' +
-    '<p class="ab2-ko" lang="ko">욕망을 여행하는 거주자들을 위한 안내서</p>' +
-    '<div class="ab2-abs" lang="ko"><p class="ab2-l">Abstract</p>' + ABS.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' +
+    '<h1 class="ab2-t">ABSTRACT</h1>' +
+    '<div class="ab2-abs" lang="ko">' + ABS.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' +
     '<button type="button" class="ab2-more" data-cursor="READ">Read more <span aria-hidden="true">↓</span></button>' +
     '<div class="ab2-cr" lang="ko"><p class="ab2-l">도면 제작 과정 · Credits</p>' +
       '<ol>' +
