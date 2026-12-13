@@ -1345,8 +1345,8 @@ document.addEventListener('click', function (e) {
   // navigation between the three rooms (no scrolling between them)
   var nav = document.createElement('div'); nav.className = 'tr-nav';
   nav.innerHTML = '<button type="button" class="tr-nav-b" data-go="search" data-cursor="BACK">↑ SEARCH</button>' +
-    '<button type="button" class="tr-nav-b" data-go="archive" data-cursor="ARCHIVE">ARCHIVE ↓</button>' +
-    '<button type="button" class="tr-nav-b" data-go="cloud" data-cursor="CLOUD">↑ CLOUD</button>';
+    '<button type="button" class="tr-nav-b" data-go="archive" data-cursor="LIBRARY">LIBRARY ↓</button>' +
+    '<button type="button" class="tr-nav-b" data-go="cloud" data-cursor="ARCHIVE">↑ ARCHIVE</button>';
   document.body.appendChild(nav);
   nav.addEventListener('click', function (e) {
     var b = e.target.closest('[data-go]'); if (!b || window.__trMode === 'moving') return;
