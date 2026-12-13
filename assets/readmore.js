@@ -28,6 +28,9 @@
     '.rm-t{font:700 clamp(26px,3vw,40px)/1.25 "Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0 0 22px;color:#f3f4f3}' +
     '.rm-au{font:700 14px/1.3 "Inter Tight","Noto Sans KR",sans-serif;margin:0}.rm-dt{font:500 12px/1.4 "Inter Tight",sans-serif;color:rgba(233,235,234,.55);margin:4px 0 0}' +
     '.rm-rule{grid-column:1 / -1;height:1px;background:rgba(233,235,234,.16);margin:clamp(26px,5vh,46px) 0}' +
+    /* header: label + date, a little more room below, and the TDGTD line logo at its bottom right */
+    '.rm-hdr{position:relative;padding-bottom:clamp(28px,5vh,52px)}.rm-hdr .rm-k{margin:0 0 16px}' +
+    '.rm-logo{position:absolute;right:0;bottom:0;color:rgba(233,235,234,.8);line-height:0}.rm-logo svg,.rm-logo .dg-logo{display:block;position:static!important;width:104px!important;height:24px!important;color:inherit!important}' +
     /* body text: serif, justified; section heads in bold sans run into the paragraph */
     '.rm-h{font:700 13px/1.5 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:.01em;color:#f3f4f3}' +
     '.rm-p{font:400 15px/1.85 "Noto Sans KR",sans-serif;text-align:left;word-break:keep-all;color:#dcdfdd;margin:0 0 1em;position:relative}' +
@@ -84,7 +87,7 @@
     var N2 = '2. MVRDV, <i>Pig City</i> (2001).', N3 = '3. Anthony Dunne and Fiona Raby, <i>Speculative Everything</i> (MIT Press, 2013).';
     var N4 = '4. Seth Stephens-Davidowitz, <i>Everybody Lies</i> (Dey Street Books, 2017).';
     var h = '<div class="rm-doc">';
-    h += '<p class="rm-k">SA—ARCHIVE 001 · ESSAY (DRAFT)</p><p class="rm-dt">' + esc(DATE) + '</p>';   // title and author name left out for now
+    h += '<div class="rm-hdr"><p class="rm-k">SA—ARCHIVE 001 · ESSAY (DRAFT)</p><p class="rm-dt">' + esc(DATE) + '</p><span class="rm-logo" aria-hidden="true"></span></div>';   // title and author name left out for now
     h += '<div class="rm-rule"></div>';
     h += '<p class="rm-h" style="margin:0 0 .8em">초록 (Abstract)</p>' +
       P_('우리의 프로젝트는 다음과 같은 질문에서 출발한다. 우리가 익숙하게 살아가는 공간들은 과연 당연한 것일까? 당연하지 않다면, 그 공간들을 변화시키는 것은 무엇일까?') +
@@ -137,6 +140,7 @@
   document.body.appendChild(rm);
   var book = rm.querySelector('.rm-body'), built = false;
   function open() {
+    var lg = rm && rm.querySelector('.rm-logo'); if (lg && !lg.firstChild && window.__tdgtdLogo) lg.innerHTML = window.__tdgtdLogo;
     document.documentElement.classList.add('rm-on'); book.scrollTop = 0;
     if (built) return;
     fetch('./assets/process.json').then(function (r) { return r.json(); }).catch(function () { return {}; })

@@ -425,6 +425,7 @@
     });
     return '<svg class="dg-logo" viewBox="0 0 34 8" preserveAspectRatio="none" overflow="visible" fill="none" stroke="currentColor" stroke-width=".156" stroke-linecap="square" vector-effect="none" aria-label="TDGTD"><path d="' + d + '"/></svg>';
   })();
+  window.__tdgtdLogo = LOGO;   // shared with the Read more window
   // article summaries (optional file): plan id or image id -> 2-3 sentence summary
   var SUM = {};
   fetch('./assets/summaries.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
