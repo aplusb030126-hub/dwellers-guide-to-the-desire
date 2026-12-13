@@ -84,7 +84,7 @@
     function fit() {
       if (!body.clientHeight) return;
       var cs = getComputedStyle(front), bs = getComputedStyle(body);
-      fr.style.minHeight = Math.max(0, body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(bs.paddingBottom) - 6) + 'px';
+      fr.style.minHeight = Math.max(0, body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(bs.paddingBottom) - 6 - body.clientHeight * 0.09) + 'px';   // stops a little above the bottom edge
     }
     fit(); addEventListener('resize', fit);
     new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
