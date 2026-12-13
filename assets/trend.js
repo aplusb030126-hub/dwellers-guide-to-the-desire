@@ -1189,7 +1189,7 @@ document.addEventListener('click', function (e) {
   function put(q, plan) {
     clearTimeout(holdT); clearTimeout(typeT);
     window.__trDropped = true; heldPlan = plan;
-    document.querySelectorAll('.tr-ghost-chip,.tr-ghost-cur').forEach(function (g) { g.remove(); });   /* stop an example drag mid-way */
+    if (window.__trStopDemo) window.__trStopDemo(false); else document.querySelectorAll('.tr-ghost-chip,.tr-ghost-cur').forEach(function (g) { g.remove(); });   /* stop an example drag mid-way */
     bar.classList.remove('is-desire'); bar.classList.add('is-held', 'is-typing');
     var st = (window.__tsSteps || function (w) { return [w]; })(q), i = 0;
     out.textContent = '';
@@ -1367,29 +1367,48 @@ document.addEventListener('click', function (e) {
       var r = el.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight && Math.abs(r.top - br.top) > 60;
     });
     if (!cands.length) return;
-    var el = cands[(Math.random() * cands.length) | 0], kw = el.querySelector('.kw'), kr = kw.getBoundingClientRect();
-    demoBusy = true;
-    var ghost = kw.cloneNode(true); ghost.className = 'kw tr-ghost-chip';
-    ghost.style.cssText = 'left:' + kr.left + 'px;top:' + kr.top + 'px;width:' + kr.width + 'px;font-size:' + getComputedStyle(kw).fontSize;
+    // the real chip itself is picked up and carried, exactly like a hand drag (same look, class is-drag), then slips back
+    var el = cands[(Math.random() * cands.length) | 0], kw = el.querySelector('.kw') || el, kr = kw.getBoundingClientRect(), er = el.getBoundingClientRect();
+    var tok = {}; demoBusy = tok; demoEl = el;
     var cur = document.createElement('div'); cur.className = 'tr-ghost-cur';
     cur.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l15 9.5-6.6 1.4 3.9 7.4-2.8 1.5-3.9-7.4L4.9 19z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>';
-    var sx = kr.left + kr.width * 0.4, sy0 = kr.top + kr.height * 0.6;
+    var sx = kr.left + Math.min(kr.width * 0.4, 40), sy0 = kr.top + kr.height * 0.6;
     cur.style.left = sx + 'px'; cur.style.top = sy0 + 'px';
     document.body.appendChild(cur);
-    var dx = br.left + 30 - kr.left, dy = br.top + br.height / 2 - (kr.top + kr.height / 2);
+    var dx = br.left + 40 - sx, dy = br.top + br.height / 2 - sy0;          // the pointer ends over the bar's left part
+    function alive() { return demoBusy === tok; }
     var a1 = cur.animate([{ opacity: 0, transform: 'translate(60px,50px)' }, { opacity: 1, transform: 'translate(0,0)' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
     a1.onfinish = function () {
-      document.body.appendChild(ghost);
+      if (!alive()) return;
       cur.animate([{ transform: 'scale(1)' }, { transform: 'scale(.85)' }], { duration: 160, fill: 'forwards' });
-      var mv = [{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)' }], op = { duration: 1250, delay: 200, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' };
-      ghost.animate([{ transform: 'translate(0,0) scale(1)', opacity: .95 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)', opacity: .95 }], op);
+      el.classList.add('is-drag');
+      var op = { duration: 1250, delay: 200, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' };
+      el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)' }], op);
       var a2 = cur.animate([{ transform: 'translate(0,0) scale(.85)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.85)' }], op);
       a2.onfinish = function () {
-        ghost.animate([{ opacity: .95, transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)' }, { opacity: 0, transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.6)' }], { duration: 420, fill: 'forwards' });
-        cur.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 200, fill: 'forwards' }).onfinish = function () { ghost.remove(); cur.remove(); demoBusy = false; };
+        if (!alive()) return;
+        // dropped: the chip sinks into the bar the way a real drop does, then comes back to its place
+        var tx = br.left + 24 - er.left, ty = br.top + br.height / 2 - (er.top + er.height / 2);
+        el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 1 }, { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.55)', opacity: 0 }], { duration: 360, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).onfinish = function () {
+          if (!alive()) return;
+          stopDemo(true);
+        };
+        cur.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 200, fill: 'forwards' });
       };
     };
   }
+  var demoEl = null;
+  function stopDemo(back) {
+    var el = demoEl; demoEl = null; demoBusy = false;
+    document.querySelectorAll('.tr-ghost-chip,.tr-ghost-cur').forEach(function (g) { g.remove(); });
+    if (!el) return;
+    el.getAnimations().forEach(function (a) { if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) a.cancel(); });
+    el.classList.remove('is-drag');
+    if (back) { el.classList.add('is-back'); setTimeout(function () { el.classList.remove('is-back'); }, 600); }
+  }
+  window.__trStopDemo = stopDemo;
+  // a hand on the chips ends the example at once, so the real drag starts from a clean chip
+  if (bar0) sec.addEventListener('pointerdown', function () { if (demoBusy) stopDemo(false); }, true);
   setInterval(function () {
     if (window.__trMode !== 'gate' || demoBusy || window.__trDropped || !atGate() || H.classList.contains('is-locked')) { if (window.__trMode === 'gate' && !atGate()) demoAt = 0; return; }
     var now = performance.now();
