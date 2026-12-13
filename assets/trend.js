@@ -613,7 +613,7 @@
           li.setAttribute('data-cursor', 'FIND');
           li.addEventListener('pointerenter', function () { frame(h.q, li); });
           li.addEventListener('pointerleave', function () { if (pinned) frame(pinned, pinLi); else frame(null, null); });
-          li.addEventListener('click', function () { pinned = h.q; pinLi = li; frame(h.q, li); });
+          li.addEventListener('click', function () { pinned = h.q; pinLi = li; frame(h.q, li); flyToPlan(lastPick); });
           res.appendChild(li); items.push(li);
         });
         pinned = hits[0].q; pinLi = items[0]; frame(pinned, pinLi);                 // the best match is framed straight away
@@ -622,6 +622,7 @@
       inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(run, 90); });
       inp.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') { inp.value = ''; run(); inp.blur(); }
+        if (e.key === 'Enter' && pinned) { e.preventDefault(); frame(pinned, pinLi); flyToPlan(lastPick); }
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           if (!items.length) return; e.preventDefault();
           var k = Math.max(0, items.indexOf(pinLi)) + (e.key === 'ArrowDown' ? 1 : -1);
@@ -670,6 +671,15 @@
 
     // hovering a ranked search frames the plan in the cloud that came from it in the cloud that came from it
     var finding = -1, findRaf = 0, marks = [], layer = null;
+    var lastPick = -1;
+    // fly the cloud's camera straight to a plan (as arriving from a search does)
+    function flyToPlan(i) {
+      if (i < 0) return;
+      var cam = window.__cam, S = window.__cloud;
+      if (cam) { cam.focus = i; cam.aim = i; cam.tD = 3.6; cam.keepHover = true; }
+      if (S && S.setHover) S.setHover(i);
+      setTimeout(function () { if (cam) cam.keepHover = false; }, 3500);
+    }
     function findPlans(qi, li) {
       finding = qi;
       rows.forEach(function (row) { row.el.classList.toggle('is-hot', row.el === li); });
@@ -689,6 +699,7 @@
         var na = String(S.entries[i].no || ''), nb = String(S.entries[pick].no || '');
         if (a > b || (a === b && na > nb)) pick = i;
       });
+      lastPick = pick;
       map.forEach(function (m, i) {
         if (i !== pick) return;
         var e = S.entries[i], box = document.createElement('div');
