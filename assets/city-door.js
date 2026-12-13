@@ -19,9 +19,11 @@
     '.city-ov{position:fixed;inset:0;z-index:45;background:#000;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}' +
     '.city-ov.is-on{opacity:1;visibility:visible;transition:opacity .5s ease}' +
     '.city-ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}' +
-    '.city-ov .city-back{position:absolute;left:14px;bottom:12px;z-index:2;padding:7px 12px 6px;border:1px solid rgba(17,19,18,.35);background:rgba(205,218,214,.62);' +
-      '-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:800 11px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#111312;cursor:pointer}' +
-    '.city-ov .city-back:hover{background:#111312;color:#c8d6d2}' +
+    /* back to the cloud: a plain arrow + words at the bottom centre */
+    '.city-ov .city-back{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;display:inline-flex;align-items:center;gap:9px;padding:6px 4px;border:0;background:none;' +
+      'font:800 11px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(233,235,234,.82);cursor:pointer;transition:color .2s ease}' +
+    '.city-ov .city-back svg{width:16px;height:10px;transition:transform .25s ease}' +
+    '.city-ov .city-back:hover{color:#fff}.city-ov .city-back:hover svg{transform:translateX(-3px)}' +
     '.city-ov .city-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 11px/1 "Inter Tight",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#a8a8a8}' +
     /* hover on the door: the city slides in from the right edge as a wide window (a peek); leaving closes it, a click goes in */
     'html{--cpw:clamp(280px,44vw,760px)}' +
@@ -67,7 +69,7 @@
   var ov = null, frame = null;
   function build() {
     ov = document.createElement('div'); ov.className = 'city-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'The Desire City');
-    ov.innerHTML = '<div class="city-load">building the city…</div><button type="button" class="city-back" data-cursor="CLOUD">← Cloud</button><span class="city-peek-l">Click — enter the city</span>';
+    ov.innerHTML = '<div class="city-load">building the city…</div><button type="button" class="city-back" data-cursor="ARCHIVE"><svg viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5H2M6 1L2 5l4 4"/></svg>Back to the archive</button><span class="city-peek-l">Click — enter the city</span>';
     frame = document.createElement('iframe'); frame.title = 'The Desire City';
     frame.addEventListener('load', function () {
       var l = ov.querySelector('.city-load'); if (l) l.remove();
@@ -78,7 +80,7 @@
     ov.appendChild(frame);
     ov.querySelector('.city-back').addEventListener('click', close);
     document.body.appendChild(ov);
-    frame.src = './city/index.html?v=20261213204048';
+    frame.src = './city/index.html?v=20261213204520';
   }
   function open() {
     if (!ov) build();
