@@ -1350,7 +1350,7 @@ document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-go]'); if (!b || window.__trMode === 'moving') return;
     var g = b.dataset.go;
     setMode('moving');
-    if (g === 'search') glide(lockY(), 1700, function () { setMode('gate'); demoAt = performance.now() + 2500; });
+    if (g === 'search') glide(lockY(), 1700, function () { setMode('gate'); demoAt = performance.now() + 1000; });
     else if (g === 'archive') glide(archY(), 1500, function () { setMode('archive'); });
     else glide(cloudY(), 1500, function () { setMode('cloud'); });
   });
@@ -1361,8 +1361,10 @@ document.addEventListener('click', function (e) {
     var field = sec.querySelector('.tr-field');
     if (!field || !bar0 || window.__trDropped || bar0.classList.contains('is-held')) return;
     var br = bar0.getBoundingClientRect(), cands = [].slice.call(field.querySelectorAll(':scope > .tr-e[data-plan]')).filter(function (el) {
-      if (el.classList.contains('is-gone') || el.classList.contains('is-typing')) return false;
-      var r = el.getBoundingClientRect(); return r.top > 90 && r.bottom < window.innerHeight - 90 && Math.abs(r.top - br.top) > 80 && Math.abs(r.top - br.top) < window.innerHeight * 0.36;
+      if (el.classList.contains('is-gone') || el.classList.contains('is-typing') || el.classList.contains('is-off')) return false;
+      if (+getComputedStyle(el).opacity < 0.5) return false;   // hidden older queries sit at 0,0 with opacity 0
+      // any chip that is on screen and not on top of the bar (the chips now sit in the top corners, far from the bar)
+      var r = el.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight && Math.abs(r.top - br.top) > 60;
     });
     if (!cands.length) return;
     var el = cands[(Math.random() * cands.length) | 0], kw = el.querySelector('.kw'), kr = kw.getBoundingClientRect();
@@ -1391,8 +1393,8 @@ document.addEventListener('click', function (e) {
   setInterval(function () {
     if (window.__trMode !== 'gate' || demoBusy || window.__trDropped || !atGate() || H.classList.contains('is-locked')) { if (window.__trMode === 'gate' && !atGate()) demoAt = 0; return; }
     var now = performance.now();
-    if (!demoAt) { demoAt = now + 1500; return; }
-    if (now >= demoAt) { demoAt = now + 6000; demo(); }
+    if (!demoAt) { demoAt = now + 900; return; }
+    if (now >= demoAt) { demoAt = now + 3800; demo(); }   // about every 4 s (was 6 s), first one sooner
   }, 300);
   function sheetRect(i) {
     var S = window.__cloud; if (!S || !S.positions || !S.positions[i] || !S.camera) return null;
