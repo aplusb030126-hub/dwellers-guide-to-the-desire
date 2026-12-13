@@ -10,7 +10,7 @@
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { saved = {}; }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) {} }
-  var lang = saved.lang === 'en' ? 'en' : 'ko';
+  var lang = 'ko';   // Korean only: the KR / EN switch is gone
 
   // ---------------------------------------------------------------- text
   var T = {
@@ -245,7 +245,7 @@
     '.dc-ui button{font:inherit;color:inherit;cursor:pointer}' +
     '.dc-ui button:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
     /* language switch */
-    '.dc-lang{display:inline-flex;border:1px solid #666;border-radius:3px;overflow:hidden}' +
+    '.dc-lang{display:none!important}' +
     '.dc-lang button{background:transparent;border:0;padding:5px 9px;font:600 11.5px/1 "Arial Narrow",Arial,sans-serif;letter-spacing:.1em;color:#9a9a9a}' +
     '.dc-lang button.on{background:#e8e8e8;color:#000}' +
     /* welcome */
