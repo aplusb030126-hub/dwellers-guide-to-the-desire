@@ -46,6 +46,7 @@
     '.city-ov .city-peek-l{color:#111312;text-shadow:none}' +
     'html.city-peek .city-door{background:linear-gradient(to right,rgba(17,19,18,0) 0%,rgba(17,19,18,.06) 60%,rgba(17,19,18,.14) 100%)}' +
     'html.city-peek .city-door:before{opacity:0}' +
+    'html.cloud-deep:not(.city-on) .city-door{opacity:0!important;pointer-events:none!important;transition:opacity .35s ease}' +
     /* while the city shows, the CITY → label sits above it in clear white */
     /* the door sits inside the cloud's own layer, so while peeking its label can't rise above the glimpse:
        a copy of CITY → is laid on top of everything instead, and the door's own label steps aside */
@@ -77,7 +78,7 @@
     ov.appendChild(frame);
     ov.querySelector('.city-back').addEventListener('click', close);
     document.body.appendChild(ov);
-    frame.src = './city/index.html?v=20261209220309';
+    frame.src = './city/index.html?v=20261213204048';
   }
   function open() {
     if (!ov) build();
@@ -114,7 +115,9 @@
     b.setAttribute('aria-label', 'Open the Desire City');
     b.innerHTML = '<span>City</span><svg viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M1 5h13M10 1l4 4-4 4"/></svg>';
-    b.addEventListener('click', function (e) { e.stopPropagation(); open(); });
+    b.addEventListener('click', function (e) { e.stopPropagation(); if (zoomedIn()) return; open(); });   // inside the cloud the door does nothing
+    // inside the cloud the door fades away and lets clicks through to the plans
+    setInterval(function () { H.classList.toggle('cloud-deep', zoomedIn()); }, 200);
     b.addEventListener('mouseenter', function () { if (matchMedia('(hover:hover)').matches) peek(true); });
     b.addEventListener('mouseleave', function () { peek(false); });
     window.addEventListener('wheel', function () { setTimeout(function () { if (zoomedIn() && H.classList.contains('city-peek')) peek(false); }, 0); }, { passive: true });   // zooming in while peeking closes it
