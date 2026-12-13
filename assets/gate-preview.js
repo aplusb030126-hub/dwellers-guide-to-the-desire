@@ -128,6 +128,13 @@
     })();
   }
   goBtn.addEventListener('click', function (e) { e.stopPropagation(); toCloud(cur); });
+  // Enter while the plan preview is up = TO THE ARCHIVES (taken first, before the search bar re-shows the preview)
+  window.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || cur < 0) return;
+    var H = document.documentElement;
+    if (!H.classList.contains('tr-pv') || H.classList.contains('ab-on') || H.classList.contains('rm-on') || (window.__trMode && window.__trMode !== 'gate')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); toCloud(cur);
+  }, true);
   window.addEventListener('resize', function () { if (cur >= 0) { var i = cur; show(i); } });
   window.__trPreview = show; window.__trPreviewHide = hide; window.__trPreviewGo = toCloud;
 })();
