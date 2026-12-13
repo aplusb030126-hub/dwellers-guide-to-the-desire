@@ -344,9 +344,7 @@
       var t = ev.target.closest && ev.target.closest('.tr-e[data-plan]');
       if (!t) return;
       
-      var p = planOf(t), s = p && p.news && p.news.sources && p.news.sources[0];
-      if (!s) { openDetail(+t.dataset.plan); return; }
-      var w = window.open(s.url, '_blank', 'noopener');
+      return;   // clicking a keyword no longer opens its news article (or anything else)
       
     });
     document.addEventListener('click', function (ev) { if (cardFor && !card.contains(ev.target) && !(ev.target.closest && ev.target.closest('.tr-e[data-plan]'))) hideCard(true); });
