@@ -18,8 +18,8 @@
       title: 'THE DESIRE CITY',
       headline: '욕망으로 만들어진 도시를 탐험해 보세요.',
       intro: '사람들의 욕망을 바탕으로 생성된 평면도들이 하나의 도시를 이룹니다.<br>도시를 자유롭게 돌아다니며 건물과 공간을 살펴보세요.',
-      c_move: '도시 이동하기', c_move_s: 'W A S D 키',
-      c_look: '주변 둘러보기', c_look_s: '드래그 · 비행 중엔 마우스만 움직여도',
+      c_move: '날아서 이동하기', c_move_s: 'W A S D · 바라보는 방향으로',
+      c_look: '주변 둘러보기', c_look_s: '화면을 한 번 클릭한 뒤 마우스를 움직여요',
       c_zoom: '확대 · 축소', c_zoom_s: '마우스 휠 굴리기',
       c_enter: '공간 내부 들어가기', c_enter_s: '건물의 층을 클릭',
       start: '도시 탐험 시작하기', loading: '도시를 불러오는 중…',
@@ -31,15 +31,15 @@
       t_floor: '클릭하면 이 층의 내부로 들어갈 수 있어요.',
       t_inside_walk: '<kbd>Page Up</kbd> / <kbd>Page Down</kbd>으로 다른 층을 탐험해 보세요.',
       t_inside_view: '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>로 방 안을 걷고, <kbd>E</kbd> / <kbd>Q</kbd>로 위아래 층을 오가 보세요.',
-      t_go: '<kbd>R</kbd> 키를 누르면 광장에서 날아다니며 도시를 볼 수 있어요.',
-      t_lock: '화면을 <b>클릭</b>하면 시야가 마우스에 고정돼요. <kbd>ESC</kbd>로 풀 수 있어요.',
-      t_fly: '마우스로 방향을 잡고 <kbd>W</kbd>를 누르면 그쪽으로 날아가요. <kbd>E</kbd> / <kbd>Q</kbd>로 높이를 조절해요.',
+      t_go: '<kbd>R</kbd> 은 광장으로, <kbd>O</kbd> 는 도시 전체가 보이는 하늘 위로 데려가요.',
+      t_lock: '화면을 <b>한 번 클릭</b>하면 마우스를 따라 시야가 움직여요. <kbd>ESC</kbd>로 멈춰요.',
+      t_fly: '<kbd>W</kbd>를 누르면 바라보는 방향으로 날아가요. <kbd>A</kbd> <kbd>D</kbd>는 옆으로, <kbd>E</kbd> / <kbd>Q</kbd>는 위아래로.',
       t_floor_aim: '조준한 층을 클릭하면 내부로 들어갈 수 있어요.',
       t_map: '원하는 위치를 클릭해 이동하세요.',
       t_skip: '튜토리얼 건너뛰기',
       // bar
-      m_fly: '비행', m_fly_t: '광장으로 돌아가 비행하기',
-      m_over: '전체 보기', m_over_t: '도시 전체 보기',
+      m_plaza: '광장', m_plaza_t: '광장으로 돌아가기', m_look: '마우스 시야', m_look_on: '마우스 시야 끄기', m_look_off: '마우스 시야 켜기 (화면 클릭)',
+      m_over: '전체 보기', m_over_t: '하늘 위에서 도시 전체 보기',
       m_new: '새 도시', m_new_t: '새로운 도시 생성',
       m_help: '이용 안내', m_help_t: '조작법 · 이용 안내',
       // panel
@@ -47,7 +47,7 @@
       restart: '튜토리얼 다시 시작', restarted: '튜토리얼을 처음부터 다시 보여 드릴게요.',
       g_move: '기본 이동', g_mouse: '마우스 조작', g_space: '공간 탐험', g_view: '시각화 모드',
       // top-right panel of the city
-      pn_walk: '비행 [R]', pn_over: '전체 보기 [O]', pn_new: '새 도시 [N]', pn_xray: 'X-Ray 투시 [V]', pn_hidden: '은선 보기 [V]',
+      pn_walk: '광장 [R]', pn_over: '전체 보기 [O]', pn_new: '새 도시 [N]', pn_xray: 'X-Ray 투시 [V]', pn_hidden: '은선 보기 [V]',
       pn_par: '평행 투영 [Z]', pn_persp: '원근 투영 [Z]', pn_top: '위에서 보기 [T]', pn_floors: '최대 층수',
       pn_split: '드래그하거나 휠을 굴려 고른 층 위를 들어 올려요'
     },
@@ -55,8 +55,8 @@
       title: 'THE DESIRE CITY',
       headline: 'Explore a city built from desires.',
       intro: 'Floor plans generated from people’s desires come together as one city.<br>Wander freely and look into its buildings and rooms.',
-      c_move: 'Move around', c_move_s: 'W A S D keys',
-      c_look: 'Look around', c_look_s: 'Drag · while flying, just move the mouse',
+      c_move: 'Fly around', c_move_s: 'W A S D · where you look',
+      c_look: 'Look around', c_look_s: 'Click the view once, then move the mouse',
       c_zoom: 'Zoom in · out', c_zoom_s: 'Roll the mouse wheel',
       c_enter: 'Step inside a space', c_enter_s: 'Click a floor of a building',
       start: 'Start exploring', loading: 'Loading the city…',
@@ -67,20 +67,20 @@
       t_floor: 'Click to step inside this floor.',
       t_inside_walk: 'Use <kbd>Page Up</kbd> / <kbd>Page Down</kbd> to explore other floors.',
       t_inside_view: 'Walk the rooms with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>; <kbd>E</kbd> / <kbd>Q</kbd> take you up and down.',
-      t_go: 'Press <kbd>R</kbd> to fly through the city from the plaza.',
-      t_lock: '<b>Click</b> the view to lock it to your mouse. <kbd>ESC</kbd> lets go.',
-      t_fly: 'Aim with the mouse and hold <kbd>W</kbd> to fly that way. <kbd>E</kbd> / <kbd>Q</kbd> change your height.',
+      t_go: '<kbd>R</kbd> takes you to the plaza, <kbd>O</kbd> high above the whole city.',
+      t_lock: '<b>Click the view once</b> and it follows your mouse. <kbd>ESC</kbd> stops it.',
+      t_fly: 'Hold <kbd>W</kbd> to fly where you look. <kbd>A</kbd> <kbd>D</kbd> slide sideways, <kbd>E</kbd> / <kbd>Q</kbd> go up and down.',
       t_floor_aim: 'Click the floor you are aiming at to step inside.',
       t_map: 'Click any spot to go there.',
       t_skip: 'Skip tutorial',
-      m_fly: 'Fly', m_fly_t: 'Back to the plaza, flying',
-      m_over: 'Overview', m_over_t: 'See the whole city',
+      m_plaza: 'Plaza', m_plaza_t: 'Back to the plaza', m_look: 'Mouse look', m_look_on: 'Turn mouse look off', m_look_off: 'Turn mouse look on (click the view)',
+      m_over: 'Overview', m_over_t: 'See the whole city from above',
       m_new: 'New city', m_new_t: 'Generate a new city',
       m_help: 'Guide', m_help_t: 'Controls · guide',
       p_controls: 'All controls', p_info: 'Use & privacy', close: 'Close',
       restart: 'Restart tutorial', restarted: 'The tutorial will start again from the beginning.',
       g_move: 'Moving', g_mouse: 'Mouse', g_space: 'Exploring spaces', g_view: 'View modes',
-      pn_walk: 'Fly [R]', pn_over: 'Overview [O]', pn_new: 'New city [N]', pn_xray: 'X-ray [V]', pn_hidden: 'Hidden line [V]',
+      pn_walk: 'Plaza [R]', pn_over: 'Overview [O]', pn_new: 'New city [N]', pn_xray: 'X-ray [V]', pn_hidden: 'Hidden line [V]',
       pn_par: 'Parallel [Z]', pn_persp: 'Perspective [Z]', pn_top: 'Top view [T]', pn_floors: 'Max floors',
       pn_split: 'Drag or scroll: lift every floor above the one you pick'
     }
@@ -92,27 +92,27 @@
   var M = function (part) { return { mouse: part }; };
   var CONTROLS = [
     ['g_move', [
-      [['W', 'A', 'S', 'D'], '앞 · 뒤 · 왼쪽 · 오른쪽으로 이동', '비행 중에는 바라보는 방향(위아래 포함)으로 날아가요. 전체 보기에서는 카메라가 땅 위를 미끄러지듯 움직여요.', 'Move forward · back · left · right', 'Flying, you go where you look, up and down included. In the overview the camera glides over the ground.'],
-      [['Shift'], '달리기', '누르고 있는 동안 2.5배 빨라져요.', 'Run', '2.5× faster while held.'],
-      [['[', ']'], '이동 속도 조절', '[ 는 느리게, ] 는 빠르게 (0.2배 ~ 5배).', 'Movement speed', '[ slower, ] faster (0.2× to 5×).'],
-      [['←', '→', '↑', '↓'], '시선 방향 조절', '고개를 좌우로 돌리고 위아래로 들어요.', 'Turn your view', 'Turn the head left / right, tilt it up / down.'],
-      [['E', 'Q'], '상승 및 하강', 'E 는 위로, Q 는 아래로 곧장 움직여요.', 'Up and down', 'E straight up, Q straight down.'],
-      [['Space', 'Ctrl'], '상승 / 하강 (보조 키)', 'Space 는 위로, Ctrl 은 아래로.', 'Up / down (extra keys)', 'Space up, Ctrl down.']
+      [['W', 'S'], '바라보는 방향으로 앞 · 뒤', '위를 보고 있으면 위로, 아래를 보고 있으면 아래로 날아가요.', 'Forward · back where you look', 'Looking up you rise, looking down you sink.'],
+      [['A', 'D'], '왼쪽 · 오른쪽으로 이동', '', 'Slide left · right', ''],
+      [['E', 'Q'], '위 · 아래로 곧장 이동', 'Space 는 위로, Ctrl 도 아래로 움직여요.', 'Straight up · down', 'Space also goes up, Ctrl down.'],
+      [['Shift'], '빠르게', '누르고 있는 동안 2.5배 빨라져요. 높이 날수록 기본 속도도 빨라져요.', 'Faster', '2.5\u00d7 while held. The higher you fly, the faster you go anyway.'],
+      [['[', ']'], '이동 속도 조절', '[ 는 느리게, ] 는 빠르게 (0.2배 ~ 5배).', 'Movement speed', '[ slower, ] faster (0.2\u00d7 to 5\u00d7).'],
+      [['\u2190', '\u2192', '\u2191', '\u2193'], '시선 방향 조절', '고개를 좌우로 돌리고 위아래로 들어요.', 'Turn your view', 'Turn left / right, tilt up / down.']
     ]],
     ['g_mouse', [
-      [M('left'), '비행 중 화면 클릭 — 시야를 마우스에 고정', '커서가 사라지고 마우스를 움직이는 대로 시야가 돌아가요. ESC 로 풀어요. 고정된 상태에서 클릭하면 가운데 조준점의 층으로 들어가요.', 'Click the view while flying — lock the view to the mouse', 'The cursor hides and the view follows the mouse. ESC lets go. While locked, a click enters the floor under the crosshair.'],
-      [M('left'), '좌클릭 드래그 — 주변 둘러보기', '제자리에서 시선을 돌려요 (고정하지 않았을 때).', 'Left drag — look around', 'Turn your view where you are (when not locked).'],
-      [M('wheel'), '휠 클릭 드래그 — 대상 중심으로 회전', '바라보는 지점을 중심으로 카메라가 돌아요.', 'Wheel-click drag — orbit', 'The camera circles the point you look at.'],
-      [M('right'), '우클릭 드래그 — 화면 평행 이동', '화면을 그대로 옆이나 위아래로 밀어요.', 'Right drag — pan', 'Slide the view sideways or up and down.'],
-      [M('scroll'), '휠 스크롤 — 확대 및 축소', '비행 중에 굴리면 그 자리에서 전체 보기 카메라로 바뀌어요.', 'Scroll — zoom in and out', 'Scrolling while flying hands over to the overview camera on the spot.'],
-      [M('double'), '더블 클릭 — 대상에 시점 집중', '두 번 누른 곳으로 시선이 부드럽게 옮겨가요.', 'Double-click — focus', 'The view turns smoothly to the spot you double-clicked.']
+      [M('left'), '화면 한 번 클릭 \u2014 마우스 시야 켜기', '그때부터 마우스를 움직이는 대로 시야가 돌아가요. 커서는 그대로 보이고, 메뉴나 지도 위에서는 시야가 멈춰요. ESC 로 꺼요.', 'Click the view once \u2014 mouse look on', 'From then on the view follows the mouse. The cursor stays visible; over a menu or the map the view holds still. ESC turns it off.'],
+      [M('left'), '좌클릭 · 휠 클릭 드래그 \u2014 둘러보기', '누른 채 끌어서 시선을 돌려요.', 'Left or wheel-click drag \u2014 look around', 'Hold and drag to turn your view.'],
+      [M('right'), '우클릭 드래그 \u2014 화면 평행 이동', '시선은 그대로 두고 옆이나 위아래로 미끄러지듯 움직여요.', 'Right drag \u2014 pan', 'Slide sideways or up and down without turning.'],
+      [M('scroll'), '휠 스크롤 \u2014 확대 및 축소', '바라보는 방향으로 앞뒤로 이동해요.', 'Scroll \u2014 zoom in and out', 'Moves you forward or back along your view.'],
+      [M('double'), '더블 클릭 \u2014 대상에 시점 집중', '두 번 누른 곳으로 시선이 부드럽게 옮겨가요.', 'Double-click \u2014 focus', 'The view turns smoothly to the spot you double-clicked.']
     ]],
     ['g_space', [
-      [M('left'), '층 클릭 — 해당 층 내부로 진입', '마우스를 올리면 그 층이 밝게 표시돼요. 평행 투영 중에는 들어가지 않아요.', 'Click a floor — step inside', 'Hovering lights the floor up. Not available in parallel view.'],
-      [['Page Up', 'Page Down'], '층 이동', '비행 중 건물 안에 있을 때 한 층씩 오르내려요.', 'Change floor', 'Up / down one storey while flying inside a building.'],
-      [{ icon: 'lift' }, 'Lift 슬라이더 — 층 열기', '오른쪽 위 세로선의 네모를 끌어내리면, 고른 층 위가 들어 올려져 그 층의 평면이 드러나요.', 'Lift slider — open a floor', 'Pull the square on the vertical line (top right) down: everything above the chosen floor lifts, revealing its plan.'],
-      [{ icon: 'map' }, '지도 클릭 — 해당 위치로 이동', '오른쪽 아래 지도에서 누른 곳으로 옮겨가 날아다녀요.', 'Map click — go there', 'Jump to the spot you click on the map (bottom right) and fly from there.'],
-      [['R'], '중앙 광장으로 돌아가 비행', '광장에서 날아다니기 시작해요.', 'Back to the central plaza, flying', 'Start flying from the plaza.'],
+      [M('left'), '층 클릭 \u2014 해당 층 내부로 진입', '마우스를 올리면 그 층이 밝게 표시돼요 (마우스 시야가 켜져 있을 때). 평행 투영 중에는 들어가지 않아요.', 'Click a floor \u2014 step inside', 'Hovering lights the floor up (with mouse look on). Not available in parallel view.'],
+      [['Page Up', 'Page Down'], '층 이동', '건물 안에 있을 때 한 층씩 오르내려요.', 'Change floor', 'Up / down one storey inside a building.'],
+      [{ icon: 'lift' }, 'Lift 슬라이더 \u2014 층 열기', '오른쪽 위 세로선의 네모를 끌어내리면, 고른 층 위가 들어 올려져 그 층의 평면이 드러나요.', 'Lift slider \u2014 open a floor', 'Pull the square on the vertical line (top right) down: everything above the chosen floor lifts, revealing its plan.'],
+      [{ icon: 'map' }, '지도 클릭 \u2014 해당 위치로 이동', '오른쪽 아래 지도에서 누른 곳으로 옮겨가요.', 'Map click \u2014 go there', 'Jump to the spot you click on the map (bottom right).'],
+      [['R'], '중앙 광장으로 돌아가기', '광장 위로 옮겨가요. 이동 방식은 그대로예요.', 'Back to the central plaza', 'Takes you above the plaza; you move the same way.'],
+      [['O'], '도시 전체 보기', '도시 전체가 보이는 하늘 위로 옮겨가요. 이동 방식은 그대로예요.', 'See the whole city', 'Takes you high above the whole city; you move the same way.'],
       [['N'], '새로운 도시 생성', '다른 평면도 조합으로 도시를 새로 쌓아요.', 'Generate a new city', 'Stacks a new city from a different mix of plans.'],
       [['H'], '상세 조작법 열기 / 닫기', '', 'Open / close the controls', '']
     ]],
@@ -120,8 +120,7 @@
       [['V'], 'X-Ray / 은선 모드', 'X-Ray: 벽이 투명해져 모든 선이 보여요. 은선: 가려진 선을 숨겨 실제처럼 보여요.', 'X-ray / hidden line', 'X-ray: walls turn see-through, every line shows. Hidden line: lines behind walls are hidden.'],
       [['B'], '슬래브 표시 전환', '슬래브는 층과 층 사이의 바닥판이에요. 두께를 보이거나 숨겨요.', 'Slabs on / off', 'A slab is the floor plate between storeys. Show or hide its thickness.'],
       [['C'], '코드 보기', '왼쪽에 흐르는 도면 데이터 글자를 보이거나 숨겨요.', 'Code', 'Show or hide the plan data running down the left.'],
-      [['O'], '도시 전체 조망', '하늘에서 도시 전체를 내려다보는 시점으로 가요.', 'Overview', 'Go to a view of the whole city from above.'],
-      [['Z'], '평행 투영', '원근 없이 도면처럼 평평하게 보여요. 다시 누르면 원근 투영.', 'Parallel projection', 'No perspective: the city reads flat, like a drawing. Press again for perspective.'],
+      [['Z'], '평행 투영', '원근 없이 도면처럼 평평하게 보여요. 이 보기와 상부 시점에서는 카메라가 바라보는 지점을 중심으로 돌아요. R 이나 O 로 다시 비행으로 돌아와요.', 'Parallel projection', 'No perspective: the city reads flat, like a drawing. In this view and the top view the camera turns about the point it looks at; R or O bring back the flight.'],
       [['T'], '상부 시점', '바로 위에서 내려다봐요.', 'Top view', 'Look straight down from above.']
     ]]
   ];
@@ -350,6 +349,7 @@
     fly: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>',
     over: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/></svg>',
     newc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>',
+    look: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>',
     help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>'
   };
 
@@ -433,12 +433,13 @@
   function buildBar() {
     bar = document.createElement('div'); bar.className = 'dc-ui dc-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'City controls');
     function btn(id, icon) { return '<button type="button" data-b="' + id + '"><span class="dc-ic">' + icon + '</span><span class="dc-lb"></span><span class="dc-tt" role="tooltip"></span></button>'; }
-    bar.innerHTML = btn('fly', IC.fly) + btn('over', IC.over) + btn('new', IC.newc) + '<span class="dc-sep"></span>' + btn('help', IC.help);
+    bar.innerHTML = btn('plaza', IC.plaza) + btn('over', IC.over) + btn('look', IC.look) + btn('new', IC.newc) + '<span class="dc-sep"></span>' + btn('help', IC.help);
     bar.appendChild(langSwitch());
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-b]'); if (!b) return;
       var k = b.getAttribute('data-b'), d = dbg();
-      if (k === 'fly') press('KeyR');
+      if (k === 'plaza') press('KeyR');
+      else if (k === 'look') { if (d) { if (locked()) unlock(); else if (d.lockView) { if (d.mode() !== 'walk') press('KeyR'); d.lockView(); } } }
       else if (k === 'over') press('KeyO');
       else if (k === 'new') newCity();
       else if (k === 'help') openPanel('controls', false);
@@ -562,7 +563,7 @@
   function refreshBar(force) {
     var d = dbg(); if (!d || !bar) return;
     var m = d.mode(), fly = !!(d.player && d.player.fly), inside = !!(d.coverKey && d.coverKey());
-    var s = m + fly + inside + lang;
+    var s = m + fly + inside + lang + locked();
     if (s === barState && !force) return; barState = s;
     function lab(id, label, tt, key) {
       var b = bar.querySelector('[data-b=' + id + ']'); if (!b) return b;
@@ -571,10 +572,10 @@
       b.setAttribute('aria-label', tt + (key ? ' (' + key + ')' : ''));
       return b;
     }
-    var fb = lab('fly', t('m_fly'), t('m_fly_t'), 'R');
-    fb.classList.toggle('on', m === 'walk'); fb.setAttribute('aria-pressed', m === 'walk');
-    var ov = lab('over', t('m_over'), t('m_over_t'), 'O');
-    ov.classList.toggle('on', m === 'orbit' && !inside); ov.setAttribute('aria-pressed', m === 'orbit' && !inside);
+    lab('plaza', t('m_plaza'), t('m_plaza_t'), 'R');
+    lab('over', t('m_over'), t('m_over_t'), 'O');
+    var lk = locked(), lb = lab('look', t('m_look'), lk ? t('m_look_on') : t('m_look_off'), lk ? 'ESC' : '');
+    lb.classList.toggle('on', lk); lb.setAttribute('aria-pressed', lk);
     lab('new', t('m_new'), t('m_new_t'), 'N');
     lab('help', t('m_help'), t('m_help_t'), 'H');
   }
@@ -596,7 +597,6 @@
   function tipText(key) {
     var d = dbg();
     if (key === 'inside') return t(d && d.mode() === 'walk' ? 't_inside_walk' : 't_inside_view');
-    if (key === 'floor' && locked()) return t('t_floor_aim');
     return t('t_' + key);
   }
   function showTip(key) {
@@ -607,10 +607,9 @@
   }
   function placeTip(key) {
     var w = tip.offsetWidth, h = tip.offsetHeight, W = innerWidth, H = innerHeight, x, y;
-    if (key === 'floor' && locked()) { x = W / 2 + 22; y = H / 2 + 22; }
-    else if (key === 'floor') { x = mouseX + 18; y = mouseY + 20; if (x + w > W - 8) x = mouseX - w - 14; if (y + h > H - 8) y = mouseY - h - 14; }
+    if (key === 'floor') { x = mouseX + 18; y = mouseY + 20; if (x + w > W - 8) x = mouseX - w - 14; if (y + h > H - 8) y = mouseY - h - 14; }
     else if (key === 'map') { var r = document.getElementById('map').getBoundingClientRect(); x = r.left - w - 14; y = r.top + r.height / 2 - h / 2; if (x < 8) { x = r.right - w; y = r.top - h - 10; } }
-    else if (key === 'go') { var fb = bar.querySelector('[data-b=fly]').getBoundingClientRect(); x = fb.left + fb.width / 2 - w / 2; y = fb.top - h - 54; }
+    else if (key === 'go') { var fb = bar.querySelector('[data-b=plaza]').getBoundingClientRect(); x = fb.left - 10; y = fb.top - h - 54; }
     else { var br = bar.getBoundingClientRect(); x = W / 2 - w / 2; y = br.top - h - 54; }
     x = Math.max(8, Math.min(W - w - 8, x)); y = Math.max(8, Math.min(H - h - 8, y));
     tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
@@ -620,14 +619,12 @@
     var m = d.mode(), fly = !!(d.player && d.player.fly), inside = !!(d.coverKey && d.coverKey());
     var ortho = d.ortho && d.ortho();
     var lk = locked();
-    if (overMap && !lk && !learned.map) return 'map';
+    if (overMap && !learned.map) return 'map';
     if (m === 'walk' && !lk && !learned.lock) return 'lock';
-    if (m === 'walk' && lk && !learned.fly) return 'fly';
-    if (!inside && !ortho && d.hovered && d.hovered() && !learned.floor && learned.move) return 'floor';
+    if (m === 'walk' && !learned.fly) return 'fly';
+    if (!inside && !ortho && d.hovered && d.hovered() && !learned.floor) return 'floor';
     if (inside && !learned.inside) return 'inside';
-    if (!learned.move) return 'move';
-    if (!learned.look) return 'look';
-    if (m !== 'walk' && !inside && !learned.go) return 'go';
+    if (!inside && learned.floor && !learned.go) return 'go';
     return '';
   }
   function learn(k) { if (learned[k]) return; learned[k] = 1; saved.learned = learned; save(); if (tipKey === k) setTip(''); }
@@ -637,11 +634,10 @@
   window.addEventListener('keydown', function (e) {
     if (anyOverlay()) return;
     var d = dbg(); if (!d || !started) return;
-    if (/^Key[WASD]$/.test(e.code)) learn('move');
     var inside = !!(d.coverKey && d.coverKey());
     if (inside && (e.code === 'PageUp' || e.code === 'PageDown' || e.code === 'KeyE' || e.code === 'KeyQ')) learn('inside');
-    if (d.mode() === 'walk' && locked() && e.code === 'KeyW') learn('fly');
-    if (e.code === 'KeyR') learn('go');
+    if (/^Key[WASDEQ]$/.test(e.code)) learn('fly');
+    if (e.code === 'KeyR' || e.code === 'KeyO') learn('go');
   });
   window.addEventListener('pointerdown', function (e) { if (e.target && e.target.tagName === 'CANVAS' && e.target.id !== 'map' && e.target.id !== 'plan') { dragging = true; dragX = e.clientX; dragY = e.clientY; } });
   window.addEventListener('pointermove', function (e) {
