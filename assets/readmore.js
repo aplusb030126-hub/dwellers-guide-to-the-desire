@@ -84,7 +84,7 @@
     var N2 = '2. MVRDV, <i>Pig City</i> (2001).', N3 = '3. Anthony Dunne and Fiona Raby, <i>Speculative Everything</i> (MIT Press, 2013).';
     var N4 = '4. Seth Stephens-Davidowitz, <i>Everybody Lies</i> (Dey Street Books, 2017).';
     var h = '<div class="rm-doc">';
-    h += '<p class="rm-k">SA—ARCHIVE 001 · ESSAY (DRAFT)</p><h1 class="rm-t">' + esc(TITLE) + '</h1><p class="rm-au">' + esc(AUTHOR) + '</p><p class="rm-dt">' + esc(DATE) + '</p>';
+    h += '<p class="rm-k">SA—ARCHIVE 001 · ESSAY (DRAFT)</p><p class="rm-dt">' + esc(DATE) + '</p>';   // title and author name left out for now
     h += '<div class="rm-rule"></div>';
     h += '<p class="rm-h" style="margin:0 0 .8em">초록 (Abstract)</p>' +
       P_('우리의 프로젝트 ‘욕망을 여행하는 거주자들을 위한 안내서’는 다음과 같은 질문에서 출발한다. 우리가 익숙하게 살아가는 공간들은 과연 당연한 것일까? 당연하지 않다면, 그 공간들을 변화시키는 것은 무엇일까?') +
