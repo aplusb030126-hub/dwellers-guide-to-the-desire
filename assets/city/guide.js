@@ -249,7 +249,7 @@
     '.dc-lang button{background:transparent;border:0;padding:5px 9px;font:600 11.5px/1 "Arial Narrow",Arial,sans-serif;letter-spacing:.1em;color:#9a9a9a}' +
     '.dc-lang button.on{background:#e8e8e8;color:#000}' +
     /* welcome */
-    '.dc-welcome{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:28px 20px;overflow:auto;background:rgba(0,0,0,.8);transition:opacity .45s ease}' +
+    '.dc-welcome{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:28px 20px;overflow:auto;background:rgba(0,0,0,.5);transition:opacity .45s ease}' +
     '.dc-welcome.is-off{opacity:0;pointer-events:none}' +
     '.dc-wbox{width:min(880px,100%);margin:auto;text-align:center}' +
     '.dc-wtop{position:fixed;top:16px;right:18px}' +
