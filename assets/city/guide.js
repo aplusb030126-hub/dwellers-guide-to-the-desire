@@ -128,8 +128,6 @@
   var INFO = {
     ko: [
       ['01', '제작 방식 및 AI 활용', [
-        '<b>데이터</b> — 30분마다 Google Trends(대한민국) 실시간 상위 10개 검색어를 모아요. 검색어는 개인이 아니라 여러 사람의 검색을 모은 공개 트렌드예요.',
-        '<b>해석</b> — 네 개의 AI 에이전트(Anthropic Claude)가 검색어 분석 → 라이프스타일 세계관 → 주거 조건 → 평면 지시를 차례로 맡고, 사방팔방 팀이 단계마다 검토해요.',
         '<b>생성</b> — 평면도는 Alibaba Qwen 팀의 Qwen-Image-2.1을 사방팔방 팀이 직접 만든 도면 데이터로 추가 학습(LoRA)한 모델로 만들고, OpenAI ChatGPT로 선을 정리했어요. 도시는 그 평면도를 선 데이터로 바꿔 7 × 7 블록에 규칙대로 쌓은 결과예요.',
         '<b>성격</b> — AI의 해석은 욕망에 대한 하나의 가능한 읽기이며, 평면도는 실제 시공용 도면이 아닌 연구 · 탐구 목적의 결과물이에요.'
       ]],
@@ -146,8 +144,6 @@
     ],
     en: [
       ['01', 'How it is made', [
-        '<b>Data</b> — every 30 minutes, the top 10 real-time searches on Google Trends (South Korea). Searches are public trends gathered from many people, not individuals.',
-        '<b>Reading</b> — four AI agents (Anthropic Claude) take turns: search analysis → lifestyle world → housing conditions → plan brief, each step reviewed by Team 사방팔방.',
         '<b>Generation</b> — plans come from Alibaba Qwen’s Qwen-Image-2.1, further trained (LoRA) on drawing data made by Team 사방팔방, with lines cleaned up using OpenAI ChatGPT. The city turns those plans into line data and stacks them on a 7 × 7 grid of blocks by fixed rules.',
         '<b>Nature</b> — the AI’s reading is one possible reading of a desire; the plans are research outcomes, not construction drawings.'
       ]],
