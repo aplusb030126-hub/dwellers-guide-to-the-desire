@@ -1,7 +1,7 @@
-"""Drive 06_real/real plan → site data (assets/drive-plans.js, plans.json, process.json, plans/rp-*.jpg).
+"""Drive 06_real/python refine ([검토] drawings) → site data (assets/drive-plans.js, plans.json, process.json, plans/rp-*.jpg).
 
 Used by the hourly scheduled sync. Work dir (default /tmp/rp):
-  list.json            real plan folder listing: [{"id","title","size"}...]  (title like 20261210_0200_08_김사경.png)
+  list.json            real plan folder listing: [{"id","title","size"}...]  (title like [검토] 20261214_0200_08_..._openai_sunburst_20261214_211703_0a9c66.png)
   img/<id>.png         downloaded plan images
   data/society_<batch>.json, data/world_<batch>.json, data/space_<batch>_<NNN>.json
 
@@ -30,9 +30,30 @@ def load_site():
     return grab('__extraPlans'), grab('__planAlias') or {}
 
 
+REFINE = '06_real / python refine'
+# "[검토] 20261214_0200_03_선덜랜드_대_노팅엄_포레스트_openai_sunburst_20261214_211703_0a9c66.png"
+REV = re.compile(r'^\[검토\]\s*(\d{8}_\d{4}_\d{2}_.+?)_[a-z0-9]+_[a-z0-9]+_(\d{8}_\d{6})_[0-9a-f]+\.png$', re.I)
+
+
 def listing():
-    return [dict(f, title=nfc(f['title'])) for f in json.load(open(W + '/list.json', encoding='utf-8'))
-            if f['title'].lower().endswith('.png')]
+    """python refine [검토] drawings only, newest render per batch+number; title normalised to <batch>_<NN>_<search>.png"""
+    best = {}
+    for f in json.load(open(W + '/list.json', encoding='utf-8')):
+        m = REV.match(nfc(f['title']).strip())
+        if not m: continue
+        g = dict(f, title=m.group(1) + '.png', ver=m.group(2), orig=nfc(f['title']))
+        k = g['title'][:16]
+        if k not in best or g['ver'] > best[k]['ver']: best[k] = g
+    return list(best.values())
+
+
+def src(p):
+    return [m['value'] for m in p['meta'] if m['label'] == 'Source'][0]
+
+
+def legacy_keys(plans):
+    """search+batch already on the site from before python refine — left as they are"""
+    return {(batch(p), norm(p['query'])) for p in plans if src(p) != REFINE}
 
 
 def on_site_ids():
@@ -45,7 +66,8 @@ def on_site_ids():
 def cmd_need():
     ids, plans = on_site_ids()
     have_b = {batch(p) for p in plans}
-    new = [f for f in listing() if f['id'] not in ids]
+    old = legacy_keys(plans)
+    new = [f for f in listing() if f['id'] not in ids and (f['title'][:13], norm(f['title'][17:-4])) not in old]
     nb = sorted({f['title'][:13] for f in new} - have_b)
     print(json.dumps({'new_images': [[f['id'], f['title']] for f in new], 'batches_needing_text': nb}, ensure_ascii=False, indent=1))
 
@@ -89,17 +111,19 @@ def cmd_build():
     pjk = {r['driveId']: r for r in pj}
     byk = {(batch(p), norm(p['query'])): p for p in plans}
     added, swapped, skipped = [], 0, []
+    old = legacy_keys(plans)
     for f in sorted(listing(), key=lambda f: f['title']):
         if f['id'] in ids: continue
+        if (f['title'][:13], norm(f['title'][17:-4])) in old: continue  # made before python refine: leave it
         png = '%s/img/%s.png' % (W, f['id'])
-        if not os.path.exists(png): skipped.append(f['title'] + ' (no image)'); continue
+        if not os.path.exists(png): skipped.append(f['orig'] + ' (no image)'); continue
         t = f['title'][:-4]; b = t[:13]; nn = int(t[14:16]); sid = '%s_%03d' % (b, nn)
         out = 'assets/plans/rp-%s.jpg' % f['id']
         p = byk.get((b, norm(t[17:])))
-        if p:  # same search already on the site → swap in the ML drawing
+        if p:  # newer python refine render of a search already on the site → swap the drawing
+            prev = R + '/' + p['image'][2:]
             to_jpg(png, R + '/' + out); p['image'] = './' + out
-            for m in p['meta']:
-                if m['label'] == 'Source': m['value'] = '06_real / real plan'
+            if os.path.basename(prev).startswith('rp-') and os.path.exists(prev) and prev != R + '/' + out: os.remove(prev)
             if p['id'][6:] in pjk: pjk[p['id'][6:]]['image'] = './' + out
             swapped += 1; continue
         try:
@@ -107,7 +131,7 @@ def cmd_build():
             w = {x['source_id']: x for x in json.load(open('%s/data/world_%s.json' % (W, b), encoding='utf-8'))['worlds']}[sid]
             sp = json.load(open('%s/data/space_%s.json' % (W, sid), encoding='utf-8'))['spaces'][0]
         except Exception as e:
-            skipped.append('%s (text missing: %s)' % (f['title'], e)); continue
+            skipped.append('%s (text missing: %s)' % (f['orig'], e)); continue
         to_jpg(png, R + '/' + out)
         q = soc['keyword']
         dom = lambda u: urlparse(u).netloc.replace('www.', '')
@@ -134,7 +158,7 @@ def cmd_build():
              'condition': '검색어 「%s」에서 나온 세계 「%s」.' % (q, w['title']),
              'summary': conds[0]['after'] if conds else '', 'scenario': ['%s · %s' % (c['category'], c['after']) for c in conds],
              'meta': [{'label': 'Search', 'value': q}, {'label': 'World', 'value': w['title']},
-                      {'label': 'Batch', 'value': b}, {'label': 'Source', 'value': '06_real / real plan'}],
+                      {'label': 'Batch', 'value': b}, {'label': 'Source', 'value': REFINE}],
              'image': './' + out, 'query': q, 'news': news, 'at': at, 'band': 5, 'live': True}
         added.append(e); byk[(b, norm(q))] = e
         pjk[f['id']] = {'driveId': f['id'], 'batch': b, 'n': 10, 'title': sp['title'], 'keyword': q, 'world': w['title'],
@@ -157,7 +181,7 @@ def cmd_build():
         while tgt in keep_of and keep_of[tgt] != tgt: tgt = keep_of[tgt]
         if old != tgt: new_alias[old] = tgt
     keptids = {p['id'][6:] for p in kept}
-    js = ('/* AUTO-GENERATED from Google Drive 사방팔방/04_plan + 06_real/real plan — do not edit by hand. */\n'
+    js = ('/* AUTO-GENERATED from Google Drive 사방팔방/04_plan + 06_real/real plan + 06_real/python refine — do not edit by hand. */\n'
           'window.__extraPlans = %s;\nwindow.__planSync = %s;\n'
           '/* plans folded into the newest same-day plan of the same search: old id → kept id */\n'
           'window.__planAlias = %s;\nwindow.__drivePlans = window.__extraPlans;\n') % (
