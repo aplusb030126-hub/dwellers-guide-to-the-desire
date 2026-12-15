@@ -147,7 +147,7 @@
     var st = document.querySelector('.cloud-stage'), cv = st && st.querySelector('canvas'), ready = cloudReady() && ensureLayer();
     for (var k in peers) {
       var p = peers[k]; if (!p.el) continue;
-      var tagTxt = p.name + (p.screen && p.screen !== 'CLOUD' ? '<i>' + p.screen + '</i>' : '');
+      var tagTxt = p.name;
       var pi = planIndex(p.open || p.plan), e = pi >= 0 ? S.entries[pi] : null;
       if (e && p.open) tagTxt += '<i>OPEN · ' + (e.query || e.title) + '</i>';
       else if (e) tagTxt += '<i>' + (e.query || e.title) + '</i>';
@@ -163,14 +163,16 @@
   }
   function drawBadge() {
     if (!badge) { badge = document.createElement('div'); badge.className = 'lv-badge'; document.body.appendChild(badge); }
-    var ids = Object.keys(peers), html = '<span class="lv-n">' + (ids.length + 1) + ' DWELLERS ONLINE</span><br>' +
+    var ids = Object.keys(peers).filter(function (id) { return peers[id].screen === 'CLOUD'; }), html = '<span class="lv-n">' + (ids.length + 1) + ' DWELLERS ONLINE</span><br>' +
       me.name + ' (YOU)<b style="background:' + me.color + '"></b>';
     ids.sort(function (a, b) { return peers[a].n - peers[b].n; }).forEach(function (id) {
-      var p = peers[id]; html += '<br>' + p.name + ' · ' + (p.screen || '') + '<b style="background:' + p.color + '"></b>';
+      var p = peers[id]; html += '<br>' + p.name + '<b style="background:' + p.color + '"></b>';
     });
     if (!client || !client.connected) html = '<span style="opacity:.45">LIVE · CONNECTING…</span>';
     if (badge.innerHTML !== html) badge.innerHTML = html;
-    badge.style.display = screenName() === 'CLOUD' ? '' : 'none';
+    var on = screenName() === 'CLOUD';
+    badge.style.display = on ? '' : 'none'; lab.style.display = on ? '' : 'none';
+    if (layer) layer.style.display = on ? '' : 'none';
   }
 
   setInterval(function () { dirty = true; send(false); }, 1000);  /* also keeps background tabs alive */
