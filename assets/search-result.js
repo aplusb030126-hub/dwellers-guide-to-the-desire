@@ -452,8 +452,12 @@
     if (!sheet) return;
     var plan = sheet.querySelector(':scope > .detail-plan'), dg = sheet.querySelector('.detail-text > .dg'); if (!plan) return;
     var open = dg && sheet.querySelector('.detail-text.is-x .dg-row.is-open');
+    if (dg) { dg.style.maxHeight = ''; dg.style.overflowY = ''; }
     if (!open) { plan.style.transform = ''; return; }
     var pr = plan.getBoundingClientRect(), s = 1;
+    // long text (scenario paragraph + opened notes): the text block never climbs past the smallest drawing — it scrolls inside instead
+    var floor = pr.top + plan.offsetHeight * 0.35 + 16, dr = dg.getBoundingClientRect();
+    if (dr.top < floor && dr.bottom - floor > 80) { dg.style.maxHeight = Math.floor(dr.bottom - floor) + 'px'; dg.style.overflowY = 'auto'; }
     // measure without the current scale: plan top stays put, its natural bottom is top + offsetHeight
     var top = pr.top, natBottom = top + plan.offsetHeight, room = dg.getBoundingClientRect().top - 16 - top;
     if (natBottom > top + room) s = Math.max(0.35, room / plan.offsetHeight);
@@ -475,7 +479,9 @@
     var src = (n.sources || []).map(function (s) {
       return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" data-cursor="READ">' + esc(host(s.url) || s.press || '기사') + ' ↗</a>';
     }).join('');
-    var s2 = (e && e.s2) || null, premise = s2 && (s2.premise || s2.core) ? String(s2.premise || s2.core).trim() : '';
+    // the world line under 공간 언어 = the first paragraph of the world's scenario (02_world); the one-line premise only if a world has no scenario
+    var s2 = (e && e.s2) || null, sc0 = s2 && Array.isArray(s2.scenario) && s2.scenario.length ? String(s2.scenario[0] || '').trim() : '';
+    var premise = sc0 || (s2 && (s2.premise || s2.core) ? String(s2.premise || s2.core).trim() : '');
     var tags = premise ? '<p class="dg-world"><em>시나리오</em>' + esc(premise) + '</p>' : '';
     function row(en, ko, extra, val, sub, more, cls, x) {
       return '<div class="dg-row' + (x ? ' has-x' : '') + '"><div class="dg-k"><span class="dg-en">' + en + '<span class="dg-kt">' + ko + '</span></span>' + (extra ? '<span class="dg-ko">' + extra + '</span>' : '') + '</div>' +
