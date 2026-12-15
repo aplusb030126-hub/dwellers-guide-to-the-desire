@@ -103,7 +103,7 @@
     var bt = BATCH.slice(0, 4) + '.' + BATCH.slice(4, 6) + '.' + BATCH.slice(6, 8) + ' ' + BATCH.slice(9, 11) + ':' + BATCH.slice(11, 13);
     var et = EXAMPLE.slice(0, 4) + '.' + EXAMPLE.slice(4, 6) + '.' + EXAMPLE.slice(6, 8) + ' ' + EXAMPLE.slice(9, 11) + ':' + EXAMPLE.slice(11, 13);
     var grid = ''; for (var g = 0; g < 21; g++) grid += '<div>' + img(at(g * 17 + 5)) + '</div>';
-    var scen = (Array.isArray(s2.scenario) ? s2.scenario : [s2.scenario || '']).map(function (t) { return P_(esc(t), 'in'); }).join('');
+    var scen = (Array.isArray(s2.scenario) ? s2.scenario : [s2.scenario || '']).map(function (t) { return P_(esc(window.__scenFix ? window.__scenFix(t) : t), 'in'); }).join('');
     var N1 = '1. Robin Evans, “Figures, Doors and Passages,” <i>Architectural Design</i> 48, no. 4 (1978).';
     var N2 = '2. MVRDV, <i>Pig City</i> (2001).', N3 = '3. Anthony Dunne and Fiona Raby, <i>Speculative Everything</i> (MIT Press, 2013).';
     var N4 = '4. Seth Stephens-Davidowitz, <i>Everybody Lies</i> (Dey Street Books, 2017).';

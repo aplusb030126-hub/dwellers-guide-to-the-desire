@@ -481,12 +481,19 @@
     }).join('');
     // the world line under 공간 언어 = the first paragraph of the world's scenario (02_world); the one-line premise only if a world has no scenario.
     // s2.lead: the same paragraph rewritten in the 「이 욕망의 구조는 … 이것이 생활의 앞자리에 오면 …」 form for worlds whose first paragraph was a news summary
+    // wording for every plan: 「이 욕망의 구조는」 → 「이 가상의 시나리오에서는」, and the 「이것이 생활의 앞자리에 오면,」 lead-in is dropped
+    function scenFix(t) {
+      return String(t || '').replace(/이 욕망의 구조는/g, '이 가상의 시나리오에서는')
+        .replace(/(?:집 안에서\s*)?(?:이것|이\s?[가-힣]+)이\s*(?:생활의\s*)?(?:앞|첫)\s?자리에\s*오면\s*,?\s*/g, '');
+    }
+    window.__scenFix = scenFix;
     var s2 = (e && e.s2) || null, sc0 = s2 && s2.lead ? String(s2.lead).trim() : s2 && Array.isArray(s2.scenario) && s2.scenario.length ? String(s2.scenario[0] || '').trim() : '';
     // two sentences at most: the desire's structure (「이 욕망의 구조는 … 것이다.」) + the one where it comes to the front of life (「이것이 생활의 앞자리에 오면 …」)
     if (sc0) {
       var ss = (sc0.match(/[\s\S]*?다\.(?=\s|$)/g) || []).map(function (x) { return x.trim(); });
       if (ss.length > 2) { var life = ss.slice(1).filter(function (x) { return x.indexOf('자리에 오면') >= 0; })[0] || ss[1]; sc0 = ss[0] + ' ' + life; }
     }
+    sc0 = scenFix(sc0);
     var premise = sc0 || (s2 && (s2.premise || s2.core) ? String(s2.premise || s2.core).trim() : '');
     var tags = premise ? '<p class="dg-world"><em>시나리오</em>' + esc(premise) + '</p>' : '';
     function row(en, ko, extra, val, sub, more, cls, x) {
