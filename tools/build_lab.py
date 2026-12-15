@@ -30,6 +30,9 @@ out = main.replace("<head>", '<head>\n<base href="../">', 1)
 out = re.sub(r"<title>(?!\(LAB\) )", "<title>(LAB) ", out, count=1)
 if credit_extra:
     out = out.replace(CREDIT + "</p>", CREDIT + credit_extra + "</p>", 1)
+# lab's own files get the same fresh ?v= as the main page's assets
+v = (re.search(r'\?v=([0-9]+)"', main) or [None, ""])[1]
+if v: extra = [re.sub(r'(src="\./lab/[^"?]+)(\?v=[0-9]+)?"', r'\1?v=' + v + '"', t) for t in extra]
 out = out.replace("</body>", "\n" + "\n".join(extra) + "\n</body>", 1)
 labp.write_text(out, encoding="utf-8")
 print("lab rebuilt:", len(extra), "lab-only scripts kept")
