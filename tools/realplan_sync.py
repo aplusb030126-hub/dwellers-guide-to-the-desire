@@ -37,7 +37,7 @@ def load_site():
 
 REFINE = '06_real / python refine'
 # "[검토] 20261214_0200_03_선덜랜드_대_노팅엄_포레스트_openai_sunburst_20261214_211703_0a9c66.png"
-REV = re.compile(r'^\[검토\]\s*(\d{8}_\d{4}_\d{2}_.+?)_[a-z0-9]+_[a-z0-9]+_(\d{8}_\d{6})_[0-9a-f]+\.png$', re.I)
+REV = re.compile(r'^(?:\[검토\]\s*)?(\d{8}_\d{4}_\d{2}_.+?)(?:\s*\(\d+\))?_[a-z0-9]+_[a-z0-9]+_(\d{8}_\d{6})_[0-9a-f]+\.png$', re.I)  # [검토] prefix optional; drop ' (1)' copy suffix
 
 
 def listing():
@@ -133,6 +133,10 @@ def cmd_collect():
             elif isinstance(d, list) and d and isinstance(d[0], dict) and 'article_summary' in d[0]:
                 name = 'summary_' + d[0]['id'][:13]
             elif isinstance(d, dict) and d.get('agent') == '03_space' and d.get('spaces'):
+                if len(d['spaces']) > 1:  # older batches keep every space in one file: split it
+                    for sp in d['spaces']:
+                        json.dump(dict(d, spaces=[sp]), open('%s/data/space_%s.json' % (W, sp['source_id']), 'w', encoding='utf-8'), ensure_ascii=False)
+                    n += 1; continue
                 name = 'space_' + d['spaces'][0]['source_id']
             else: continue
             shutil.copy(f, '%s/data/%s.json' % (W, name)); n += 1
