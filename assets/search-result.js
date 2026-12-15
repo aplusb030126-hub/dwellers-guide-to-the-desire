@@ -433,6 +433,18 @@
   fetch('./assets/summaries.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
     SUM = j || {}; document.querySelectorAll('.detail-text > .dg').forEach(function (d) { d.dataset.k = ''; }); sync();
   }).catch(function () {});
+  // article links in the plan sheet open in a window of their own, so the sheet stays where it is
+  // (phones, Ctrl / Shift / Cmd-click and blocked pop-ups keep the plain new-tab link)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.detail a[data-cursor="READ"]');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+    if (!matchMedia('(min-width:761px) and (hover:hover)').matches) return;
+    var w = Math.min(1100, screen.availWidth - 80), h = Math.min(860, screen.availHeight - 80);
+    var x = Math.round((screen.availLeft || 0) + (screen.availWidth - w) / 2), y = Math.round((screen.availTop || 0) + (screen.availHeight - h) / 2);
+    var win = window.open(a.href, '_blank', 'popup=yes,width=' + w + ',height=' + h + ',left=' + x + ',top=' + y);
+    if (!win) return;
+    e.preventDefault(); try { win.opener = null; win.focus(); } catch (err) {}
+  });
   // click a row (not a link) to open its note underneath
   document.addEventListener('click', function (e) {
     var r = e.target.closest && e.target.closest('.dg-row.has-x'); if (!r || e.target.closest('a')) return;
