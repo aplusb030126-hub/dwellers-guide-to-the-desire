@@ -36,6 +36,7 @@ def load_site():
 
 
 REFINE = '06_real / python refine'
+HIDDEN = json.load(open(R + '/tools/plan_hidden.json', encoding='utf-8'))  # drawings removed on request: never re-added
 # "[검토] 20261214_0200_03_선덜랜드_대_노팅엄_포레스트_openai_sunburst_20261214_211703_0a9c66.png"
 REV = re.compile(r'^(?:\[검토\]\s*)?(\d{8}_\d{4}_\d{2}_.+?)(?:\s*\(\d+\))?_[a-z0-9]+_[a-z0-9]+_(\d{8}_\d{6})_[0-9a-f]+\.png$', re.I)  # [검토] prefix optional; drop ' (1)' copy suffix
 
@@ -48,6 +49,7 @@ def listing():
         if not m: continue
         g = dict(f, title=m.group(1) + '.png', ver=m.group(2), orig=nfc(f['title']))
         k = g['title'][:16]
+        if k in HIDDEN['keys'] or f['id'] in HIDDEN['ids']: continue  # taken off the site on request
         if k not in best or g['ver'] > best[k]['ver']: best[k] = g
     return list(best.values())
 
