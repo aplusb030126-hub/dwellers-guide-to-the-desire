@@ -38,6 +38,7 @@
     '.lv-ring.lv-open{border-width:3px;animation:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}' +
     '.lv-badge{position:fixed;left:16px;top:176px;z-index:60;pointer-events:none;' +
     'font:500 10px/1.5 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.08em;color:#111;text-align:left}' +
+    '.lv-more{display:inline-block;margin-left:13px;letter-spacing:.1em}' +
     '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#111!important}' +
     '.lv-badge .lv-n{font-size:11px;font-weight:700}' +
     '.lv-lab{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;pointer-events:none;' +
@@ -246,6 +247,7 @@
     ids.sort(function (a, b) { return peers[a].n - peers[b].n; }).slice(0, 4).forEach(function (id) {   // at most 5 names: YOU + 4
       var p = peers[id]; html += '<br><b style="background:' + p.color + '"></b>' + p.name;
     });
+    if (ids.length > 4) html += '<br><span class="lv-more">…</span>';   // more than 5 online: the rest folds into …
     if (!client || !client.connected) html = '<span style="opacity:.45">LIVE · CONNECTING…</span>';
     if (badge.innerHTML !== html) badge.innerHTML = html;
     var on = screenName() === 'CLOUD';
