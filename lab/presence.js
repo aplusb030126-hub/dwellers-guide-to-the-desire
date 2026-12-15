@@ -249,7 +249,10 @@
     if (!client || !client.connected) html = '<span style="opacity:.45">LIVE · CONNECTING…</span>';
     if (badge.innerHTML !== html) badge.innerHTML = html;
     var on = screenName() === 'CLOUD';
-    var nb = document.querySelectorAll('.tr-nav-b'), lb = nb.length ? nb[nb.length - 1].getBoundingClientRect() : null;
+    var lb = null;   // the lowest VISIBLE nav button (SEARCH / LIBRARY; a hidden ↑ ARCHIVE button also has this class)
+    document.querySelectorAll('.tr-nav-b').forEach(function (b) {
+      var r = b.getBoundingClientRect(); if (r.height > 0 && r.width > 0 && (!lb || r.bottom > lb.bottom)) lb = r;
+    });
     if (lb && lb.height) { badge.style.top = (lb.bottom + 16) + 'px'; badge.style.left = lb.left + 'px'; }
     badge.style.display = on ? '' : 'none'; lab.style.display = on ? '' : 'none';
     if (layer) layer.style.display = on ? '' : 'none';
