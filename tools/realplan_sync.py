@@ -4,10 +4,14 @@ Used by the hourly scheduled sync. Work dir (default /tmp/rp):
   list.json            real plan folder listing: [{"id","title","size"}...]  (title like [검토] 20261214_0200_08_..._openai_sunburst_20261214_211703_0a9c66.png)
   img/<id>.png         downloaded plan images
   data/society_<batch>.json, data/world_<batch>.json, data/space_<batch>_<NNN>.json
+  data/summary_<batch>.json  article summaries → assets/summaries.json (merged by build, or alone by `summaries`)
+      Drive folder 1QCkdlNQ3KShcjmgTdPmTjtHPbNygl1Tr holds summary_<batch>.json; fetch each batch in need's batches_needing_summary
+      (download_file_content, or read_file_content and save the JSON array to data/summary_<batch>.json).
 
   python3 tools/realplan_sync.py need     # which real plan ids are not on the site yet, and which batches need text
   python3 tools/realplan_sync.py collect  # copy Drive downloads (/tmp/claude-tool-results/**) into the work dir
-  python3 tools/realplan_sync.py build    # add them to the site data (every drawing, same search or not)
+  python3 tools/realplan_sync.py build    # add them to the site data (every drawing, same search or not) + merge summaries
+  python3 tools/realplan_sync.py summaries  # merge data/summary_*.json into assets/summaries.json only
 """
 import json, os, re, sys, glob, shutil, unicodedata
 from urllib.parse import urlparse
@@ -73,7 +77,38 @@ def cmd_need():
     nb = sorted(b for b in {f['title'][:13] for f in new}
                 if not (os.path.exists('%s/data/society_%s.json' % (W, b)) and os.path.exists('%s/data/world_%s.json' % (W, b))))
     print(json.dumps({'new_images': [[f['id'], f['title']] for f in new if not has_jpg(f['id'])],
-                      'new_plans': len(new), 'batches_needing_text': nb}, ensure_ascii=False, indent=1))
+                      'new_plans': len(new), 'batches_needing_text': nb,
+                      'summary_folder': SUMMARY_FOLDER, 'batches_needing_summary': need_summary(nb + sorted({f['title'][:13] for f in new}))}, ensure_ascii=False, indent=1))
+
+
+SUMMARY_FOLDER = '1QCkdlNQ3KShcjmgTdPmTjtHPbNygl1Tr'  # Drive: summary_<batch>.json files
+
+
+def need_summary(extra=()):
+    """batches on the site (or about to be) with a plan whose article summary is missing and not downloaded yet"""
+    S = json.load(open(R + '/assets/summaries.json', encoding='utf-8'))
+    pj = json.load(open(R + '/assets/plans.json', encoding='utf-8'))
+    bs = {r['batch'] for r in pj if r['batch'] + '|' + r['keyword'] not in S} | set(extra)
+    done = set(S.get('_batches') or [])  # batches whose summary file was already merged (unreadable articles stay empty)
+    return sorted(b for b in bs if b >= '20261205' and b not in done and not os.path.exists('%s/data/summary_%s.json' % (W, b)))
+
+
+def merge_summaries():
+    """data/summary_<batch>.json ([{id, keyword, article_summary, status}]) → assets/summaries.json ('<batch>|<keyword>': text)"""
+    p = R + '/assets/summaries.json'
+    S = json.load(open(p, encoding='utf-8')); n = 0
+    for f in sorted(glob.glob(W + '/data/summary_*.json')):
+        try: d = json.load(open(f, encoding='utf-8'))
+        except Exception: continue
+        for x in d if isinstance(d, list) else []:
+            t = ' '.join(str(x.get('article_summary') or '').replace('\\n', '\n').split())
+            if not t or not x.get('id') or not x.get('keyword'): continue
+            k = x['id'][:13] + '|' + nfc(x['keyword'])
+            if S.get(k) != t: S[k] = t; n += 1
+        b = os.path.basename(f)[8:21]
+        if b not in S.setdefault('_batches', []): S['_batches'].append(b); S['_batches'].sort(); n += 0.001
+    if n: json.dump(S, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    return int(n)
 
 
 def cmd_collect():
@@ -91,6 +126,8 @@ def cmd_collect():
                 name = 'society_' + d[0]['id'][:13]
             elif isinstance(d, dict) and d.get('agent') == '02_world' and d.get('batch_id'):
                 name = 'world_' + d['batch_id']
+            elif isinstance(d, list) and d and isinstance(d[0], dict) and 'article_summary' in d[0]:
+                name = 'summary_' + d[0]['id'][:13]
             elif isinstance(d, dict) and d.get('agent') == '03_space' and d.get('spaces'):
                 name = 'space_' + d['spaces'][0]['source_id']
             else: continue
@@ -196,9 +233,10 @@ def cmd_build():
     open(R + '/assets/plans.json', 'w', encoding='utf-8').write(
         json.dumps([r for r in pjk.values() if r['driveId'] in keptids], ensure_ascii=False))
     open(R + '/assets/process.json', 'w', encoding='utf-8').write(json.dumps(P, ensure_ascii=False, separators=(',', ':')))
-    print(json.dumps({'added': len(added), 'swapped': swapped, 'skipped': skipped, 'total': len(kept),
+    print(json.dumps({'added': len(added), 'swapped': swapped, 'skipped': skipped, 'total': len(kept), 'summaries': merge_summaries(),
                       'latest': max(p['at'] for p in kept)}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
-    {'need': cmd_need, 'collect': cmd_collect, 'build': cmd_build}[sys.argv[1]]()
+    {'need': cmd_need, 'collect': cmd_collect, 'build': cmd_build,
+     'summaries': lambda: print('summaries merged', merge_summaries())}[sys.argv[1]]()
