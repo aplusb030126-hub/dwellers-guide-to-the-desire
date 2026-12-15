@@ -15,3 +15,7 @@ door = root / "assets/city-door.js"
 s = door.read_text(encoding="utf-8")
 door.write_text(re.sub(r"'\./city/index\.html(\?v=[0-9]+)?'", f"'./city/index.html?v={v}'", s), encoding="utf-8")
 print("version", v)
+
+# LAB (/lab/) = the main page + live visitors: rebuild it from index.html so it always matches
+import runpy
+runpy.run_path(str(root / "tools/build_lab.py"))
