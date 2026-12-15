@@ -27,9 +27,9 @@
     '.lv-ring{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:1.5px solid;' +
     'border-radius:2px;animation:lv-blink 1s steps(1) infinite;will-change:transform;transition:opacity .3s}' +
     '@keyframes lv-blink{50%{opacity:.25}}' +
-    '.lv-badge{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:60;pointer-events:none;' +
-    'font:500 10px/1.5 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.08em;color:#111;text-align:right}' +
-    '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;vertical-align:1px}' +
+    '.lv-badge{position:fixed;left:16px;top:176px;z-index:60;pointer-events:none;' +
+    'font:500 10px/1.5 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.08em;color:#111;text-align:left}' +
+    '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}' +
     '.lv-badge .lv-n{font-size:11px;font-weight:700}' +
     '.lv-lab{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;pointer-events:none;' +
     'font:700 10px/1 "Inter Tight",sans-serif;letter-spacing:.14em;background:#111;color:#c4d4d0;padding:5px 8px 4px}';
@@ -164,13 +164,15 @@
   function drawBadge() {
     if (!badge) { badge = document.createElement('div'); badge.className = 'lv-badge'; document.body.appendChild(badge); }
     var ids = Object.keys(peers).filter(function (id) { return peers[id].screen === 'CLOUD'; }), html = '<span class="lv-n">' + (ids.length + 1) + ' DWELLERS ONLINE</span><br>' +
-      me.name + ' (YOU)<b style="background:' + me.color + '"></b>';
+      '<b style="background:' + me.color + '"></b>' + me.name + ' (YOU)';
     ids.sort(function (a, b) { return peers[a].n - peers[b].n; }).forEach(function (id) {
-      var p = peers[id]; html += '<br>' + p.name + '<b style="background:' + p.color + '"></b>';
+      var p = peers[id]; html += '<br><b style="background:' + p.color + '"></b>' + p.name;
     });
     if (!client || !client.connected) html = '<span style="opacity:.45">LIVE · CONNECTING…</span>';
     if (badge.innerHTML !== html) badge.innerHTML = html;
     var on = screenName() === 'CLOUD';
+    var nb = document.querySelectorAll('.tr-nav-b'), lb = nb.length ? nb[nb.length - 1].getBoundingClientRect() : null;
+    if (lb && lb.height) { badge.style.top = (lb.bottom + 16) + 'px'; badge.style.left = lb.left + 'px'; }
     badge.style.display = on ? '' : 'none'; lab.style.display = on ? '' : 'none';
     if (layer) layer.style.display = on ? '' : 'none';
   }
