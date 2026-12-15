@@ -229,7 +229,7 @@
     for (var k2 in peers) {
       var p = peers[k2]; if (!p.el) continue;
       var isOpen = p.open && p.screen === 'CLOUD', pi2 = isOpen ? planIndex(p.open) : -1, e2 = pi2 >= 0 ? S.entries[pi2] : null;
-      var tagTxt = isOpen ? p.name + (e2 ? '<i>' + (e2.query || e2.title) + '</i>' : '') : String(p.n);   // roaming: number only
+      var tagTxt = isOpen ? String(p.n) + (e2 ? '<i>' + (e2.query || e2.title) + '</i>' : '') : p.name;   // plan open: number + search word; roaming: DWELLER n
       if (p.tag.innerHTML !== tagTxt) p.tag.innerHTML = tagTxt;
       var xy = isOpen ? p.pinned : (ready && p.p && p.screen === 'CLOUD' ? project(p.p, cv, st) : null);
       p.el.classList.toggle('lv-pin', !!isOpen);
