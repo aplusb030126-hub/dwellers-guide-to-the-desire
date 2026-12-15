@@ -32,6 +32,7 @@
     'font:500 10px/1.5 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.08em;color:#111;text-align:left}' +
     '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}' +
     '.lv-badge .lv-n{font-size:11px;font-weight:700}' +
+    '.lv-note{display:block;margin-top:10px;max-width:340px;white-space:nowrap;font:400 9.5px/1.5 "Noto Sans KR",sans-serif;letter-spacing:0;color:rgba(17,19,18,.62)}' +
     '.lv-lab{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;pointer-events:none;' +
     'font:700 10px/1 "Inter Tight",sans-serif;letter-spacing:.14em;background:#111;color:#c4d4d0;padding:5px 8px 4px}';
   document.head.appendChild(css);
@@ -172,6 +173,8 @@
     }
     drawBadge();
   }
+  // what is shared and through whom — a public relay, so say it plainly
+  var NOTE = '<span class="lv-note">실시간 방문자 표시는 EMQX · HiveMQ의 공개 MQTT 서버를 거치며,<br>무작위 번호 · 커서 위치 · 보고 있는 도면만 공유돼요.<br>이름 등 개인정보는 보내지 않아요. · MQTT.js (MIT)</span>';
   function drawBadge() {
     if (!badge) { badge = document.createElement('div'); badge.className = 'lv-badge'; document.body.appendChild(badge); }
     var ids = Object.keys(peers).filter(function (id) { return peers[id].screen === 'CLOUD'; }), html = '<span class="lv-n">' + (ids.length + 1) + ' DWELLERS ONLINE</span><br>' +
@@ -180,6 +183,7 @@
       var p = peers[id]; html += '<br><b style="background:' + p.color + '"></b>' + p.name;
     });
     if (!client || !client.connected) html = '<span style="opacity:.45">LIVE · CONNECTING…</span>';
+    html += NOTE;
     if (badge.innerHTML !== html) badge.innerHTML = html;
     var on = screenName() === 'CLOUD';
     var nb = document.querySelectorAll('.tr-nav-b'), lb = nb.length ? nb[nb.length - 1].getBoundingClientRect() : null;
