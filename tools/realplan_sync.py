@@ -5,7 +5,8 @@ Used by the hourly scheduled sync. Work dir (default /tmp/rp):
   img/<id>.png         downloaded plan images
   data/society_<batch>.json, data/world_<batch>.json, data/space_<batch>_<NNN>.json
   data/summary_<batch>.json  article summaries → assets/summaries.json (merged by build, or alone by `summaries`)
-      Drive folder 1QCkdlNQ3KShcjmgTdPmTjtHPbNygl1Tr holds summary_<batch>.json; fetch each batch in need's batches_needing_summary
+      society_<batch>.json already carries article_summary (12/05~), so build merges it with no extra download.
+      Fallback: Drive folder 1QCkdlNQ3KShcjmgTdPmTjtHPbNygl1Tr holds summary_<batch>.json; fetch each batch in need's batches_needing_summary
       (download_file_content, or read_file_content and save the JSON array to data/summary_<batch>.json).
 
   python3 tools/realplan_sync.py need     # which real plan ids are not on the site yet, and which batches need text
@@ -90,14 +91,16 @@ def need_summary(extra=()):
     pj = json.load(open(R + '/assets/plans.json', encoding='utf-8'))
     bs = {r['batch'] for r in pj if r['batch'] + '|' + r['keyword'] not in S} | set(extra)
     done = set(S.get('_batches') or [])  # batches whose summary file was already merged (unreadable articles stay empty)
-    return sorted(b for b in bs if b >= '20261205' and b not in done and not os.path.exists('%s/data/summary_%s.json' % (W, b)))
+    have = lambda b: any(os.path.exists('%s/data/%s_%s.json' % (W, k, b)) for k in ('summary', 'society'))
+    return sorted(b for b in bs if b >= '20261205' and b not in done and not have(b))
 
 
 def merge_summaries():
     """data/summary_<batch>.json ([{id, keyword, article_summary, status}]) → assets/summaries.json ('<batch>|<keyword>': text)"""
     p = R + '/assets/summaries.json'
     S = json.load(open(p, encoding='utf-8')); n = 0
-    for f in sorted(glob.glob(W + '/data/summary_*.json')):
+    # society_<batch>.json (already downloaded for the text) carries article_summary since 12/05; summary_<batch>.json is the fallback
+    for f in sorted(glob.glob(W + '/data/summary_*.json')) + sorted(glob.glob(W + '/data/society_*.json')):
         try: d = json.load(open(f, encoding='utf-8'))
         except Exception: continue
         for x in d if isinstance(d, list) else []:
@@ -105,7 +108,8 @@ def merge_summaries():
             if not t or not x.get('id') or not x.get('keyword'): continue
             k = x['id'][:13] + '|' + nfc(x['keyword'])
             if S.get(k) != t: S[k] = t; n += 1
-        b = os.path.basename(f)[8:21]
+        b = re.search(r'(\d{8}_\d{4})', os.path.basename(f)).group(1)
+        if not any('article_summary' in x for x in d if isinstance(x, dict)): continue
         if b not in S.setdefault('_batches', []): S['_batches'].append(b); S['_batches'].sort(); n += 0.001
     if n: json.dump(S, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     return int(n)
