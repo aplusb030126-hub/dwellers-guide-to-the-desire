@@ -27,6 +27,7 @@
     '.lv-ring{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:1.5px solid;' +
     'border-radius:2px;animation:lv-blink 1s steps(1) infinite;will-change:transform;transition:opacity .3s}' +
     '@keyframes lv-blink{50%{opacity:.25}}' +
+    '.lv-ring.lv-open{width:64px;height:64px;margin:-32px 0 0 -32px;border-width:3px;animation:none;box-shadow:0 0 0 3px rgba(255,255,255,.6)}' +
     '.lv-badge{position:fixed;left:16px;top:176px;z-index:60;pointer-events:none;' +
     'font:500 10px/1.5 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.08em;color:#111;text-align:left}' +
     '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}' +
@@ -39,11 +40,20 @@
   /* ---------- where am I ---------- */
   function screenName() {
     var H = document.documentElement.classList;
-    if (H.contains('city-on')) return 'CITY';
+    if (H.contains('city-on')) return (lastScreen = 'CITY');
     var C = window.__cloud;
-    if (C && C.active) return 'CLOUD';
-    if (document.querySelector('.tr-search')) { var t = document.querySelector('.tr-search').getBoundingClientRect(); if (t.top < innerHeight && t.bottom > 0) return 'SEARCH'; }
-    return 'INTRO';
+    if (C && C.active) return (lastScreen = 'CLOUD');
+    if (document.querySelector('.detail') && lastScreen === 'CLOUD') return 'CLOUD';
+    if (document.querySelector('.tr-search')) { var t = document.querySelector('.tr-search').getBoundingClientRect(); if (t.top < innerHeight && t.bottom > 0) { lastScreen = 'SEARCH'; return 'SEARCH'; } }
+    lastScreen = 'INTRO'; return 'INTRO';
+  }
+  var lastScreen = 'INTRO';
+  function openId() {
+    var d = document.querySelector('.detail[aria-label]'); if (!d) return null;
+    var no = (d.getAttribute('aria-label') || '').split(' — ')[0].trim(), C = window.__cloud;
+    if (!C || !C.entries) return null;
+    for (var i = 0; i < C.entries.length; i++) if (C.entries[i].no === no) return C.entries[i].id || String(i);
+    return null;
   }
   function cloudReady() {
     S = window.__cloud;
@@ -67,7 +77,7 @@
     dirty = true;
   }, { passive: true });
   function myPoint() {
-    if (!mouse.in || !cloudReady()) return null;
+    if (!mouse.in || !cloudReady() || document.querySelector('.detail')) return null;
     var cam = S.camera, h = S.hover;
     var dist = 22;
     if (h >= 0 && S.positions[h]) dist = cam.position.distanceTo(S.positions[h]);
@@ -81,7 +91,7 @@
     var now = performance.now();
     var st = {
       n: me.n, c: me.color, p: myPoint(), plan: cloudReady() ? planId(S.hover) : null,
-      open: null, s: screenName()
+      open: openId(), s: screenName()
     };
     var same = JSON.stringify([st.p, st.plan, st.open, st.s]) === JSON.stringify([last.p, last.plan, last.open, last.screen]);
     if (!force && same && now - lastSent < 4000) return;
@@ -156,6 +166,7 @@
       if (xy) { p.el.style.opacity = '1'; p.el.style.transform = 'translate3d(' + xy[0].toFixed(1) + 'px,' + xy[1].toFixed(1) + 'px,0)'; }
       else p.el.style.opacity = '0';
       var rxy = ready && pi >= 0 && S.positions[pi] ? project([S.positions[pi].x, S.positions[pi].y, S.positions[pi].z], cv, st) : null;
+      p.ring.classList.toggle('lv-open', !!(e && p.open));
       if (rxy) { p.ring.style.opacity = '1'; p.ring.style.transform = 'translate3d(' + rxy[0].toFixed(1) + 'px,' + rxy[1].toFixed(1) + 'px,0)'; }
       else p.ring.style.opacity = '0';
     }
