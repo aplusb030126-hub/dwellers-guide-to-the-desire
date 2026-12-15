@@ -40,8 +40,8 @@
   function screenName() {
     var H = document.documentElement.classList;
     if (H.contains('city-on')) return 'CITY';
-    var st = document.querySelector('.cloud-stage');
-    if (st) { var r = st.getBoundingClientRect(); if (r.top < innerHeight * .5 && r.bottom > innerHeight * .5) return 'CLOUD'; }
+    var C = window.__cloud;
+    if (C && C.active) return 'CLOUD';
     if (document.querySelector('.tr-search')) { var t = document.querySelector('.tr-search').getBoundingClientRect(); if (t.top < innerHeight && t.bottom > 0) return 'SEARCH'; }
     return 'INTRO';
   }
@@ -173,7 +173,7 @@
     badge.style.display = screenName() === 'CLOUD' ? '' : 'none';
   }
 
-  setInterval(function () { dirty = true; }, 1000);
+  setInterval(function () { dirty = true; send(false); }, 1000);  /* also keeps background tabs alive */
 
   connect(0);
   requestAnimationFrame(frame);
