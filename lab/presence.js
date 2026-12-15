@@ -121,7 +121,7 @@
       var d; try { d = JSON.parse(msg.toString()); } catch (e) { return; }
       if (d.bye) return drop(id);
       var p = peers[id] || (peers[id] = { id: id });
-      p.n = d.n; p.j = d.j || 0; p.color = '#fff';   // everyone is white p.name = 'DWELLER ' + d.n; p.p = d.p; p.plan = d.plan; p.open = d.open; p.screen = d.s; p.t = Date.now();
+      p.n = d.n; p.j = d.j || 0; p.color = '#fff'; /* everyone is white */ p.name = 'DWELLER ' + d.n; p.p = d.p; p.plan = d.plan; p.open = d.open; p.screen = d.s; p.t = Date.now();
       if (!p.el) build(p); else paint(p);
       unique();
     });
@@ -211,7 +211,7 @@
       g.forEach(function (q, i) {
         q.pinned = c ? [c[0] + r * Math.cos(-Math.PI / 2 + i * 2 * Math.PI / g.length), c[1] + r * Math.sin(-Math.PI / 2 + i * 2 * Math.PI / g.length)] : null;
       });
-      if (c && e) {   // one label per plan: what it is and how many are looking
+      if (false && c && e) {   // (label removed) one label per plan: what it is and how many are looking
         usedLabels[oid] = 1;
         var L = labels[oid]; if (!L) { L = labels[oid] = document.createElement('div'); L.className = 'lv-pl'; layer.appendChild(L); }
         if (L.parentNode !== layer) layer.appendChild(L);
