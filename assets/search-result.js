@@ -476,7 +476,7 @@
       return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" data-cursor="READ">' + esc(host(s.url) || s.press || '기사') + ' ↗</a>';
     }).join('');
     var s2 = (e && e.s2) || null, premise = s2 && (s2.premise || s2.core) ? String(s2.premise || s2.core).trim() : '';
-    var tags = premise ? '<p class="dg-world"><em>세계관</em>' + esc(premise) + '</p>' : '';
+    var tags = premise ? '<p class="dg-world"><em>시나리오</em>' + esc(premise) + '</p>' : '';
     function row(en, ko, extra, val, sub, more, cls, x) {
       return '<div class="dg-row' + (x ? ' has-x' : '') + '"><div class="dg-k"><span class="dg-en">' + en + '<span class="dg-kt">' + ko + '</span></span>' + (extra ? '<span class="dg-ko">' + extra + '</span>' : '') + '</div>' +
         '<div class="dg-v"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (more || '') + (x ? '<div class="dg-x"><p>' + x + '</p></div>' : '') + '</div>';
