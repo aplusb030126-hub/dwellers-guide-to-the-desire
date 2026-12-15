@@ -1541,6 +1541,19 @@ document.addEventListener('click', function (e) {
     return String(P[a].no || '') < String(P[b].no || '') ? 1 : -1;
   });
   var SLOT = []; byNew.forEach(function (i, k) { SLOT[i] = slots[k]; });
+  // drawings that look alike are kept apart: if a pair lands close, the second swaps spots with the nearest-in-age
+  // plan whose spot is far enough from the first
+  var APART = [['drive-1ojqIiudNhKAFcd2_CeqiQGuxy_clt0Ti', 'drive-1vzsDFoaf-ZRVusFs2DUCidM83r-Dm9M_']];   // 축산신문 · 김효진
+  function pd(i, j) { var u = pts[SLOT[i]], v = pts[SLOT[j]]; return Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); }
+  APART.forEach(function (pr) {
+    var ia = -1, ib = -1; P.forEach(function (row, i) { if (row.id === pr[0]) ia = i; if (row.id === pr[1]) ib = i; });
+    if (ia < 0 || ib < 0 || pd(ia, ib) >= 9) return;
+    var kb = byNew.indexOf(ib);
+    for (var off = 1; off < byNew.length; off++) for (var sg = -1; sg <= 1; sg += 2) {
+      var j = byNew[kb + off * sg]; if (j == null || j === ia) continue;
+      if (pd(ia, j) >= 9) { var t = SLOT[ib]; SLOT[ib] = SLOT[j]; SLOT[j] = t; return; }
+    }
+  });
   P.forEach(function (row, i) { row.position = pts[SLOT[i]]; });
 
   var css = document.createElement('style');
