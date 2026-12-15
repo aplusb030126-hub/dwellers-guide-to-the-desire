@@ -25,6 +25,7 @@
       'padding:7px 14px 6px;border:0;background:none;font:800 13px/1 "Inter Tight","Galmuri9 KR","Noto Sans KR",sans-serif;letter-spacing:.12em;color:var(--ink,#111312);cursor:pointer;' +
       'transition:opacity .8s ease .6s,transform .8s ease .6s,color .3s ease}' +
     '.tr-pv-go:hover{color:var(--accent,#b8402e)}' +
+    '.tr-pv-go::before{content:"";position:absolute;inset:-20px -48px}' +   // wider invisible hit area so a near-miss still enters
     'html.tr-pv .tr-pv-go{opacity:1;transform:translate(-50%,0);pointer-events:auto;animation:tr-pv-b 1s steps(1) 1.4s infinite}' +
     '@keyframes tr-pv-b{0%{opacity:1}50%{opacity:.12}}' +
     /* arriving in the cloud from a search: the cloud fades in instead of cutting */
