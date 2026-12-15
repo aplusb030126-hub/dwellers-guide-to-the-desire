@@ -38,7 +38,7 @@
     '.lv-ring.lv-open{border-width:3px;animation:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}' +
     '.lv-badge{position:fixed;left:16px;top:176px;z-index:60;pointer-events:none;' +
     'font:500 10px/1.5 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.08em;color:#111;text-align:left}' +
-    '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#111!important}' +
+    '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#fff!important;box-shadow:inset 0 0 0 1px #111}' +
     '.lv-badge .lv-n{font-size:11px;font-weight:700}' +
     '.lv-lab{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;pointer-events:none;' +
     'font:700 10px/1 "Inter Tight",sans-serif;letter-spacing:.14em;background:#111;color:#c4d4d0;padding:5px 8px 4px}';
@@ -243,7 +243,7 @@
     if (!badge) { badge = document.createElement('div'); badge.className = 'lv-badge'; document.body.appendChild(badge); }
     var ids = Object.keys(peers).filter(function (id) { return peers[id].screen === 'CLOUD'; }), html = '<span class="lv-n">' + (ids.length + 1) + ' DWELLERS ONLINE</span><br>' +
       '<b style="background:' + me.color + '"></b>' + me.name + ' (YOU)';
-    ids.sort(function (a, b) { return peers[a].n - peers[b].n; }).forEach(function (id) {
+    ids.sort(function (a, b) { return peers[a].n - peers[b].n; }).slice(0, 4).forEach(function (id) {   // at most 5 names: YOU + 4
       var p = peers[id]; html += '<br><b style="background:' + p.color + '"></b>' + p.name;
     });
     if (!client || !client.connected) html = '<span style="opacity:.45">LIVE · CONNECTING…</span>';
