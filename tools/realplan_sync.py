@@ -66,8 +66,7 @@ def on_site_ids():
 def cmd_need():
     ids, plans = on_site_ids()
     have_b = {batch(p) for p in plans}
-    old = legacy_keys(plans)
-    new = [f for f in listing() if f['id'] not in ids and (f['title'][:13], norm(f['title'][17:-4])) not in old]
+    new = [f for f in listing() if f['id'] not in ids]  # overlaps with older plans: python refine wins (swapped in build)
     nb = sorted({f['title'][:13] for f in new} - have_b)
     print(json.dumps({'new_images': [[f['id'], f['title']] for f in new], 'batches_needing_text': nb}, ensure_ascii=False, indent=1))
 
@@ -111,10 +110,8 @@ def cmd_build():
     pjk = {r['driveId']: r for r in pj}
     byk = {(batch(p), norm(p['query'])): p for p in plans}
     added, swapped, skipped = [], 0, []
-    old = legacy_keys(plans)
     for f in sorted(listing(), key=lambda f: f['title']):
         if f['id'] in ids: continue
-        if (f['title'][:13], norm(f['title'][17:-4])) in old: continue  # made before python refine: leave it
         png = '%s/img/%s.png' % (W, f['id'])
         if not os.path.exists(png): skipped.append(f['orig'] + ' (no image)'); continue
         t = f['title'][:-4]; b = t[:13]; nn = int(t[14:16]); sid = '%s_%03d' % (b, nn)
@@ -125,6 +122,8 @@ def cmd_build():
             to_jpg(png, R + '/' + out); p['image'] = './' + out
             if os.path.basename(prev).startswith('rp-') and os.path.exists(prev) and prev != R + '/' + out: os.remove(prev)
             if p['id'][6:] in pjk: pjk[p['id'][6:]]['image'] = './' + out
+            for m in p['meta']:
+                if m['label'] == 'Source': m['value'] = REFINE  # older plan of the same search → python refine drawing wins
             swapped += 1; continue
         try:
             soc = {x['id']: x for x in json.load(open('%s/data/society_%s.json' % (W, b), encoding='utf-8'))}[sid]
@@ -171,9 +170,10 @@ def cmd_build():
     bs = sorted({batch(p) for p in allp}, reverse=True)
     for p in allp: p['band'] = min(bs.index(batch(p)), 5)
     best = {}
-    for j, q in enumerate(allp):  # one plan per search per day — newest wins
+    rank = lambda q: (src(q) == REFINE, q['at'], q['no'])
+    for j, q in enumerate(allp):  # one plan per search per day — python refine first, then newest
         k = (norm(q['query']), q['at'][:10])
-        if k not in best or (q['at'], q['no']) > (allp[best[k]]['at'], allp[best[k]]['no']): best[k] = j
+        if k not in best or rank(q) > rank(allp[best[k]]): best[k] = j
     kept = [allp[j] for j in sorted(best.values())]
     keep_of = {allp[j]['id'][6:]: allp[best[(norm(allp[j]['query']), allp[j]['at'][:10])]]['id'][6:] for j in range(len(allp))}
     new_alias = {}
