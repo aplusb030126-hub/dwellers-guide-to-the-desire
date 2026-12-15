@@ -38,7 +38,7 @@
     '.lv-ring.lv-open{border-width:3px;animation:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}' +
     '.lv-badge{position:fixed;left:16px;top:176px;z-index:60;pointer-events:none;' +
     'font:500 10px/1.5 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.08em;color:#111;text-align:left}' +
-    '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#111!important}' +
+    '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#fff!important;box-shadow:inset 0 0 0 1px #111}' +
     '.lv-badge .lv-n{font-size:11px;font-weight:700}' +
     '.lv-lab{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;pointer-events:none;' +
     'font:700 10px/1 "Inter Tight",sans-serif;letter-spacing:.14em;background:#111;color:#c4d4d0;padding:5px 8px 4px}';
