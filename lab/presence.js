@@ -9,7 +9,7 @@
   var me = (function () {
     var id = Math.random().toString(36).slice(2, 10);
     var n = Math.floor(Math.random() * 90) + 10;
-    return { id: id, n: n, j: Date.now(), color: '#fff', name: 'DWELLER ' + n };
+    return { id: id, n: n, j: Date.now(), color: '#111', name: 'DWELLER ' + n };
   })();
   var labels = {};          // plan id -> label element ('… · N VIEWING')
   var peers = {};           // id -> {n,color,name,p:[x,y,z]|null,plan,open,screen,t, el,tag,ring}
@@ -23,7 +23,7 @@
     '.lv-cur{position:absolute;left:0;top:0;will-change:transform;transition:opacity .4s}' +
     '.lv-cur svg{display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}' +
     '.lv-tag{position:absolute;left:14px;top:14px;white-space:nowrap;font:500 10px/1 "S-Core Dream","Inter Tight",sans-serif;' +
-    'letter-spacing:.06em;color:#111;padding:3px 6px 2px;border-radius:2px;border:1px solid #111}' +
+    'letter-spacing:.06em;color:#fff;padding:3px 6px 2px;border-radius:2px;border:1px solid #fff}' +
     '.lv-tag i{font-style:normal;opacity:.75;margin-left:6px}' +
     '.lv-pl{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;background:#111;color:#fff;padding:4px 7px 3px;border-radius:2px;' +
     'font:500 10px/1 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.06em;will-change:transform}' +
@@ -35,7 +35,7 @@
     '.lv-ring.lv-open{border-width:3px;animation:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}' +
     '.lv-badge{position:fixed;left:16px;top:176px;z-index:60;pointer-events:none;' +
     'font:500 10px/1.5 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.08em;color:#111;text-align:left}' +
-    '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;box-shadow:inset 0 0 0 1px #111}' +
+    '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 1px #fff}' +
     '.lv-badge .lv-n{font-size:11px;font-weight:700}' +
     '.lv-lab{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;pointer-events:none;' +
     'font:700 10px/1 "Inter Tight",sans-serif;letter-spacing:.14em;background:#111;color:#c4d4d0;padding:5px 8px 4px}';
@@ -121,7 +121,7 @@
       var d; try { d = JSON.parse(msg.toString()); } catch (e) { return; }
       if (d.bye) return drop(id);
       var p = peers[id] || (peers[id] = { id: id });
-      p.n = d.n; p.j = d.j || 0; p.color = '#fff'; /* everyone is white */ p.name = 'DWELLER ' + d.n; p.p = d.p; p.plan = d.plan; p.open = d.open; p.screen = d.s; p.t = Date.now();
+      p.n = d.n; p.j = d.j || 0; p.color = '#111'; /* everyone is black */ p.name = 'DWELLER ' + d.n; p.p = d.p; p.plan = d.plan; p.open = d.open; p.screen = d.s; p.t = Date.now();
       if (!p.el) build(p); else paint(p);
       unique();
     });
@@ -166,7 +166,7 @@
   function build(p) {
     p.el = document.createElement('div'); p.el.className = 'lv-cur';
     p.el.innerHTML = '<svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1 L1 15 L5 11.5 L8 17 L10.5 15.8 L7.6 10.4 L13 10.4 Z" fill="' + p.color +
-      '" stroke="#111" stroke-width="1.2"/></svg><div class="lv-tag" style="background:' + p.color + '"></div>';
+      '" stroke="#fff" stroke-width="1.2"/></svg><div class="lv-tag" style="background:' + p.color + '"></div>';
     p.tag = p.el.querySelector('.lv-tag');
     p.ring = document.createElement('div'); p.ring.className = 'lv-ring'; p.ring.style.borderColor = p.color;
     p.painted = p.color;
@@ -224,8 +224,8 @@
     for (var lid in labels) if (!usedLabels[lid]) { labels[lid].remove(); delete labels[lid]; }
     for (var k2 in peers) {
       var p = peers[k2]; if (!p.el) continue;
-      var isOpen = p.open && p.screen === 'CLOUD', pi2 = planIndex(p.plan), e2 = pi2 >= 0 ? S.entries[pi2] : null;
-      var tagTxt = isOpen ? p.name : p.name + (e2 ? '<i>' + (e2.query || e2.title) + '</i>' : '');
+      var isOpen = p.open && p.screen === 'CLOUD', pi2 = isOpen ? planIndex(p.open) : -1, e2 = pi2 >= 0 ? S.entries[pi2] : null;
+      var tagTxt = p.name + (e2 ? '<i>' + (e2.query || e2.title) + '</i>' : '');
       if (p.tag.innerHTML !== tagTxt) p.tag.innerHTML = tagTxt;
       var xy = isOpen ? p.pinned : (ready && p.p && p.screen === 'CLOUD' ? project(p.p, cv, st) : null);
       p.el.classList.toggle('lv-pin', !!isOpen);
