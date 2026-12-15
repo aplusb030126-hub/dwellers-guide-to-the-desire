@@ -25,6 +25,8 @@
     '.lv-tag{position:absolute;left:14px;top:14px;white-space:nowrap;font:500 10px/1 "S-Core Dream","Inter Tight",sans-serif;' +
     'letter-spacing:.06em;color:#fff;padding:3px 6px 2px;border-radius:2px;border:1px solid #fff}' +
     '.lv-tag i{font-style:normal;opacity:.75;margin-left:6px}' +
+    '.lv-fr{position:absolute;left:0;top:0;pointer-events:none;border:2px solid #e3262b;box-sizing:border-box;will-change:transform}' +
+    '.lv-fr span{position:absolute;left:100%;top:-2px;margin-left:-2px;background:#e3262b;color:#fff;font:700 9px/1 "Inter Tight",sans-serif;padding:3px 4px 2px;min-width:7px;text-align:center}' +
     '.lv-pl{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;background:#111;color:#fff;padding:4px 7px 3px;border-radius:2px;' +
     'font:500 10px/1 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.06em;will-change:transform}' +
     '.lv-pl b{font-weight:700;margin-left:7px;color:#ffd84d}' +
@@ -211,14 +213,15 @@
       g.forEach(function (q, i) {
         q.pinned = c ? [c[0] + r * Math.cos(-Math.PI / 2 + i * 2 * Math.PI / g.length), c[1] + r * Math.sin(-Math.PI / 2 + i * 2 * Math.PI / g.length)] : null;
       });
-      if (false && c && e) {   // (label removed) one label per plan: what it is and how many are looking
+      if (c && e) {   // red frame on the plan + how many have it open
         usedLabels[oid] = 1;
-        var L = labels[oid]; if (!L) { L = labels[oid] = document.createElement('div'); L.className = 'lv-pl'; layer.appendChild(L); }
-        if (L.parentNode !== layer) layer.appendChild(L);
-        var txt = (e.query || e.title) + '<b>' + g.length + ' VIEWING</b>';
-        if (L.innerHTML !== txt) L.innerHTML = txt;
-        L.style.zIndex = 10 + g.length;
-        L.style.transform = 'translate3d(' + c[0].toFixed(1) + 'px,' + (c[1] - c[2] - r - 10).toFixed(1) + 'px,0) translate(-50%,-100%)';
+        var L = labels[oid];
+        if (!L) { L = labels[oid] = document.createElement('div'); L.className = 'lv-fr'; L.innerHTML = '<span></span>'; }
+        if (L.parentNode !== layer) layer.insertBefore(L, layer.firstChild);
+        var cnt = String(g.length); if (L.firstChild.textContent !== cnt) L.firstChild.textContent = cnt;
+        var FW = Math.max(14, 2 * c[2] * 1.25 + 6), FH = Math.max(12, 2 * c[2] + 6);
+        L.style.width = FW.toFixed(1) + 'px'; L.style.height = FH.toFixed(1) + 'px';
+        L.style.transform = 'translate3d(' + (c[0] - FW / 2).toFixed(1) + 'px,' + (c[1] - FH / 2).toFixed(1) + 'px,0)';
       }
     }
     for (var lid in labels) if (!usedLabels[lid]) { labels[lid].remove(); delete labels[lid]; }
