@@ -446,6 +446,7 @@ html[data-trmode="cloud"] .tr-nav,html[data-trmode="archive"] .tr-nav{display:fl
 .tr-nav-b:hover{background:var(--ink);color:#eef2f0}
 html[data-trmode="cloud"] .tr-nav-b[data-go="search"],html[data-trmode="cloud"] .tr-nav-b[data-go="archive"],html[data-trmode="archive"] .tr-nav-b[data-go="cloud"]{display:block}
 html.is-locked .tr-nav{display:none!important}
+html[data-trmode="archive"] .tr-nav{top:32px}
 
 /* title block under the logo: wide-tracked sans kicker, typewriter description, quiet mono prompt */
 html .tdgtd-kicker{font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:clamp(11px,.95vw,14px);letter-spacing:.24em;padding-left:.24em;color:#111312}
