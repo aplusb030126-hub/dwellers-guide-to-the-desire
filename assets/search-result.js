@@ -242,6 +242,8 @@
     '.dg-v .dg-br.c:before{top:-.084em;left:.05em;border-right-width:max(.5px,.0357em);border-bottom-width:max(.5px,.0357em)}' +
     '.dg-v small{display:block;font-family:"Noto Sans KR",sans-serif;font-weight:300;line-height:1;color:#3c3c3d}' +
     '.dg-tags{grid-column:1 / -1;display:flex;flex-wrap:wrap}' +
+    '.dg-world{flex:1 1 100%;margin:0;font-family:"Noto Sans KR",sans-serif;font-weight:400;line-height:1.6;color:inherit;word-break:keep-all}' +
+    '.dg-world em{font-style:normal;font-weight:300;opacity:.6;margin-right:.7em}' +
     '.dg-tags span{display:inline-flex;align-items:center;border-radius:999px;background:#1d1e1e;color:#e8e9e9;font-family:"Noto Sans KR",sans-serif;font-weight:350;line-height:1;white-space:nowrap}' +
     '.dg-side{color:#494a4a}' +
     '.dg-logo{display:block;color:#0e0f0f}' +
@@ -279,7 +281,7 @@
       '.dg-row:first-child .dg-v{padding-right:calc(1.55 * var(--u))}' +
       '.dg-v small{margin-top:var(--ko-dy,calc(.7 * var(--u)));font-size:calc(1.066 * var(--u))}' +
       '.dg-tags{gap:calc(.8 * var(--u)) calc(2.55 * var(--u));margin:var(--tag-dy,calc(2.0 * var(--u))) 0 0 calc(-.1 * var(--u))}' +
-      '.dg-tags span{height:calc(2.528 * var(--u));padding:0 calc(1.15 * var(--u));font-size:calc(1.066 * var(--u))}' +
+      '.dg-tags span{height:calc(2.528 * var(--u));padding:0 calc(1.15 * var(--u));font-size:calc(1.066 * var(--u))}.dg-world{font-size:calc(1.24 * var(--u))}' +
     '}' +
     /* wide sheet (#wide): plan large on the left, the three rows stacked on the right.
        --u keeps every size equal to the regular sheet of the same height */
@@ -305,7 +307,7 @@
       '.dg-v b{font-size:calc(2.5 * var(--u));line-height:1.18;margin-top:0}' +
       '.dg-v small{margin-top:calc(.55 * var(--u));font-size:calc(.98 * var(--u))}' +
       '.dg-tags{gap:calc(.8 * var(--u)) calc(1 * var(--u));margin-top:calc(1.65 * var(--u))}' +
-      '.dg-tags span{height:calc(2.7 * var(--u));padding:0 calc(1.3 * var(--u));font-size:calc(1.2 * var(--u));font-weight:400}' +
+      '.dg-tags span{height:calc(2.7 * var(--u));padding:0 calc(1.3 * var(--u));font-size:calc(1.2 * var(--u));font-weight:400}.dg-world{font-size:calc(1.3 * var(--u))}' +
     '}' +
     'html body .detail,html body .detail *{scrollbar-width:thin;scrollbar-color:rgba(17,19,18,.22) transparent}' +
     'html body .detail::-webkit-scrollbar,html body .detail *::-webkit-scrollbar{width:6px;height:6px;background:transparent}' +
@@ -332,7 +334,7 @@
       '.dg-en{font-size:16px}.dg-ko{gap:6px 8px;margin-top:7px;font-size:11.5px;font-weight:300}' +
       '.dg-src{gap:6px}.dg-src a{height:22px;padding:0 9px;font-size:11.5px}' +
       '.dg-v{max-width:58vw}.dg-v b{font-size:16px}.dg-v small{margin-top:7px;font-size:10.5px;font-weight:300}' +
-      '.dg-tags{gap:8px 10px;margin:16px 0 0}.dg-tags span{height:26px;padding:0 13px;font-size:11.5px}' +
+      '.dg-tags{gap:8px 10px;margin:16px 0 0}.dg-tags span{height:26px;padding:0 13px;font-size:11.5px}.dg-world{font-size:12.5px}' +
     '}';
   var st2 = document.createElement('style'); st2.textContent = css2; document.head.appendChild(st2);
   var ink = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -473,7 +475,8 @@
     var src = (n.sources || []).map(function (s) {
       return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" data-cursor="READ">' + esc(host(s.url) || s.press || '기사') + ' ↗</a>';
     }).join('');
-    var tags = s3 && s3.lexicon ? s3.lexicon.map(function (x) { return '<span title="' + esc(x[2] || '') + '">' + esc(x[0]) + '</span>'; }).join('') : '';
+    var s2 = (e && e.s2) || null, premise = s2 && (s2.premise || s2.core) ? String(s2.premise || s2.core).trim() : '';
+    var tags = premise ? '<p class="dg-world"><em>세계관</em>' + esc(premise) + '</p>' : '';
     function row(en, ko, extra, val, sub, more, cls, x) {
       return '<div class="dg-row' + (x ? ' has-x' : '') + '"><div class="dg-k"><span class="dg-en">' + en + '<span class="dg-kt">' + ko + '</span></span>' + (extra ? '<span class="dg-ko">' + extra + '</span>' : '') + '</div>' +
         '<div class="dg-v"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (more || '') + (x ? '<div class="dg-x"><p>' + x + '</p></div>' : '') + '</div>';
