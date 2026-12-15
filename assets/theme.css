@@ -128,7 +128,7 @@ html .cloud-rank .cr-k{text-transform:uppercase}
 .cf-lines path{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:1200;stroke-dashoffset:1200;animation:cf-draw .55s cubic-bezier(.6,0,.2,1) forwards}
 .cf-lines circle{fill:var(--accent)}
 @keyframes cf-draw{to{stroke-dashoffset:0}}
-html .cf-box{border:1.2px solid var(--accent);animation:none}
+html .cf-box{border:1.5px solid var(--accent);animation:none}
 html .cf-l{background:var(--accent);color:#f1f4f2}
 html .cloud-rank li.is-hot,html .cloud-rank li.is-hot .cr-k,html .cloud-rank li.is-hot .cr-n,html .cloud-rank li.is-hot span{background:var(--ink);color:var(--paper)}
 html .cloud-tip{border:1.2px solid var(--accent)}
