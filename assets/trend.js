@@ -595,7 +595,7 @@
       ['pointerdown', 'mousedown', 'touchstart', 'wheel', 'keydown', 'keyup', 'keypress'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
       function frame(q, li) {
         items.forEach(function (x) { x.classList.toggle('is-hot', x === li); });
-        findPlans(q === null ? -1 : q, null);
+        findPlans(q === null ? -1 : q, null, true);
         if (li) li.classList.add('is-hot');
       }
       function run() {
@@ -612,11 +612,11 @@
           li.children[1].textContent = h.q;
           li.setAttribute('data-cursor', 'FIND');
           li.addEventListener('pointerenter', function () { frame(h.q, li); });
-          li.addEventListener('pointerleave', function () { if (pinned) frame(pinned, pinLi); else frame(null, null); });
+          li.addEventListener('pointerleave', function () { frame(null, null); });          // frames only while the pointer is on a result
           li.addEventListener('click', function () { pinned = h.q; pinLi = li; openQuery(h.q); });
           res.appendChild(li); items.push(li);
         });
-        pinned = hits[0].q; pinLi = items[0]; frame(pinned, pinLi);                 // the best match is framed straight away
+        pinned = hits[0].q; pinLi = items[0]; frame(null, null); pinLi.classList.add('is-hot');   // best match is Enter's target; nothing framed until hovered
       }
       var tm = 0;
       inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(run, 90); });
@@ -696,7 +696,7 @@
       if (S && S.setHover) S.setHover(i);
       setTimeout(function () { if (cam) cam.keepHover = false; }, 3500);
     }
-    function findPlans(qi, li) {
+    function findPlans(qi, li, all) {                                                // all: frame every drawing of the search (search box), else only the newest (top-10 list)
       finding = qi;
       rows.forEach(function (row) { row.el.classList.toggle('is-hot', row.el === li); });
       var S = window.__cloud, stage = document.querySelector('.cloud-stage');
@@ -706,7 +706,7 @@
       cancelAnimationFrame(findRaf);
       if (qi === -1 || qi === null || !S) { layer.classList.remove('is-on'); return; }
       build(S.entries);
-      // the same search can have several plans: frame every one of them (click / Enter still goes to the newest)
+      // the same search can have several plans: the search box frames all of them, the top-10 list only the newest
       var pick = -1;
       map.forEach(function (m, i) {
         if (m.qi !== qi) return;
@@ -717,7 +717,7 @@
       });
       lastPick = pick;
       map.forEach(function (m, i) {
-        if (m.qi !== qi) return;
+        if (all ? m.qi !== qi : i !== pick) return;
         var e = S.entries[i], box = document.createElement('div');
         box.className = 'cf-box';
         box.innerHTML = '<span class="cf-l"></span>';
