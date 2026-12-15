@@ -119,7 +119,9 @@ def cmd_collect():
     os.makedirs(W + '/img', exist_ok=True); os.makedirs(W + '/data', exist_ok=True)
     by_size = {int(f['size']): f for f in listing() if f.get('size')}
     n = 0
-    for f in glob.glob('/tmp/claude-tool-results/**/*', recursive=True):
+    found = glob.glob('/tmp/claude-tool-results/**/*', recursive=True)
+    found += glob.glob(os.path.expanduser('~/.claude/projects/**/tool-results/**/*'), recursive=True)  # where Drive downloads land now
+    for f in found:
         if not os.path.isfile(f): continue
         if f.endswith('.png') and os.path.getsize(f) in by_size:
             shutil.copy(f, '%s/img/%s.png' % (W, by_size[os.path.getsize(f)]['id'])); n += 1
