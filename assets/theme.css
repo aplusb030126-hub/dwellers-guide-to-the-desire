@@ -479,6 +479,7 @@ html .cloud-rank .cr-res:empty{display:none}
 html .cloud-rank .cr-res li{display:flex;align-items:baseline;gap:10px;cursor:pointer}
 html .cloud-rank .cr-res .cr-d{margin-left:auto;padding-left:10px;font-size:.78em;color:var(--muted);font-variant-numeric:tabular-nums}
 html .cloud-rank .cr-res li.is-hot .cr-d{color:var(--paper)}
+html .cloud-rank .cr-res .cr-cn{font-style:normal;margin-right:10px}
 html .cloud-rank .cr-res .cr-none{color:var(--muted);cursor:default;font-weight:600}
 html .cloud-rank.is-finding > ol{display:none}
 /* desire shown: the magnifier turns red and breathes (grows, half-fades, settles) instead of blinking —

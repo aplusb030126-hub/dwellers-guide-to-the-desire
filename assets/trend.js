@@ -583,14 +583,10 @@
     function mountFind(el, ol) {
       var dp = (window.__extraPlans || []).filter(function (p) { return p.query; });
       if (!dp.length) return;
-      // every drawing is its own row (a search seen on several days lists each day), newest first
-      var EP = window.__extraPlans, all = [], perDay = {};
-      dp.forEach(function (p) { var k = p.query + '|' + String(p.at || '').slice(0, 10); perDay[k] = (perDay[k] || 0) + 1; });
-      dp.forEach(function (p) {
-        var at = String(p.at || ''), d = at.slice(5, 10);
-        if (perDay[p.query + '|' + at.slice(0, 10)] > 1) d += ' ' + at.slice(11, 16);  // same search twice that day → add the time
-        all.push({ q: p.query, d: d, at: at, i: EP.indexOf(p) });
-      });
+      var last = {};                                                                  // each search → its newest date
+      dp.forEach(function (p) { var d = String(p.at || '').slice(5, 10); if (!last[p.query] || d > last[p.query]) last[p.query] = d; });
+      var cnt = {}; dp.forEach(function (p) { cnt[p.query] = (cnt[p.query] || 0) + 1; });   // how many drawings each search has
+      var all = Object.keys(last);
       var box = document.createElement('div'); box.className = 'cr-find';
       box.innerHTML = '<label class="cr-s"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>' +
         '<input type="search" autocomplete="off" spellcheck="false" placeholder="검색어 찾기" aria-label="검색어 찾기"></label><ol class="cr-res"></ol>';
@@ -607,30 +603,26 @@
         pinned = null; pinLi = null; res.innerHTML = ''; items = [];
         el.classList.toggle('is-finding', !!t);
         if (!t) { frame(null, null); return; }
-        var hits = all.map(function (e) { return { q: e.q, e: e, s: fscore(e.q, t) }; }).filter(function (h) { return h.s > 0; })
-          .sort(function (a, b) { return (b.s - a.s) || (b.e.at > a.e.at ? 1 : b.e.at < a.e.at ? -1 : 0); }).slice(0, 8);
+        var hits = all.map(function (q) { return { q: q, s: fscore(q, t) }; }).filter(function (h) { return h.s > 0; })
+          .sort(function (a, b) { return (b.s - a.s) || (last[b.q] > last[a.q] ? 1 : -1); }).slice(0, 8);
         if (!hits.length) { res.innerHTML = '<li class="cr-none">찾는 검색어가 없어요</li>'; frame(null, null); return; }
         hits.forEach(function (h, n) {
           var li = document.createElement('li');
-          li.innerHTML = '<span class="cr-n">' + p2(n + 1) + '</span><span class="cr-k"></span><span class="cr-d">' + h.e.d + '</span>';
-          li.children[1].textContent = h.q; li.__pi = h.e.i;
+          li.innerHTML = '<span class="cr-n">' + p2(n + 1) + '</span><span class="cr-k"></span><span class="cr-d"><i class="cr-cn">×' + cnt[h.q] + '</i>' + last[h.q] + '</span>';
+          li.children[1].textContent = h.q;
           li.setAttribute('data-cursor', 'FIND');
           li.addEventListener('pointerenter', function () { frame(h.q, li); });
           li.addEventListener('pointerleave', function () { if (pinned) frame(pinned, pinLi); else frame(null, null); });
-          li.addEventListener('click', function () { pinned = h.q; pinLi = li; openOne(li); });
+          li.addEventListener('click', function () { pinned = h.q; pinLi = li; openQuery(h.q); });
           res.appendChild(li); items.push(li);
         });
         pinned = hits[0].q; pinLi = items[0]; frame(pinned, pinLi);                 // the best match is framed straight away
-      }
-      function openOne(li) {                                                          // that row's own drawing, not just the search's newest
-        if (!li || !(li.__pi >= 0) || typeof window.__openPlan !== 'function') { if (pinned) openQuery(pinned); return; }
-        findPlans(-1, null); window.__openPlan(li.__pi);
       }
       var tm = 0;
       inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(run, 90); });
       inp.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') { inp.value = ''; run(); inp.blur(); }
-        if (e.key === 'Enter' && pinned) { e.preventDefault(); inp.blur(); openOne(pinLi); }
+        if (e.key === 'Enter' && pinned) { e.preventDefault(); inp.blur(); openQuery(pinned); }
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           if (!items.length) return; e.preventDefault();
           var k = Math.max(0, items.indexOf(pinLi)) + (e.key === 'ArrowDown' ? 1 : -1);
