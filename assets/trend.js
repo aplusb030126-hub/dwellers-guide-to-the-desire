@@ -706,7 +706,7 @@
       cancelAnimationFrame(findRaf);
       if (qi === -1 || qi === null || !S) { layer.classList.remove('is-on'); return; }
       build(S.entries);
-      // the same search can have several plans: frame only the newest one
+      // the same search can have several plans: frame every one of them (click / Enter still goes to the newest)
       var pick = -1;
       map.forEach(function (m, i) {
         if (m.qi !== qi) return;
@@ -717,7 +717,7 @@
       });
       lastPick = pick;
       map.forEach(function (m, i) {
-        if (i !== pick) return;
+        if (m.qi !== qi) return;
         var e = S.entries[i], box = document.createElement('div');
         box.className = 'cf-box';
         box.innerHTML = '<span class="cf-l"></span>';
