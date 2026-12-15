@@ -11,6 +11,7 @@
     var n = Math.floor(Math.random() * 90) + 10;
     return { id: id, n: n, j: Date.now(), color: COLORS[Math.floor(Math.random() * COLORS.length)], name: 'DWELLER ' + n };
   })();
+  var labels = {};          // plan id -> label element ('… · N VIEWING')
   var peers = {};           // id -> {n,color,name,p:[x,y,z]|null,plan,open,screen,t, el,tag,ring}
   var client = null, layer = null, badge = null, S = null, V3 = null;
   var last = { p: null, plan: null, open: null, screen: '' }, dirty = true, lastSent = 0;
@@ -24,6 +25,10 @@
     '.lv-tag{position:absolute;left:14px;top:14px;white-space:nowrap;font:500 10px/1 "S-Core Dream","Inter Tight",sans-serif;' +
     'letter-spacing:.06em;color:#fff;padding:4px 6px 3px;border-radius:2px}' +
     '.lv-tag i{font-style:normal;opacity:.75;margin-left:6px}' +
+    '.lv-pl{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;background:#111;color:#fff;padding:4px 7px 3px;border-radius:2px;' +
+    'font:500 10px/1 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.06em;will-change:transform}' +
+    '.lv-pl b{font-weight:700;margin-left:7px;color:#ffd84d}' +
+    '.lv-cur.lv-pin .lv-tag{left:12px;top:12px;font-size:9px;padding:3px 5px 2px}' +
     '.lv-ring{position:absolute;left:0;top:0;width:44px;height:44px;border:1.5px solid;box-sizing:border-box;' +
     'border-radius:2px;animation:lv-blink 1s steps(1) infinite;will-change:transform;transition:opacity .3s}' +
     '@keyframes lv-blink{50%{opacity:.25}}' +
@@ -185,27 +190,48 @@
     for (var id in peers) if (now - peers[id].t > 15000) drop(id);
     if (dirty) { dirty = false; send(false); }
     var st = document.querySelector('.cloud-stage'), cv = st && st.querySelector('canvas'), ready = cloudReady() && ensureLayer();
+    /* who has which plan open (only visitors who opened it from the cloud) */
+    var groups = {};
     for (var k in peers) {
-      var p = peers[k]; if (!p.el) continue;
-      var tagTxt = p.name;
-      var pi = planIndex(p.open || p.plan), e = pi >= 0 ? S.entries[pi] : null;
-      if (e && p.open) tagTxt += '<i>OPEN · ' + (e.query || e.title) + '</i>';
-      else if (e) tagTxt += '<i>' + (e.query || e.title) + '</i>';
+      var q = peers[k]; q.ring.style.display = 'none';
+      if (q.el && q.open && q.screen === 'CLOUD') (groups[q.open] = groups[q.open] || []).push(q);
+    }
+    var tn = S && S.camera ? Math.tan(S.camera.fov * Math.PI / 360) : 1, ch = cv ? cv.getBoundingClientRect().height : 1;
+    function planXY(pi) {   // screen center + half height of plan pi, or null
+      if (!ready || pi < 0 || !S.positions[pi]) return null;
+      var c = project([S.positions[pi].x, S.positions[pi].y, S.positions[pi].z], cv, st); if (!c) return null;
+      var wp = new V3(S.positions[pi].x, S.positions[pi].y, S.positions[pi].z).applyMatrix4(S.group.matrixWorld);
+      var dz = -wp.applyMatrix4(S.camera.matrixWorldInverse).z;
+      return [c[0], c[1], dz > 0.1 ? .5 * (S.scales ? S.scales[pi] : 1) / (dz * tn) * (ch / 2) : 20];
+    }
+    var usedLabels = {};
+    for (var oid in groups) {
+      var g = groups[oid].sort(function (a, b) { return a.n - b.n; }), pi = planIndex(oid), c = planXY(pi), e = pi >= 0 ? S.entries[pi] : null;
+      var r = g.length > 1 ? Math.max(10, Math.min(c ? c[2] * .8 : 20, 34)) : 0;
+      g.forEach(function (q, i) {
+        q.pinned = c ? [c[0] + r * Math.cos(-Math.PI / 2 + i * 2 * Math.PI / g.length), c[1] + r * Math.sin(-Math.PI / 2 + i * 2 * Math.PI / g.length)] : null;
+      });
+      if (c && e) {   // one label per plan: what it is and how many are looking
+        usedLabels[oid] = 1;
+        var L = labels[oid]; if (!L) { L = labels[oid] = document.createElement('div'); L.className = 'lv-pl'; layer.appendChild(L); }
+        if (L.parentNode !== layer) layer.appendChild(L);
+        var txt = (e.query || e.title) + '<b>' + g.length + ' VIEWING</b>';
+        if (L.innerHTML !== txt) L.innerHTML = txt;
+        L.style.zIndex = 10 + g.length;
+        L.style.transform = 'translate3d(' + c[0].toFixed(1) + 'px,' + (c[1] - c[2] - r - 10).toFixed(1) + 'px,0) translate(-50%,-100%)';
+      }
+    }
+    for (var lid in labels) if (!usedLabels[lid]) { labels[lid].remove(); delete labels[lid]; }
+    for (var k2 in peers) {
+      var p = peers[k2]; if (!p.el) continue;
+      var isOpen = p.open && p.screen === 'CLOUD', pi2 = planIndex(p.plan), e2 = pi2 >= 0 ? S.entries[pi2] : null;
+      var tagTxt = isOpen ? p.name : p.name + (e2 ? '<i>' + (e2.query || e2.title) + '</i>' : '');
       if (p.tag.innerHTML !== tagTxt) p.tag.innerHTML = tagTxt;
-      var xy = ready && p.p && p.screen === 'CLOUD' ? project(p.p, cv, st) : null;
+      var xy = isOpen ? p.pinned : (ready && p.p && p.screen === 'CLOUD' ? project(p.p, cv, st) : null);
+      p.el.classList.toggle('lv-pin', !!isOpen);
       if (xy) { p.el.style.opacity = '1'; p.el.style.transform = 'translate3d(' + xy[0].toFixed(1) + 'px,' + xy[1].toFixed(1) + 'px,0)'; }
       else p.el.style.opacity = '0';
-      var rxy = ready && pi >= 0 && S.positions[pi] ? project([S.positions[pi].x, S.positions[pi].y, S.positions[pi].z], cv, st) : null;
-      p.ring.classList.toggle('lv-open', !!(e && p.open));
-      if (rxy) {
-        var wp = new V3(S.positions[pi].x, S.positions[pi].y, S.positions[pi].z).applyMatrix4(S.group.matrixWorld);
-        var dz = -wp.applyMatrix4(S.camera.matrixWorldInverse).z, tn = Math.tan(S.camera.fov * Math.PI / 360);
-        var hh = dz > 0.1 ? .5 * (S.scales ? S.scales[pi] : 1) / (dz * tn) * (cv.getBoundingClientRect().height / 2) : 20;
-        var W = Math.max(14, 2 * hh * 1.25 + 8), Hh = Math.max(12, 2 * hh + 8);
-        p.ring.style.width = W.toFixed(1) + 'px'; p.ring.style.height = Hh.toFixed(1) + 'px';
-        p.ring.style.opacity = '1'; p.ring.style.transform = 'translate3d(' + (rxy[0] - W / 2).toFixed(1) + 'px,' + (rxy[1] - Hh / 2).toFixed(1) + 'px,0)';
-      }
-      else p.ring.style.opacity = '0';
+      p.pinned = null;
     }
     drawBadge();
   }
