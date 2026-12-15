@@ -124,7 +124,7 @@
   var INFO = {
     ko: [
       ['01', '제작 방식 및 AI 활용', [
-        '<b>생성</b> — 평면도는 Alibaba Qwen 팀의 Qwen-Image-2.1을 사방팔방 팀이 직접 만든 도면 데이터로 추가 학습(LoRA)한 모델로 만들고, OpenAI ChatGPT로 선을 정리했어요. 도시는 그 평면도를 선 데이터로 바꿔 7 × 7 블록에 규칙대로 쌓은 결과예요.',
+        '<b>생성</b> — 평면도는 Alibaba Qwen 팀의 Qwen-Image-2.1을 사방팔방 팀이 직접 만든 도면 데이터로 추가 학습(LoRA)한 모델로 만들고, 사방팔방 팀이 직접 작성한 Python 코드로 선을 정리했어요. 도시는 그 평면도를 선 데이터로 바꿔 7 × 7 블록에 규칙대로 쌓은 결과예요.',
         '<b>성격</b> — AI의 해석은 욕망에 대한 하나의 가능한 읽기이며, 평면도는 실제 시공용 도면이 아닌 연구 · 탐구 목적의 결과물이에요.'
       ]],
       ['02', '출처 및 저작권', [
@@ -140,7 +140,7 @@
     ],
     en: [
       ['01', 'How it is made', [
-        '<b>Generation</b> — plans come from Alibaba Qwen’s Qwen-Image-2.1, further trained (LoRA) on drawing data made by Team 사방팔방, with lines cleaned up using OpenAI ChatGPT. The city turns those plans into line data and stacks them on a 7 × 7 grid of blocks by fixed rules.',
+        '<b>Generation</b> — plans come from Alibaba Qwen’s Qwen-Image-2.1, further trained (LoRA) on drawing data made by Team 사방팔방, with lines cleaned up by Team 사방팔방’s own Python code. The city turns those plans into line data and stacks them on a 7 × 7 grid of blocks by fixed rules.',
         '<b>Nature</b> — the AI’s reading is one possible reading of a desire; the plans are research outcomes, not construction drawings.'
       ]],
       ['02', 'Sources and copyright', [
