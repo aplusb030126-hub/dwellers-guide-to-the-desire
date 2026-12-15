@@ -1,5 +1,38 @@
 {
  "_note": "Drawings taken off the site on request (2026-12-15). The hourly sync skips these batch_NN keys, so a re-render of the same drawing is not added back.",
- "keys": ["20261214_0000_10"],
- "ids": ["1D0k2jaT1YS6PXPxNA49rq2-cGE4-8pqR", "1WCQnLSnGp1fgcUfGc01freovdYiGg5C1", "1emGIDYFlBDT_dRq8sty90ee675dQXWqo", "1ipTZN_hfVx5qAe6L3oTmRyX6GBRCW4Ca"]
+ "keys": [
+  "20261116_0130_02",
+  "20261116_0230_05",
+  "20261213_2200_05",
+  "20261213_2230_10",
+  "20261213_2330_08",
+  "20261213_2330_09",
+  "20261214_0000_02",
+  "20261214_0000_10",
+  "20261214_0130_03",
+  "20261214_0130_06",
+  "20261215_0100_10",
+  "20261215_0130_03",
+  "20261215_0230_02",
+  "20261215_0230_04"
+ ],
+ "ids": [
+  "15-g8OsibevYLNa8wb-XjZy2l_vRwE6zn",
+  "1D0k2jaT1YS6PXPxNA49rq2-cGE4-8pqR",
+  "1DGhXQ39Oz9hvgjWLUGEPDCMSl4PAEiyQ",
+  "1OsJOrYRPkLGlKPdfftfNQ1T5lU1KsIQU",
+  "1T7K0slysyy4kjlrkVeJr9RMqhfHEIf0f",
+  "1TC1cXhpbmAQ1nQM6gPSEGl77KGSwanYl",
+  "1WCQnLSnGp1fgcUfGc01freovdYiGg5C1",
+  "1ZDbVzPv0olceuEYJHdVW_3v9FeZx6CA5",
+  "1dzmCdHRk2xLPO-NhiQlA17G7WunYU_mj",
+  "1emGIDYFlBDT_dRq8sty90ee675dQXWqo",
+  "1fSkHLWmbLOIcwSGw7UlsxpokRbfOIQhx",
+  "1gQ9J-3Nr1L5U6O1traOCZx4GRuHlfmzi",
+  "1ipTZN_hfVx5qAe6L3oTmRyX6GBRCW4Ca",
+  "1jezvv6Zk23muGR8gAIJEimIerNq5mXVM",
+  "1poWG2xdnhIlM0eCbFH6O9Mimrdr97o96",
+  "1tz-2t0fl7_3uUM70taWSx7QY_1gbuJhg",
+  "1zyXivSWVk1UkrHZTpO-l1RLLw9ibYIKw"
+ ]
 }
