@@ -24,10 +24,10 @@
     '.lv-tag{position:absolute;left:14px;top:14px;white-space:nowrap;font:500 10px/1 "S-Core Dream","Inter Tight",sans-serif;' +
     'letter-spacing:.06em;color:#fff;padding:4px 6px 3px;border-radius:2px}' +
     '.lv-tag i{font-style:normal;opacity:.75;margin-left:6px}' +
-    '.lv-ring{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:1.5px solid;' +
+    '.lv-ring{position:absolute;left:0;top:0;width:44px;height:44px;border:1.5px solid;box-sizing:border-box;' +
     'border-radius:2px;animation:lv-blink 1s steps(1) infinite;will-change:transform;transition:opacity .3s}' +
     '@keyframes lv-blink{50%{opacity:.25}}' +
-    '.lv-ring.lv-open{width:64px;height:64px;margin:-32px 0 0 -32px;border-width:3px;animation:none;box-shadow:0 0 0 3px rgba(255,255,255,.6)}' +
+    '.lv-ring.lv-open{border-width:3px;animation:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}' +
     '.lv-badge{position:fixed;left:16px;top:176px;z-index:60;pointer-events:none;' +
     'font:500 10px/1.5 "S-Core Dream","Inter Tight",sans-serif;letter-spacing:.08em;color:#111;text-align:left}' +
     '.lv-badge b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}' +
@@ -83,6 +83,7 @@
     var dist = 22;
     if (h >= 0 && S.positions[h]) dist = cam.position.distanceTo(S.positions[h]);
     var v = new V3(mouse.x, mouse.y, .5).unproject(cam).sub(cam.position).normalize().multiplyScalar(dist).add(cam.position);
+    if (S.group) { S.group.updateMatrixWorld(); v.applyMatrix4(S.group.matrixWorld.clone().invert()); }
     return [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)];
   }
 
@@ -145,7 +146,9 @@
     if (p.el) p.el.remove(); if (p.ring) p.ring.remove(); delete peers[id];
   }
   function project(arr, cv, st) {
-    var v = new V3(arr[0], arr[1], arr[2]).project(S.camera);
+    var v = new V3(arr[0], arr[1], arr[2]);
+    if (S.group) v.applyMatrix4(S.group.matrixWorld);
+    v.project(S.camera);
     if (v.z > 1 || v.z < -1) return null;
     var cr = cv.getBoundingClientRect(), sr = st.getBoundingClientRect();
     return [(v.x + 1) / 2 * cr.width + cr.left - sr.left, (1 - v.y) / 2 * cr.height + cr.top - sr.top];
@@ -168,7 +171,14 @@
       else p.el.style.opacity = '0';
       var rxy = ready && pi >= 0 && S.positions[pi] ? project([S.positions[pi].x, S.positions[pi].y, S.positions[pi].z], cv, st) : null;
       p.ring.classList.toggle('lv-open', !!(e && p.open));
-      if (rxy) { p.ring.style.opacity = '1'; p.ring.style.transform = 'translate3d(' + rxy[0].toFixed(1) + 'px,' + rxy[1].toFixed(1) + 'px,0)'; }
+      if (rxy) {
+        var wp = new V3(S.positions[pi].x, S.positions[pi].y, S.positions[pi].z).applyMatrix4(S.group.matrixWorld);
+        var dz = -wp.applyMatrix4(S.camera.matrixWorldInverse).z, tn = Math.tan(S.camera.fov * Math.PI / 360);
+        var hh = dz > 0.1 ? .5 * (S.scales ? S.scales[pi] : 1) / (dz * tn) * (cv.getBoundingClientRect().height / 2) : 20;
+        var W = Math.max(14, 2 * hh * 1.25 + 8), Hh = Math.max(12, 2 * hh + 8);
+        p.ring.style.width = W.toFixed(1) + 'px'; p.ring.style.height = Hh.toFixed(1) + 'px';
+        p.ring.style.opacity = '1'; p.ring.style.transform = 'translate3d(' + (rxy[0] - W / 2).toFixed(1) + 'px,' + (rxy[1] - Hh / 2).toFixed(1) + 'px,0)';
+      }
       else p.ring.style.opacity = '0';
     }
     drawBadge();
