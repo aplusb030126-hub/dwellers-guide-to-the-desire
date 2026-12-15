@@ -7,7 +7,7 @@ Used by the hourly scheduled sync. Work dir (default /tmp/rp):
 
   python3 tools/realplan_sync.py need     # which real plan ids are not on the site yet, and which batches need text
   python3 tools/realplan_sync.py collect  # copy Drive downloads (/tmp/claude-tool-results/**) into the work dir
-  python3 tools/realplan_sync.py build    # add them to the site data (one plan per search per day)
+  python3 tools/realplan_sync.py build    # add them to the site data (every drawing, same search or not)
 """
 import json, os, re, sys, glob, shutil, unicodedata
 from urllib.parse import urlparse
@@ -58,17 +58,22 @@ def legacy_keys(plans):
 
 def on_site_ids():
     plans, alias = load_site()
-    ids = set(alias) | {p['id'][6:] for p in plans}
-    ids |= {os.path.basename(f)[3:-4] for f in glob.glob(R + '/assets/plans/rp-*.jpg')}
+    ids = {p['id'][6:] for p in plans}  # folded (aliased) ids are not on the site: re-added
     return ids, plans
+
+
+def has_jpg(i):
+    return os.path.exists('%s/assets/plans/rp-%s.jpg' % (R, i))
 
 
 def cmd_need():
     ids, plans = on_site_ids()
     have_b = {batch(p) for p in plans}
     new = [f for f in listing() if f['id'] not in ids]  # overlaps with older plans: python refine wins (swapped in build)
-    nb = sorted({f['title'][:13] for f in new} - have_b)
-    print(json.dumps({'new_images': [[f['id'], f['title']] for f in new], 'batches_needing_text': nb}, ensure_ascii=False, indent=1))
+    nb = sorted(b for b in {f['title'][:13] for f in new}
+                if not (os.path.exists('%s/data/society_%s.json' % (W, b)) and os.path.exists('%s/data/world_%s.json' % (W, b))))
+    print(json.dumps({'new_images': [[f['id'], f['title']] for f in new if not has_jpg(f['id'])],
+                      'new_plans': len(new), 'batches_needing_text': nb}, ensure_ascii=False, indent=1))
 
 
 def cmd_collect():
@@ -113,17 +118,22 @@ def cmd_build():
     for f in sorted(listing(), key=lambda f: f['title']):
         if f['id'] in ids: continue
         png = '%s/img/%s.png' % (W, f['id'])
-        if not os.path.exists(png): skipped.append(f['orig'] + ' (no image)'); continue
+        if not os.path.exists(png) and not has_jpg(f['id']): skipped.append(f['orig'] + ' (no image)'); continue
         t = f['title'][:-4]; b = t[:13]; nn = int(t[14:16]); sid = '%s_%03d' % (b, nn)
         out = 'assets/plans/rp-%s.jpg' % f['id']
         p = byk.get((b, norm(t[17:])))
         if p:  # newer python refine render of a search already on the site → swap the drawing
             prev = R + '/' + p['image'][2:]
-            to_jpg(png, R + '/' + out); p['image'] = './' + out
+            if os.path.exists(png): to_jpg(png, R + '/' + out)
+            p['image'] = './' + out
             if os.path.basename(prev).startswith('rp-') and os.path.exists(prev) and prev != R + '/' + out: os.remove(prev)
             if p['id'][6:] in pjk: pjk[p['id'][6:]]['image'] = './' + out
             for m in p['meta']:
                 if m['label'] == 'Source': m['value'] = REFINE  # older plan of the same search → python refine drawing wins
+            oid = p['id'][6:]
+            if oid != f['id']:  # take the refine id so the next run sees it on the site; old id → alias
+                alias[oid] = f['id']; p['id'] = 'drive-' + f['id']
+                if oid in pjk: r = pjk.pop(oid); r['driveId'] = f['id']; pjk[f['id']] = r
             swapped += 1; continue
         try:
             soc = {x['id']: x for x in json.load(open('%s/data/society_%s.json' % (W, b), encoding='utf-8'))}[sid]
@@ -131,7 +141,7 @@ def cmd_build():
             sp = json.load(open('%s/data/space_%s.json' % (W, sid), encoding='utf-8'))['spaces'][0]
         except Exception as e:
             skipped.append('%s (text missing: %s)' % (f['orig'], e)); continue
-        to_jpg(png, R + '/' + out)
+        if os.path.exists(png): to_jpg(png, R + '/' + out)
         q = soc['keyword']
         dom = lambda u: urlparse(u).netloc.replace('www.', '')
         srcs = [[press.get(dom(u), dom(u)), u] for u in soc.get('sources', [])]
@@ -169,18 +179,12 @@ def cmd_build():
         p['no'] = '%03d' % (j + 1); p['group'] = KEYS[j % 6]
     bs = sorted({batch(p) for p in allp}, reverse=True)
     for p in allp: p['band'] = min(bs.index(batch(p)), 5)
-    best = {}
-    rank = lambda q: (src(q) == REFINE, q['at'], q['no'])
-    for j, q in enumerate(allp):  # one plan per search per day — python refine first, then newest
-        k = (norm(q['query']), q['at'][:10])
-        if k not in best or rank(q) > rank(allp[best[k]]): best[k] = j
-    kept = [allp[j] for j in sorted(best.values())]
-    keep_of = {allp[j]['id'][6:]: allp[best[(norm(allp[j]['query']), allp[j]['at'][:10])]]['id'][6:] for j in range(len(allp))}
-    new_alias = {}
-    for old, tgt in list(alias.items()) + list(keep_of.items()):
-        while tgt in keep_of and keep_of[tgt] != tgt: tgt = keep_of[tgt]
-        if old != tgt: new_alias[old] = tgt
+    kept = allp  # every drawing stays, even with the same search (the worlds differ)
     keptids = {p['id'][6:] for p in kept}
+    new_alias = {}  # old folds: keep only for ids that are still not on the site
+    for old, tgt in alias.items():
+        while tgt in alias and tgt not in keptids and alias[tgt] != tgt: tgt = alias[tgt]
+        if old not in keptids and old != tgt: new_alias[old] = tgt
     js = ('/* AUTO-GENERATED from Google Drive 사방팔방/04_plan + 06_real/real plan + 06_real/python refine — do not edit by hand. */\n'
           'window.__extraPlans = %s;\nwindow.__planSync = %s;\n'
           '/* plans folded into the newest same-day plan of the same search: old id → kept id */\n'
