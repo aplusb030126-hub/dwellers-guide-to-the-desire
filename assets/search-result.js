@@ -241,7 +241,7 @@
     '.dg-v .dg-br.o:before{top:-.851em;right:-.037em;border-left-width:max(.5px,.0357em);border-top-width:max(.5px,.0357em)}' +
     '.dg-v .dg-br.c:before{top:-.084em;left:.05em;border-right-width:max(.5px,.0357em);border-bottom-width:max(.5px,.0357em)}' +
     '.dg-v small{display:block;font-family:"Noto Sans KR",sans-serif;font-weight:300;line-height:1;color:#3c3c3d}' +
-    '.dg-tags{grid-column:1 / -1;display:flex;flex-wrap:wrap}' +
+    '.dg-tags{grid-column:1 / -1;display:none;flex-wrap:wrap}.dg-row.is-open .dg-tags{display:flex}' +   // the scenario opens with its row, like the other notes
     '.dg-world{flex:1 1 100%;margin:0;font-family:"Noto Sans KR",sans-serif;font-weight:400;line-height:1.6;color:inherit;word-break:keep-all}' +
     '.dg-world em{font-style:normal;font-weight:300;opacity:.6;margin-right:.7em}' +
     '.dg-tags span{display:inline-flex;align-items:center;border-radius:999px;background:#1d1e1e;color:#e8e9e9;font-family:"Noto Sans KR",sans-serif;font-weight:350;line-height:1;white-space:nowrap}' +
@@ -490,7 +490,7 @@
     var premise = sc0 || (s2 && (s2.premise || s2.core) ? String(s2.premise || s2.core).trim() : '');
     var tags = premise ? '<p class="dg-world"><em>시나리오</em>' + esc(premise) + '</p>' : '';
     function row(en, ko, extra, val, sub, more, cls, x) {
-      return '<div class="dg-row' + (x ? ' has-x' : '') + '"><div class="dg-k"><span class="dg-en">' + en + '<span class="dg-kt">' + ko + '</span></span>' + (extra ? '<span class="dg-ko">' + extra + '</span>' : '') + '</div>' +
+      return '<div class="dg-row' + (x || more ? ' has-x' : '') + '"><div class="dg-k"><span class="dg-en">' + en + '<span class="dg-kt">' + ko + '</span></span>' + (extra ? '<span class="dg-ko">' + extra + '</span>' : '') + '</div>' +
         '<div class="dg-v"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (more || '') + (x ? '<div class="dg-x"><p>' + x + '</p></div>' : '') + '</div>';
     }
     var sum = n.summary || SUM[batch + '|' + (p.query || s1.keyword || '')] || SUM[p.id] || '';
