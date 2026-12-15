@@ -484,7 +484,16 @@
     // wording for every plan: 「이 욕망의 구조는」 → 「이 가상의 시나리오에서는」, and the 「이것이 생활의 앞자리에 오면,」 lead-in is dropped
     function scenFix(t) {
       return String(t || '').replace(/이 욕망의 구조는/g, '이 가상의 시나리오에서는')
-        .replace(/(?:집 안에서\s*)?(?:이것|이\s?[가-힣]+)이\s*(?:생활의\s*)?(?:앞|첫)\s?자리에\s*오면\s*,?\s*/g, '');
+        .replace(/(?:집 안에서\s*)?(?:이것|이\s?[가-힣]+)이\s*(?:생활의\s*)?(?:앞|첫)\s?자리에\s*오면\s*,?\s*/g, '')
+        // 「…것이다」 endings read as plain verbs: ~려는 것이다 → ~려 한다, 바라는 → 바란다, 하는 → 한다, 묻는 → 묻는다, 싶었던 → 싶었다
+        .replace(/([가-힣]+)려는\s+것이다/g, '$1려 한다')
+        .replace(/싶었던\s+것이다/g, '싶었다')
+        // ~는 것이다 → plain present: a stem ending in a vowel takes ㄴ다 (보는 → 본다), one ending in a consonant takes 는다 (찾는 → 찾는다)
+        .replace(/([가-힣]+)는\s+것이다/g, function (_, w) {
+          var c = w.charCodeAt(w.length - 1) - 0xAC00;
+          if (c >= 0 && c % 28 === 0) return w.slice(0, -1) + String.fromCharCode(0xAC00 + c + 4) + '다';
+          return w + '는다';
+        });
     }
     window.__scenFix = scenFix;
     var s2 = (e && e.s2) || null, sc0 = s2 && s2.lead ? String(s2.lead).trim() : s2 && Array.isArray(s2.scenario) && s2.scenario.length ? String(s2.scenario[0] || '').trim() : '';
