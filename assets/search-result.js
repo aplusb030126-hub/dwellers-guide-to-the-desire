@@ -479,8 +479,9 @@
     var src = (n.sources || []).map(function (s) {
       return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" data-cursor="READ">' + esc(host(s.url) || s.press || '기사') + ' ↗</a>';
     }).join('');
-    // the world line under 공간 언어 = the first paragraph of the world's scenario (02_world); the one-line premise only if a world has no scenario
-    var s2 = (e && e.s2) || null, sc0 = s2 && Array.isArray(s2.scenario) && s2.scenario.length ? String(s2.scenario[0] || '').trim() : '';
+    // the world line under 공간 언어 = the first paragraph of the world's scenario (02_world); the one-line premise only if a world has no scenario.
+    // s2.lead: the same paragraph rewritten in the 「이 욕망의 구조는 … 이것이 생활의 앞자리에 오면 …」 form for worlds whose first paragraph was a news summary
+    var s2 = (e && e.s2) || null, sc0 = s2 && s2.lead ? String(s2.lead).trim() : s2 && Array.isArray(s2.scenario) && s2.scenario.length ? String(s2.scenario[0] || '').trim() : '';
     var premise = sc0 || (s2 && (s2.premise || s2.core) ? String(s2.premise || s2.core).trim() : '');
     var tags = premise ? '<p class="dg-world"><em>시나리오</em>' + esc(premise) + '</p>' : '';
     function row(en, ko, extra, val, sub, more, cls, x) {
