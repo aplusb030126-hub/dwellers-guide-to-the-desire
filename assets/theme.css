@@ -473,6 +473,7 @@ html .cloud-rank .cr-s input{min-width:0;border:0;outline:0;background:none;padd
 html .cloud-rank .cr-s input::placeholder{color:var(--muted);opacity:1;transition:opacity .2s ease}
 html .cloud-rank .cr-s input:focus::placeholder{opacity:.45}
 html .cloud-rank .cr-s input::-webkit-search-cancel-button{-webkit-appearance:none}
+.cr-s input::selection{background:#4a4d4c;color:#eef2f0}
 html .cloud-rank .cr-res{list-style:none;margin:8px 0 0;padding:0}
 html .cloud-rank .cr-res:empty{display:none}
 html .cloud-rank .cr-res li{display:flex;align-items:baseline;gap:10px;cursor:pointer}
