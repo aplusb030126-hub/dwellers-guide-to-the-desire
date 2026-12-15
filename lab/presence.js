@@ -254,7 +254,7 @@
       var r = b.getBoundingClientRect(); if (r.height > 0 && r.width > 0 && (!lb || r.bottom > lb.bottom)) lb = r;
     });
     if (lb && lb.height) { badge.style.top = (lb.bottom + 16) + 'px'; badge.style.left = lb.left + 'px'; }
-    badge.style.display = on ? '' : 'none'; lab.style.display = on ? '' : 'none';
+    badge.style.display = on ? '' : 'none'; lab.style.display = 'none';
     if (layer) layer.style.display = on ? '' : 'none';
   }
 
