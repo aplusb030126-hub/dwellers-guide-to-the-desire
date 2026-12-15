@@ -43,7 +43,7 @@
     '.lv-lab{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;pointer-events:none;' +
     'font:700 10px/1 "Inter Tight",sans-serif;letter-spacing:.14em;background:#111;color:#c4d4d0;padding:5px 8px 4px}';
   document.head.appendChild(css);
-  var lab = document.createElement('div'); lab.className = 'lv-lab'; lab.textContent = 'LAB · LIVE VISITORS'; document.body.appendChild(lab);
+  var lab = document.createElement('div'); lab.className = 'lv-lab'; lab.style.display = 'none'; // the 'LAB · LIVE VISITORS' tag is no longer shown
 
   /* ---------- where am I ---------- */
   function screenName() {
