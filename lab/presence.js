@@ -244,10 +244,13 @@
     if (!badge) { badge = document.createElement('div'); badge.className = 'lv-badge'; document.body.appendChild(badge); }
     var ids = Object.keys(peers).filter(function (id) { return peers[id].screen === 'CLOUD'; }), html = '<span class="lv-n">' + (ids.length + 1) + ' DWELLERS ONLINE</span><br>' +
       '<b style="background:' + me.color + '"></b>' + me.name + ' (YOU)';
-    ids.sort(function (a, b) { return peers[a].n - peers[b].n; }).slice(0, 4).forEach(function (id) {   // at most 5 names: YOU + 4
-      var p = peers[id]; html += '<br><b style="background:' + p.color + '"></b>' + p.name;
+    // 5 names in full (YOU + 4); the 6th and 7th fade out, and anything past that trails off as …
+    var FADE = [0.45, 0.2];
+    ids.sort(function (a, b) { return peers[a].n - peers[b].n; }).slice(0, 4 + FADE.length).forEach(function (id, k) {
+      var p = peers[id], op = k < 4 ? '' : ' style="opacity:' + FADE[k - 4] + '"';
+      html += '<br><span' + op + '><b style="background:' + p.color + '"></b>' + p.name + '</span>';
     });
-    if (ids.length > 4) html += '<br><span class="lv-more">…</span>';   // more than 5 online: the rest folds into …
+    if (ids.length > 4 + FADE.length) html += '<br><span class="lv-more" style="opacity:.2">…</span>';
     if (!client || !client.connected) html = '<span style="opacity:.45">LIVE · CONNECTING…</span>';
     if (badge.innerHTML !== html) badge.innerHTML = html;
     var on = screenName() === 'CLOUD';
