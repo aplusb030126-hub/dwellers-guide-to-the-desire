@@ -9,7 +9,7 @@
   var me = (function () {
     var id = Math.random().toString(36).slice(2, 10);
     var n = Math.floor(Math.random() * 90) + 10;
-    return { id: id, n: n, color: COLORS[n % COLORS.length], name: 'DWELLER ' + n };
+    return { id: id, n: n, j: Date.now(), color: COLORS[Math.floor(Math.random() * COLORS.length)], name: 'DWELLER ' + n };
   })();
   var peers = {};           // id -> {n,color,name,p:[x,y,z]|null,plan,open,screen,t, el,tag,ring}
   var client = null, layer = null, badge = null, S = null, V3 = null;
@@ -92,7 +92,7 @@
     if (!client || !client.connected) return;
     var now = performance.now();
     var st = {
-      n: me.n, c: me.color, p: myPoint(), plan: cloudReady() ? planId(S.hover) : null,
+      n: me.n, c: me.color, j: me.j, p: myPoint(), plan: cloudReady() ? planId(S.hover) : null,
       open: openId(), s: screenName()
     };
     var same = JSON.stringify([st.p, st.plan, st.open, st.s]) === JSON.stringify([last.p, last.plan, last.open, last.screen]);
@@ -117,8 +117,9 @@
       var d; try { d = JSON.parse(msg.toString()); } catch (e) { return; }
       if (d.bye) return drop(id);
       var p = peers[id] || (peers[id] = { id: id });
-      p.n = d.n; p.color = d.c || '#111'; p.name = 'DWELLER ' + d.n; p.p = d.p; p.plan = d.plan; p.open = d.open; p.screen = d.s; p.t = Date.now();
-      if (!p.el) build(p);
+      p.n = d.n; p.j = d.j || 0; p.color = d.c || '#111'; p.name = 'DWELLER ' + d.n; p.p = d.p; p.plan = d.plan; p.open = d.open; p.screen = d.s; p.t = Date.now();
+      if (!p.el) build(p); else paint(p);
+      unique();
     });
     setTimeout(function () { if (!ok) { try { client.end(true); } catch (e) {} connect(k + 1); } }, 8000);
   }
@@ -133,12 +134,38 @@
     for (var id in peers) if (peers[id].el) { layer.appendChild(peers[id].el); layer.appendChild(peers[id].ring); }
     return layer;
   }
+  /* every visitor gets its own color (and number): whoever joined later gives way */
+  function older(p) { return p.j < me.j || (p.j === me.j && p.id < me.id); }
+  function unique() {
+    var ids = Object.keys(peers), clash = false, clashN = false, usedC = {}, usedN = {};
+    ids.forEach(function (id) {
+      var p = peers[id]; usedC[p.color] = 1; usedN[p.n] = 1;
+      if (older(p) && p.color === me.color) clash = true;
+      if (older(p) && p.n === me.n) clashN = true;
+    });
+    if (clash) {
+      var free = COLORS.filter(function (c) { return !usedC[c]; });
+      if (free.length) me.color = free[Math.floor(Math.random() * free.length)];
+      else { var h = Math.floor(Math.random() * 360); me.color = 'hsl(' + h + ',70%,45%)'; }
+      dirty = true; send(true);
+    }
+    if (clashN) {
+      var n; do { n = Math.floor(Math.random() * 90) + 10; } while (usedN[n] && Object.keys(usedN).length < 90);
+      me.n = n; me.name = 'DWELLER ' + n; dirty = true; send(true);
+    }
+  }
+  function paint(p) {
+    if (p.painted === p.color) return; p.painted = p.color;
+    var path = p.el.querySelector('path'); if (path) path.setAttribute('fill', p.color);
+    p.tag.style.background = p.color; p.ring.style.borderColor = p.color;
+  }
   function build(p) {
     p.el = document.createElement('div'); p.el.className = 'lv-cur';
     p.el.innerHTML = '<svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1 L1 15 L5 11.5 L8 17 L10.5 15.8 L7.6 10.4 L13 10.4 Z" fill="' + p.color +
       '" stroke="#fff" stroke-width="1"/></svg><div class="lv-tag" style="background:' + p.color + '"></div>';
     p.tag = p.el.querySelector('.lv-tag');
     p.ring = document.createElement('div'); p.ring.className = 'lv-ring'; p.ring.style.borderColor = p.color;
+    p.painted = p.color;
     var L = ensureLayer(); if (L) { L.appendChild(p.el); L.appendChild(p.ring); }
   }
   function drop(id) {
