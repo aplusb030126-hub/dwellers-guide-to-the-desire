@@ -383,7 +383,7 @@
     function tick() {
       var d = new Date();
       clockEl.textContent = d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + ' KST';
-      var asofEl = document.querySelector('[data-asof]'); if (asofEl) asofEl.textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' Google Trends 기준';
+      var asofEl = document.querySelector('[data-asof]'); if (asofEl) asofEl.textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' Google Trends';
       for (var i = 0; i < age.length; i++) age[i]++;
     }
     tick(); setInterval(tick, 1000);
