@@ -85,7 +85,7 @@
     dates.forEach(function (k, i) {
       var f = n > 1 ? i / (n - 1) : 0, t = document.createElement('button');
       t.type = 'button'; t.className = 'tt-tk'; t.style.left = 'calc(5.5px + (100% - 11px) * ' + f + ')';
-      t.innerHTML = '<i></i><b>' + label(k) + '</b>'; t.setAttribute('aria-label', label(k) + '까지 보기');
+      t.innerHTML = '<i></i><b>' + String(k % 100).padStart(2, '0') + '</b>';   // ticks show the day only t.setAttribute('aria-label', label(k) + '까지 보기');
       t.addEventListener('click', function (e) { e.stopPropagation(); range.value = String(i); range.dispatchEvent(new Event('input')); });
       ticksEl.appendChild(t);
     });
